@@ -12,6 +12,8 @@
  * Rahasia (token bot)      : Project Settings › Script Properties › TELEGRAM_BOT_TOKEN
  */
 
+// ID spreadsheet "Laporan Evaluasi dan Tindak Lanjut" (dipakai walau skrip ini dibuat di tempat lain)
+const SPREADSHEET_ID = '1z68t_2rtJDgWaYBldLufQNMRGkSuQXzYhjXz8Ur0gt4';
 const TAB_KERJA = 'Hasil Kerja';
 const TAB_USER = 'App_Pengguna';
 const TAB_UP = 'App_Unggahan';
@@ -214,7 +216,7 @@ function adminTesTelegram() {
 
 /** Jalankan SEKALI dari editor Apps Script. Membuat tab App_ dan menjadikan akunmu admin. */
 function setup() {
-  const ss = SpreadsheetApp.getActive();
+  const ss = ss_();
   const buat = (nama, header) => {
     let sh = ss.getSheetByName(nama);
     if (!sh) { sh = ss.insertSheet(nama); sh.appendRow(header); sh.setFrozenRows(1); sh.getRange(1, 1, 1, header.length).setFontWeight('bold'); }
@@ -285,7 +287,7 @@ function bacaPekerjaan_() {
 }
 
 function bacaUnggahan_() {
-  const sh = SpreadsheetApp.getActive().getSheetByName(TAB_UP);
+  const sh = ss_().getSheetByName(TAB_UP);
   if (!sh || sh.getLastRow() < 2) return [];
   return sh.getRange(2, 1, sh.getLastRow() - 1, 17).getValues().map(r => ({
     id: String(r[0]), waktu: r[1] instanceof Date ? r[1].toISOString() : String(r[1]), email: r[2], nama: r[3], role: r[4],
@@ -295,7 +297,7 @@ function bacaUnggahan_() {
 }
 
 function bacaPengguna_() {
-  const sh = SpreadsheetApp.getActive().getSheetByName(TAB_USER);
+  const sh = ss_().getSheetByName(TAB_USER);
   if (!sh || sh.getLastRow() < 2) return [];
   return sh.getRange(2, 1, sh.getLastRow() - 1, 5).getValues().filter(r => r[0]).map(r => ({
     email: String(r[0]).trim().toLowerCase(), nama: String(r[1]), role: String(r[2]).trim(),
@@ -304,13 +306,13 @@ function bacaPengguna_() {
 }
 
 function bacaSetelan_() {
-  const sh = SpreadsheetApp.getActive().getSheetByName(TAB_SET); const o = {};
+  const sh = ss_().getSheetByName(TAB_SET); const o = {};
   if (sh && sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 2).getValues().forEach(r => { if (r[0]) o[r[0]] = String(r[1]); });
   return o;
 }
 
 function bacaLog_() {
-  const sh = SpreadsheetApp.getActive().getSheetByName(TAB_LOG);
+  const sh = ss_().getSheetByName(TAB_LOG);
   if (!sh || sh.getLastRow() < 2) return [];
   return sh.getRange(2, 1, sh.getLastRow() - 1, 4).getValues().map(r => ({ waktu: r[0] instanceof Date ? r[0].toISOString() : String(r[0]), email: r[1], jenis: r[2], ket: r[3] }));
 }
@@ -327,7 +329,8 @@ function saya_() {
 }
 function wajibMasuk_() { const me = saya_(); if (!me.ok) throw new Error('Akunmu belum terdaftar atau nonaktif.'); return me; }
 function wajibAdmin_() { const me = wajibMasuk_(); if (!me.admin) throw new Error('Hanya admin.'); return me; }
-function tab_(n) { const sh = SpreadsheetApp.getActive().getSheetByName(n); if (!sh) throw new Error('Tab "' + n + '" belum ada. Jalankan setup() dulu.'); return sh; }
+function ss_() { return SpreadsheetApp.openById(SPREADSHEET_ID); }
+function tab_(n) { const sh = ss_().getSheetByName(n); if (!sh) throw new Error('Tab "' + n + '" belum ada di spreadsheet ' + ss_().getName() + '. Jalankan setup() dulu, atau periksa SPREADSHEET_ID.'); return sh; }
 function log_(me, jenis, ket) { try { tab_(TAB_LOG).appendRow([new Date(), me.email, jenis, ket]); } catch (e) {} }
 function slug_(s) { return String(s).normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-').slice(0, 40); }
 function token_() { return PropertiesService.getScriptProperties().getProperty('TELEGRAM_BOT_TOKEN'); }
