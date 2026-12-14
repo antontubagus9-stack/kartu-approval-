@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kartu Approval · SPPG Kesambi</title>
+<meta name="claude:search" content="Simulasi aplikasi HP untuk rekap dokumen dapur SPPG. Pengguna memilih peran, menggeser kartu folder ke kiri-kanan dan kelompok folder ke atas-bawah, mengunggah file, atau memakai tampilan tabel pintar yang bisa dicari, disaring dan diurutkan, lalu melihat file terkirim ke grup Telegram tiruan. Kepala menyetujui dokumen dengan kartu geser dan admin mengatur pengguna serta pekerjaan. Tampilannya seperti aplikasi ponsel biru tua dengan aksen hijau.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#071E49">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--page:light-dark(#E7ECF4,#0B1220);--navy:#071E49;--green:#92D05D;--ink:#0F172A;--mut:#5B6678;--line:#E3E8F0;--bg:#F3F5F9;--admin:#1B1F2A}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);font:15px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);overflow-x:clip;display:flex;justify-content:center;align-items:flex-start;min-height:100vh}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #4C8DF6;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#hp{width:100%;max-width:410px;height:100vh;max-height:880px;background:var(--bg);position:relative;overflow:hidden;display:flex;flex-direction:column;color-scheme:light}
+@media(min-width:520px){body{padding:24px 0}#hp{border-radius:36px;border:10px solid #10131A;box-shadow:0 20px 60px rgba(0,0,0,.35);height:860px}}
+.sim{background:#FFC857;color:#3A2A00;font-size:12px;font-weight:700;text-align:center;padding:5px 10px}
+.top{background:var(--navy);color:#fff;padding:16px 18px 14px}
+.top.adm{background:var(--admin)}
+.top small{display:block;color:#C9D6EE;font-size:12.5px}
+.top b{font-size:19px}
+.row{display:flex;align-items:center;gap:10px}
+.sp{flex:1}
+.pill{font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;background:var(--green);color:var(--navy);white-space:nowrap}
+.scr{flex:1;overflow-y:auto;min-height:0}
+.nav{display:flex;background:#fff;border-top:1px solid var(--line);padding:6px 6px 10px}
+.nav button{flex:1;border:0;background:none;padding:6px 2px;font-size:11.5px;font-weight:600;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px;position:relative}
+.nav button.on{color:var(--navy);font-weight:800}
+.nav svg{width:22px;height:22px}
+.badge{position:absolute;top:2px;right:calc(50% - 22px);background:#D6331F;color:#fff;font-size:10px;font-weight:800;border-radius:99px;padding:1px 6px}
+.btn{height:48px;border-radius:14px;border:0;background:var(--navy);color:#fff;font-weight:700;font-size:15px;width:100%}
+.btn.ghost{background:#fff;color:var(--navy);border:1px solid #CBD3E0}
+.btn.dark{background:var(--admin)}
+.chip{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;display:inline-block}
+.c-ok{background:#E6F4DA;color:#2D6510}.c-no{background:#EEF1F6;color:#3D4A5E}.c-late{background:#FDE7E4;color:#A8200D}.c-wait{background:#FFF1CC;color:#6B4A00}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
+.lbl{font-size:12px;font-weight:800;color:var(--mut);letter-spacing:.3px;margin:16px 0 8px}
+</style>
+<div id="hp">
+  <div class="sim">SIMULASI · data contoh, file tidak dikirim ke Drive/Telegram sungguhan</div>
+  <div id="app" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
+  <div id="sheet"></div>
+  <div id="toast" style="position:absolute;left:16px;right:16px;bottom:84px;background:#10131A;color:#fff;border-radius:14px;padding:12px 14px;font-size:13.5px;transform:translateY(30px);opacity:0;transition:.25s;pointer-events:none"></div>
+</div>
+
+<style>
+/* login */
+.login{flex:1;background:var(--navy);color:#fff;padding:40px 24px 24px;display:flex;flex-direction:column;overflow-y:auto}
+.login h1{font-size:30px;line-height:1.1;margin:30px 0 10px;font-weight:800}
+.login p{color:#C9D6EE;margin:0}
+.who{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);color:#fff;border-radius:16px;padding:12px 14px;margin-top:10px;min-height:60px}
+.who:hover{background:rgba(255,255,255,.13)}
+.av{width:40px;height:40px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;background:var(--green);color:var(--navy)}
+/* folder cards */
+.v{flex:1;overflow-y:auto;scroll-snap-type:y mandatory;background:var(--navy);min-height:0;scrollbar-width:none}
+.grp{height:calc(100% - 46px);min-height:520px;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;padding-top:8px}
+.grp h2{color:#fff;font-size:15px;margin:0 18px;line-height:1.3}
+.grp .sub{color:#C9D6EE;font-size:12.5px;margin:2px 18px 8px}
+.h{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 32px 12px;flex:1;min-height:0;scrollbar-width:none}
+.h::-webkit-scrollbar,.v::-webkit-scrollbar{display:none}
+.fc{flex:0 0 calc(100% - 4px);scroll-snap-align:center;background:#fff;border-radius:24px;padding:18px;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.25);overflow:hidden}
+.fc h3{font-size:20px;line-height:1.22;margin:12px 0 8px}
+.files{flex:1;overflow-y:auto;min-height:60px}
+.fl{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #EEF1F6}
+.ext{width:36px;height:36px;flex:none;border-radius:9px;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.fl .n{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fl .m{font-size:11.5px;color:var(--mut)}
+.dots{display:flex;justify-content:center;gap:6px;padding-bottom:6px}
+.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.35)}
+.dots i.on{background:var(--green);width:18px;border-radius:9px}
+.hint{color:#C9D6EE;text-align:center;font-size:11.5px;padding-bottom:10px}
+.arrows{display:flex;justify-content:space-between;padding:0 18px 6px}
+.arrows button{width:44px;height:36px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff}
+</style>
+<style>
+/* sheet + approval + telegram */
+.ov{position:absolute;inset:0;background:rgba(7,13,30,.5);display:flex;align-items:flex-end;z-index:5}
+.sh{background:#fff;width:100%;border-radius:24px 24px 0 0;padding:18px 18px 22px;max-height:88%;overflow-y:auto}
+.sh h3{margin:0 0 2px;font-size:18px}
+.fld{display:block;font-size:12.5px;font-weight:700;color:#3D4A5E;margin:14px 0 6px}
+.inp{width:100%;min-height:46px;border-radius:12px;border:1px solid #CBD3E0;padding:10px 12px;font-size:16px;background:#fff;color:var(--ink)}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1.5px dashed #9AA8BE;border-radius:14px;padding:18px;text-align:center;color:var(--navy);font-weight:700;cursor:pointer}
+.steps div{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #EEF1F6;font-size:14px}
+.dot{width:22px;height:22px;border-radius:50%;flex:none;border:2px solid #CBD3E0}
+.dot.run{border-color:#4C8DF6;border-top-color:transparent;animation:spin .8s linear infinite}
+.dot.ok{background:#2D6510;border-color:#2D6510}
+@keyframes spin{to{transform:rotate(360deg)}}
+.deck{position:relative;height:440px;margin:6px 4px}
+.ac{position:absolute;inset:0;background:#fff;border-radius:22px;border:1px solid var(--line);box-shadow:0 8px 24px rgba(7,30,73,.15);padding:20px;display:flex;flex-direction:column;touch-action:pan-y;user-select:none;transition:transform .25s}
+.ac.drag{transition:none}
+.stamp{position:absolute;top:22px;font-weight:800;font-size:20px;border:3px solid;border-radius:10px;padding:2px 10px;opacity:0}
+.tg{background:#D7E3EC;flex:1;overflow-y:auto;padding:14px 12px;min-height:0}
+.msg{background:#fff;border-radius:4px 16px 16px 16px;padding:10px 12px;margin:0 30px 10px 0;font-size:13.5px;box-shadow:0 1px 1px rgba(0,0,0,.08);white-space:pre-line}
+.msg .t{font-size:11px;color:var(--mut);text-align:right;margin-top:4px}
+.sw{width:52px;height:30px;border-radius:99px;border:0;padding:3px;display:flex;flex:none}
+.sw span{width:24px;height:24px;border-radius:50%;background:#fff;display:block}
+.sw.on{background:#2D6510;justify-content:flex-end}.sw.off{background:#B8C2D2;justify-content:flex-start}
+.tabs{display:flex;gap:8px;padding:12px 16px 4px;overflow-x:auto}
+.tabs button{height:36px;padding:0 14px;border-radius:999px;border:1px solid #D5DCE7;background:#fff;color:#3D4A5E;font-weight:700;font-size:13px;white-space:nowrap}
+.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.adm .tabs button.on,.tabs.adm button.on{background:var(--admin);border-color:var(--admin)}
+.seg{display:flex;background:rgba(255,255,255,.1);border-radius:12px;padding:3px;margin-top:10px}
+.seg button{flex:1;height:38px;border:0;border-radius:9px;background:transparent;color:#C9D6EE;font-weight:700;font-size:13.5px}
+.seg button.on{background:#fff;color:var(--navy)}
+.sr{position:absolute;left:-9999px}
+.tb-tools{background:#fff;padding:12px 16px 10px;border-bottom:1px solid var(--line)}
+.tb-tools .tabs{padding-left:0}
+.tbw{overflow:auto;background:#fff}
+.tb{border-collapse:separate;border-spacing:0;font-size:13px;min-width:560px;width:100%}
+.tb th{position:sticky;top:0;background:#F3F5F9;text-align:left;font-size:12px;font-weight:800;color:#3D4A5E;border-bottom:1px solid var(--line);padding:10px;z-index:1;white-space:nowrap}
+
+.tb td{padding:10px;border-bottom:1px solid #EEF1F6;vertical-align:middle}
+.tb td.nm,.tb th:first-child{position:sticky;left:0;background:#fff;min-width:170px;max-width:190px;font-weight:700;box-shadow:1px 0 0 var(--line)}
+.tb th:first-child{background:#F3F5F9;z-index:2}
+.tb td.nm span{display:block;font-weight:500;font-size:11.5px;color:var(--mut);margin-top:2px}
+.tb tr.gr td{background:#E8EEF8;font-weight:800;font-size:12px;color:var(--navy)}
+.tb .chip{white-space:nowrap}
+.tbar{background:var(--navy);color:#fff;display:flex;align-items:center;gap:4px;padding:10px 8px 10px 18px;min-height:64px}
+.tbar b{font-size:18px;display:block}.tbar small{color:#C9D6EE;font-size:12.5px}
+.tbar input{flex:1;height:44px;border-radius:12px;border:0;padding:0 14px;font-size:16px}
+.ib{width:44px;height:44px;border-radius:12px;border:0;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;position:relative;flex:none}
+.ib:hover{background:rgba(255,255,255,.1)}.ib.dark{color:var(--navy);background:#EEF1F6}
+.bdg{position:absolute;top:4px;right:4px;background:var(--green);color:var(--navy);font-size:10px;font-weight:800;border-radius:99px;min-width:16px;height:16px;display:flex;align-items:center;justify-content:center}
+.opt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.opt button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #D5DCE7;background:#fff;color:#3D4A5E;font-weight:700;font-size:13px}
+.opt button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tb tr.rw{cursor:pointer}.tb tr.rw:hover td,.tb tr.rw:focus td{background:#F5F8FD}
+.tb tr.gr td{padding:0}.tb tr.gr td span{position:sticky;left:0;display:inline-block;padding:8px 10px}
+
+.mini{height:36px;padding:0 12px;border-radius:10px;border:0;background:var(--navy);color:#fff;font-weight:700;font-size:12.5px}
+</style>
+
+<script>
+{
+const ROLES={
+  ka:{nama:'Anton Tubagus Satrio, S.Si',sapa:'Pak Anton',peran:'Kepala SPPG',ini:'AT'},
+  ak:{nama:'Elian Bikry Labique, S.Ak',sapa:'Elian',peran:'Akuntan',ini:'EB'},
+  ag:{nama:'Sobirin, S.Gz',sapa:'Sobirin',peran:'Ahli Gizi',ini:'SO'},
+  al:{nama:'Amrullah',sapa:'Amrullah',peran:'Asisten Lapangan',ini:'AM'}
+};
+// [peran, kelompok, nama folder, frekuensi, tenggat, jenis file]
+const RAW=[
+['ag','A. Perencanaan Menu, Standar Gizi, dan URT','Master Menu','Per siklus 20 hari','Sebelum siklus menu berikutnya','XLS'],
+['ag','A. Perencanaan Menu, Standar Gizi, dan URT','Takar Gizi (Perencanaan)','Per siklus 20 hari','Bersama Master Menu','XLS'],
+['ag','A. Perencanaan Menu, Standar Gizi, dan URT','Daftar Alergi/Intoleransi','Awal semester','Sebelum menu disusun','XLS'],
+['ag','C. Pengawasan Produksi dan Keamanan Pangan','Daftar Periksa Harian Keamanan Pangan','Harian','Sebelum distribusi (GO/NO-GO)','XLS'],
+['ag','C. Pengawasan Produksi dan Keamanan Pangan','Log Suhu dan Waktu Pendinginan','Harian','Selama pendinginan','XLS'],
+['ag','C. Pengawasan Produksi dan Keamanan Pangan','Laporan Chef','Harian','Akhir produksi','DOC'],
+['ag','D. Pemorsian, Organoleptik, dan Sampel','Audit Keakuratan Pemorsian','Harian','Sebelum ompreng ditutup','XLS'],
+['ag','D. Pemorsian, Organoleptik, dan Sampel','Uji Organoleptik','Harian','Sebelum MBG diantar','XLS'],
+['ag','D. Pemorsian, Organoleptik, dan Sampel','Sampel Makanan dalam Chiller','Harian','Simpan 3 hari','XLS'],
+['ak','A. Rencana Anggaran Belanja','RAB Harian Bahan Baku, Operasional, dan Sewa','Harian','Sebelum pengajuan dana','XLS'],
+['ak','B. Logistik: Pemesanan, Invoice, dan Stok','BA Penerimaan Bahan Baku dan Operasional','Harian','Bayar maks. 1 hari','PDF'],
+['ak','B. Logistik: Pemesanan, Invoice, dan Stok','Pemesanan (PO), Invoice, dan Nota Pesanan','Harian','Sebelum approval','PDF'],
+['ak','B. Logistik: Pemesanan, Invoice, dan Stok','Kartu Stok Persediaan (FEFO)','Harian','Tiap barang masuk/keluar','XLS'],
+['ak','C. Petty Cash dan Bukti Pembayaran','Laporan Transaksi Petty Cash','Harian','Hari transaksi','XLS'],
+['ak','C. Petty Cash dan Bukti Pembayaran','Kuitansi Pembayaran Petty Cash','Per kejadian','Hari transaksi','PDF'],
+['ak','D. Lapkeu, Dokumen Pendukung, dan BAST','LPA','Mingguan','Akhir minggu','PDF'],
+['ak','D. Lapkeu, Dokumen Pendukung, dan BAST','SPTJ','Mingguan','Bersama LPA','PDF'],
+['ak','D. Lapkeu, Dokumen Pendukung, dan BAST','Scan Nota','Harian','Hari transaksi','PDF'],
+['al','A. Rekap Porsi Produksi dan Distribusi','MPM','Harian','Sebelum produksi','XLS'],
+['al','A. Rekap Porsi Produksi dan Distribusi','Rekap Perhitungan Porsi Harian','Harian','Sebelum produksi','XLS'],
+['al','A. Rekap Porsi Produksi dan Distribusi','Surat Jalan Penyaluran MBG','Harian','Sebelum kendaraan berangkat','PDF'],
+['al','A. Rekap Porsi Produksi dan Distribusi','BAST Serah Terima MBG','Harian','Saat MBG diserahkan','PDF'],
+['al','B. Penerimaan, Penimbangan, dan QC Bahan Baku','BA Penerimaan Bahan Baku','Harian','Saat bahan tiba','PDF'],
+['al','B. Penerimaan, Penimbangan, dan QC Bahan Baku','BAST Penerimaan Bahan Baku','Harian','Saat bahan tiba','PDF'],
+['al','B. Penerimaan, Penimbangan, dan QC Bahan Baku','Penimbangan Bahan Baku Masuk','Harian','Saat bahan tiba','XLS'],
+['al','C. Hubungan Satuan Pendidikan','Dokumentasi Foto MBG di Sekolah','Harian','Hari distribusi','JPG'],
+['al','C. Hubungan Satuan Pendidikan','Daftar Hadir Penerima Manfaat','Harian','Hari distribusi','PDF'],
+['al','E. Monev Kinerja Relawan','Kehadiran Relawan','Harian','Tiap shift','XLS'],
+['al','E. Monev Kinerja Relawan','Timbang Sisa Pangan 5 Komponen','Harian','Setelah ompreng kembali','XLS'],
+['ka','A. Data Penerima Manfaat dan Sinkronisasi','Data Rinci','Saat ada perubahan','Sebelum sinkronisasi data','XLS'],
+['ka','A. Data Penerima Manfaat dan Sinkronisasi','Surat Kesediaan Menerima MBG','Sekali per satdik','Sebelum MBG diterima','PDF'],
+['ka','B. Approval VA dan Pengendalian Anggaran','Tabel Approval','Harian','Approval VA maks. 24 jam','XLS'],
+['ka','C. Tahapan Kritis dan Keputusan GO/NO-GO','Checklist Harian Keamanan Pangan','Harian','Sebelum distribusi','XLS'],
+['ka','C. Tahapan Kritis dan Keputusan GO/NO-GO','BA NO-GO dan Eskalasi','Per kejadian','Hari itu juga','PDF'],
+['ka','D. Verifikasi Pengadaan dan Pemasok','Survei Harga Mingguan dan HPS Median','Mingguan','Sebelum RAB minggu berikutnya','XLS']
+];
+const EXT={PDF:['#FDE7E4','#A8200D'],XLS:['#E6F4DA','#2D6510'],DOC:['#E3EEFB','#174A80'],JPG:['#F2E7FA','#5B2A86']};
+const tgl=(d=0)=>{const x=new Date();x.setDate(x.getDate()+d);return x};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const hari=d=>d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const jam=d=>d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug=s=>s.replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,28);
+
+// state awal (contoh)
+let v0='kartu';try{v0=localStorage.getItem('sppg-view')||'kartu'}catch(e){}
+const S={user:null,tab:'folder',ftab:{},view:v0,tbl:{q:'',f:'semua',s:'status',d:1,g:false},
+  folders:RAW.map((r,i)=>({id:i,role:r[0],grp:r[1],nama:r[2],frek:r[3],tenggat:r[4],ext:r[5],aktif:true,
+    files:[{nama:iso(tgl(-1))+'_'+slug(r[2])+'.'+r[5].toLowerCase(),waktu:tgl(-1),oleh:ROLES[r[0]].sapa,status:'ok',contoh:1}]})),
+  antre:[],tele:[],log:[],aktifUser:{ka:true,ak:true,ag:true,al:true},tgOn:true,tgGrup:'Grup Laporan SPPG Kesambi'};
+// beberapa folder sudah diisi hari ini, sebagian menunggu approval
+[[18,'ok'],[19,'ok'],[22,'wait'],[10,'wait'],[3,'wait']].forEach(([i,st])=>{const f=S.folders[i];
+  const it={nama:iso(tgl())+'_'+slug(f.nama)+'.'+f.ext.toLowerCase(),waktu:tgl(),oleh:ROLES[f.role].sapa,status:st,contoh:1};
+  f.files.unshift(it); if(st==='wait')S.antre.push({fid:i,file:it});});
+S.tele.push({w:tgl(),t:'🤖 Bot SPPG Kesambi tersambung ke grup ini (simulasi).'});
+
+const $=s=>document.querySelector(s);
+const app=$('#app');
+function toast(t){const e=$('#toast');e.textContent=t;e.style.opacity=1;e.style.transform='none';clearTimeout(toast.h);toast.h=setTimeout(()=>{e.style.opacity=0;e.style.transform='translateY(30px)'},2600)}
+function statusHari(f){const h=f.files.find(x=>iso(new Date(x.waktu))===iso(tgl()));
+  if(!h)return f.frek==='Harian'?['Belum hari ini','c-no']:['Belum periode ini','c-no'];
+  return h.status==='ok'?['Disetujui','c-ok']:h.status==='back'?['Dikembalikan','c-late']:['Menunggu approval','c-wait'];}
+const ICON={
+  folder:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h6l2 2h10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+  tg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg>',
+  out:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h4v16h-4M10 16l4-4-4-4M14 12H4"/></svg>'
+};
+
+// ---------- LOGIN ----------
+function vLogin(){
+  app.innerHTML=`<div class="login">
+   <div class="row"><div class="av" style="border-radius:14px;width:48px;height:48px">${ICON.ok.replace('currentColor','#071E49')}</div>
+     <div><div style="font-size:12.5px;color:#C9D6EE">SPPG Indramayu Anjatan Kedungwungu</div><b style="font-size:17px">Dapur Kesambi</b></div></div>
+   <h1>Rekap dokumen, langsung dari HP.</h1>
+   <p>Pilih akun untuk mencoba. Di aplikasi aslinya ini adalah tombol "Masuk dengan Google", dan peran dikenali dari email.</p>
+   <div style="margin-top:20px">${Object.entries(ROLES).map(([k,r])=>`<button class="who" data-u="${k}" ${S.aktifUser[k]?'':'disabled style="opacity:.45"'}>
+      <span class="av">${r.ini}</span><span style="flex:1"><b style="display:block;font-size:14.5px">${esc(r.nama)}</b><span style="font-size:12.5px;color:#C9D6EE">${r.peran}${k==='ka'?' · Admin':''}${S.aktifUser[k]?'':' · akses dimatikan admin'}</span></span></button>`).join('')}</div>
+  </div>`;
+  app.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{S.user=b.dataset.u;S.tab=S.user==='ka'?'approval':'folder';render()});
+}
+
+// ---------- HEADER + NAV ----------
+function header(admin){const r=ROLES[S.user];
+  return `<div class="top ${admin?'adm':''}"><div class="row"><div class="sp"><small>${hari(tgl())}</small><b>${admin?'Panel Admin':'Halo, '+esc(r.sapa)}</b></div><span class="pill" style="${admin?'background:#FFC857;color:#1B1F2A':''}">${admin?'Admin':r.peran}</span></div></div>`;}
+function nav(){const ka=S.user==='ka';const n=S.antre.length;
+  const items=ka?[['approval','Approval',ICON.ok,n],['folder','Folderku',ICON.folder],['rekap','Rekap',ICON.chart],['tele','Telegram',ICON.tg],['admin','Admin',ICON.gear]]
+               :[['folder','Folderku',ICON.folder],['rekap','Rekap',ICON.chart],['tele','Telegram',ICON.tg],['keluar','Keluar',ICON.out]];
+  return `<div class="nav">${items.map(([k,l,ic,b])=>`<button class="${S.tab===k?'on':''}" data-t="${k}">${ic}${b?`<span class="badge">${b}</span>`:''}${l}</button>`).join('')}</div>`;}
+function bindNav(){app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{if(b.dataset.t==='keluar'){S.user=null;render();return}S.tab=b.dataset.t;render()})}
+
+function render(){ if(!S.user)return vLogin();
+  const v={folder:vFolder,rekap:vRekap,tele:vTele,approval:vApproval,admin:vAdmin}[S.tab];
+  app.innerHTML=(S.tab==='folder'?'':header(S.tab==='admin'))+'<div id="v" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>'+nav();
+  v($('#v'));bindNav();}
+
+// ---------- FOLDER CARDS ----------
+function viewSwitch(){return `<div class="seg" role="group" aria-label="Pilih tampilan">${[['kartu','Kartu'],['tabel','Tabel pintar']].map(([k,l])=>`<button data-view="${k}" aria-pressed="${S.view===k}" class="${S.view===k?'on':''}">${l}</button>`).join('')}</div>`}
+function bindSwitch(el){el.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{S.view=b.dataset.view;try{localStorage.setItem('sppg-view',S.view)}catch(e){}render()})}
+function vFolder(el){
+  if(S.view==='tabel')return vTabel(el);
+  const r=ROLES[S.user];const mine=S.folders.filter(f=>f.role===S.user&&f.aktif);
+  const groups=[...new Set(mine.map(f=>f.grp))];
+  el.innerHTML=`<div class="top" style="padding-bottom:8px"><div class="row"><div class="sp"><small>Drive › ${esc(r.sapa)} (${r.peran})</small><b>Folder kerjaku</b></div>
+     <div style="font-size:11.5px;color:#C9D6EE;text-align:right">← → folder<br>↑ ↓ kelompok</div></div>${viewSwitch()}</div>
+   <div class="v" id="vs">${groups.map((g,gi)=>{const fs=mine.filter(f=>f.grp===g);const belum=fs.filter(f=>statusHari(f)[1]==='c-no').length;
+     return `<section class="grp" data-g="${gi}"><h2>${esc(g)}</h2><div class="sub">${fs.length} folder · ${belum?belum+' belum diisi':'semua sudah diisi'}</div>
+       <div class="h" data-h="${gi}">${fs.map((f,i)=>cardHTML(f,i,fs.length)).join('')}</div>
+       <div class="arrows"><button data-prev="${gi}" aria-label="Folder sebelumnya">←</button><div class="dots" data-d="${gi}">${fs.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div><button data-next="${gi}" aria-label="Folder berikutnya">→</button></div>
+       <div class="hint">${gi<groups.length-1?'Geser ke atas: '+esc(groups[gi+1]):'Kelompok terakhir'}</div></section>`}).join('')}</div>`;
+  el.querySelectorAll('.h').forEach(h=>{const d=el.querySelector(`[data-d="${h.dataset.h}"]`);
+    h.addEventListener('scroll',()=>{const i=Math.round(h.scrollLeft/(h.firstElementChild.offsetWidth+12));d.querySelectorAll('i').forEach((x,j)=>x.className=j===i?'on':'')},{passive:true});});
+  const go=(gi,dir)=>{const h=el.querySelector(`[data-h="${gi}"]`);h.scrollBy({left:dir*(h.firstElementChild.offsetWidth+12),behavior:'smooth'})};
+  el.querySelectorAll('[data-prev]').forEach(b=>b.onclick=()=>go(b.dataset.prev,-1));
+  el.querySelectorAll('[data-next]').forEach(b=>b.onclick=()=>go(b.dataset.next,1));
+  el.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>openUpload(+b.dataset.up));
+  el.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>toast('Di aplikasi asli, ini membuka folder di Google Drive.'));
+  bindSwitch(el);
+  const vs=el.querySelector('#vs');vs.tabIndex=0;
+  vs.onkeydown=e=>{const sec=[...vs.children];const cur=Math.round(vs.scrollTop/(sec[0]?.offsetHeight||1));
+    if(e.key==='ArrowDown'){sec[cur+1]?.scrollIntoView({behavior:'smooth'});e.preventDefault()}
+    if(e.key==='ArrowUp'){sec[cur-1]?.scrollIntoView({behavior:'smooth'});e.preventDefault()}
+    if(e.key==='ArrowRight')go(cur,1); if(e.key==='ArrowLeft')go(cur,-1);};
+}
+function cardHTML(f,i,n){const [st,c]=statusHari(f);
+  return `<article class="fc"><div class="row"><span style="width:42px;height:42px;border-radius:12px;background:#E8F0FE;color:#1C4E9C;display:flex;align-items:center;justify-content:center">${ICON.folder.replace('<svg','<svg width="24" height="24"')}</span><span class="sp"></span><span style="font-size:12px;font-weight:700;color:var(--mut)">Folder ${i+1} / ${n}</span></div>
+    <h3>${esc(f.nama)}</h3>
+    <div class="row" style="flex-wrap:wrap;gap:8px"><span class="chip ${c}">${st}</span><span style="font-size:12px;color:var(--mut)">${esc(f.frek)} · ${esc(f.tenggat)}</span></div>
+    <div class="lbl">ISI FOLDER · ${f.files.length} FILE</div>
+    <div class="files">${f.files.slice(0,6).map(x=>fileRow(x)).join('')}</div>
+    <button class="btn" data-up="${f.id}" style="margin-top:10px">Unggah ke folder ini</button>
+    <button class="btn ghost" data-open style="margin-top:8px;height:44px">Buka di Google Drive</button></article>`;}
+function fileRow(x){const e=x.nama.split('.').pop().toUpperCase().replace('XLSX','XLS').replace('DOCX','DOC').replace('JPEG','JPG');const col=EXT[e]||['#EEF1F6','#3D4A5E'];
+  const st=x.status==='ok'?'':x.status==='wait'?' · menunggu approval':' · dikembalikan';
+  return `<div class="fl"><span class="ext" style="background:${col[0]};color:${col[1]}">${esc(e.slice(0,4))}</span><div style="flex:1"><div class="n">${esc(x.nama)}</div><div class="m">${jam(new Date(x.waktu))}, ${new Date(x.waktu).toLocaleDateString('id-ID',{day:'numeric',month:'short'})} · ${esc(x.oleh)}${st}${x.contoh?' · contoh':''}</div></div></div>`;}
+
+// ---------- TABEL PINTAR ----------
+const URUT_ST={'c-late':0,'c-no':1,'c-wait':2,'c-ok':3};
+const STF={belum:'c-no',tunggu:'c-wait',ok:'c-ok'};
+const SORT=[['status','Status (belum dulu)'],['nama','Nama folder'],['frek','Frekuensi'],['akhir','File terakhir']];
+function tabelRows(){const T=S.tbl;
+  const all=S.folders.filter(f=>f.role===S.user&&f.aktif).map(f=>{const [st,c]=statusHari(f);const last=f.files[0];return {f,st,c,last,lastT:last?new Date(last.waktu).getTime():0}});
+  const hit={semua:all.length,belum:all.filter(x=>x.c==='c-no').length,tunggu:all.filter(x=>x.c==='c-wait').length,ok:all.filter(x=>x.c==='c-ok').length};
+  let rows=T.f==='semua'?all:all.filter(x=>STF[T.f]===x.c);
+  const q=T.q.trim().toLowerCase();if(q)rows=rows.filter(x=>(x.f.nama+' '+x.f.grp+' '+x.f.tenggat).toLowerCase().includes(q));
+  const key={nama:x=>x.f.nama,status:x=>URUT_ST[x.c],frek:x=>x.f.frek,akhir:x=>x.lastT}[T.s];
+  rows.sort((a,b)=>{const A=key(a),B=key(b);return (A<B?-1:A>B?1:0)*T.d});
+  return {rows,hit,all};}
+function vTabel(el){
+  const T=S.tbl;const {rows}=tabelRows();
+  const aktif=(T.f!=='semua')+(T.s!=='status'||T.d!==1)+(T.g?1:0);
+  const groups=T.g?[...new Set(rows.map(x=>x.f.grp))]:[null];
+  const ico=(d,lbl,id,extra='')=>`<button class="ib" id="${id}" aria-label="${lbl}">${extra}<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg></button>`;
+  el.innerHTML=`<div class="tbar">${T.cari||T.q?
+      `${ico('<path d="M15 5l-7 7 7 7"/>','Tutup pencarian','tutup')}<label for="cari" class="sr">Cari folder</label><input id="cari" type="search" placeholder="Cari folder, kelompok, tenggat…" value="${esc(T.q)}">`
+     :`<div class="sp"><b>Folder kerjaku</b><small>${rows.length} folder${T.f!=='semua'?' · '+({belum:'belum diisi',tunggu:'menunggu approval',ok:'disetujui'})[T.f]:''}</small></div>
+       ${ico('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>','Cari','buka')}`}
+     ${ico('<path d="M4 6h16M7 12h10M10 18h4"/>','Saring, urutkan, dan tampilan','saring',aktif?`<span class="bdg">${aktif}</span>`:'')}</div>
+   <div class="scr tbw"><table class="tb"><thead><tr><th>Folder</th><th>Status</th><th>Frekuensi</th><th>Tenggat</th><th>File terakhir</th></tr></thead><tbody>
+   ${rows.length?groups.map(g=>(g?`<tr class="gr"><td colspan="5"><span>${esc(g)}</span></td></tr>`:'')+rows.filter(x=>!g||x.f.grp===g).map(x=>`<tr class="rw" tabindex="0" data-r="${x.f.id}">
+     <td class="nm">${esc(x.f.nama)}</td><td><span class="chip ${x.c}">${x.st}</span></td><td>${esc(x.f.frek)}</td><td>${esc(x.f.tenggat)}</td>
+     <td>${x.last?esc(jam(new Date(x.last.waktu))+', '+new Date(x.last.waktu).toLocaleDateString('id-ID',{day:'numeric',month:'short'})):'–'}</td></tr>`).join('')).join('')
+   :`<tr><td colspan="5" style="padding:28px;text-align:center;color:var(--mut)">Tidak ada folder yang cocok.</td></tr>`}
+   </tbody></table></div>`;
+  const ci=$('#cari');
+  if(ci){ci.oninput=()=>{T.q=ci.value;const p=ci.selectionStart;render();const n=$('#cari');n.focus();n.setSelectionRange(p,p)};if(T.cari&&!T.q)ci.focus();
+    $('#tutup').onclick=()=>{T.cari=false;T.q='';render()};}
+  else $('#buka').onclick=()=>{T.cari=true;render()};
+  $('#saring').onclick=sheetSaring;
+  el.querySelectorAll('[data-r]').forEach(tr=>{tr.onclick=()=>sheetBaris(+tr.dataset.r);tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sheetBaris(+tr.dataset.r)}}});
+}
+function tutupSheet(){$('#sheet').innerHTML=''}
+function bukaSheet(html){const sh=$('#sheet');sh.innerHTML=`<div class="ov" id="ov"><div class="sh" role="dialog">${html}</div></div>`;$('#ov').onclick=e=>{if(e.target.id==='ov')tutupSheet()};return sh;}
+function sheetSaring(){const T=S.tbl;const {hit}=tabelRows();
+  const opsi=(arr,cur,attr)=>`<div class="opt">${arr.map(([k,l])=>`<button data-${attr}="${k}" aria-pressed="${cur===k}" class="${cur===k?'on':''}">${l}</button>`).join('')}</div>`;
+  const sh=bukaSheet(`<div class="row"><h3 class="sp">Saring &amp; tampilan</h3><button class="ib dark" id="x" aria-label="Tutup">✕</button></div>
+    <div class="lbl">TAMPILAN</div>${opsi([['tabel','Tabel'],['kartu','Kartu']],S.view,'vw')}
+    <div class="lbl">STATUS HARI INI</div>${opsi([['semua','Semua · '+hit.semua],['belum','Belum · '+hit.belum],['tunggu','Menunggu · '+hit.tunggu],['ok','Disetujui · '+hit.ok]],T.f,'fl')}
+    <div class="lbl">URUTKAN</div>${opsi(SORT,T.s,'so')}${opsi([['1','Naik ↑'],['-1','Turun ↓']],String(T.d),'dr')}
+    <div class="row" style="margin-top:16px"><div class="sp"><b style="font-size:14px">Kelompokkan per bagian</b><div style="font-size:12.5px;color:var(--mut)">A, B, C… seperti susunan folder di Drive</div></div><button class="sw ${T.g?'on':'off'}" id="gk" aria-pressed="${T.g}" aria-label="Kelompokkan per bagian"><span></span></button></div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px"><button class="btn ghost" id="rs">Atur ulang</button><button class="btn" id="ok">Selesai</button></div>`);
+  const ulang=()=>{render();sheetSaring()};
+  sh.querySelectorAll('[data-vw]').forEach(b=>b.onclick=()=>{S.view=b.dataset.vw;try{localStorage.setItem('sppg-view',S.view)}catch(e){}tutupSheet();render()});
+  sh.querySelectorAll('[data-fl]').forEach(b=>b.onclick=()=>{T.f=b.dataset.fl;ulang()});
+  sh.querySelectorAll('[data-so]').forEach(b=>b.onclick=()=>{T.s=b.dataset.so;ulang()});
+  sh.querySelectorAll('[data-dr]').forEach(b=>b.onclick=()=>{T.d=+b.dataset.dr;ulang()});
+  $('#gk').onclick=()=>{T.g=!T.g;ulang()};
+  $('#rs').onclick=()=>{Object.assign(T,{f:'semua',s:'status',d:1,g:false});ulang()};
+  $('#ok').onclick=$('#x').onclick=tutupSheet;}
+function sheetBaris(id){const f=S.folders[id];const [st,c]=statusHari(f);
+  const sh=bukaSheet(`<div class="row"><div class="sp"><div style="font-size:12.5px;color:var(--mut)">${esc(f.grp)}</div><h3>${esc(f.nama)}</h3></div><button class="ib dark" id="x" aria-label="Tutup">✕</button></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><span class="chip ${c}">${st}</span><span style="font-size:12.5px;color:var(--mut)">${esc(f.frek)} · ${esc(f.tenggat)}</span></div>
+    <div class="lbl">ISI FOLDER · ${f.files.length} FILE</div><div>${f.files.slice(0,4).map(fileRow).join('')||'<div style="color:var(--mut);font-size:13px">Belum ada file.</div>'}</div>
+    <button class="btn" id="up" style="margin-top:16px">Unggah ke folder ini</button><button class="btn ghost" id="dr" style="margin-top:8px">Buka di Google Drive</button>`);
+  $('#x').onclick=tutupSheet;$('#up').onclick=()=>openUpload(id);$('#dr').onclick=()=>toast('Di aplikasi asli, ini membuka folder di Google Drive.');}
+
+// ---------- UPLOAD ----------
+function openUpload(id){const f=S.folders[id];const sh=$('#sheet');let file=null;
+  const nama=()=>iso(tgl())+'_'+slug(f.nama)+(file?'.'+file.name.split('.').pop().toLowerCase():'.'+f.ext.toLowerCase());
+  sh.innerHTML=`<div class="ov" id="ov"><div class="sh" role="dialog" aria-label="Unggah dokumen">
+    <div class="row"><div class="sp"><h3>Unggah dokumen</h3><div style="font-size:12.5px;color:var(--mut)">${esc(f.nama)}</div></div><button class="btn ghost" id="x" style="width:44px;height:44px" aria-label="Tutup">✕</button></div>
+    <label class="fld" for="fi">File (PDF, foto, Excel, Word)</label>
+    <label class="drop" for="fi" id="dz">Ketuk untuk pilih file / ambil foto<span style="font-size:12px;color:var(--mut);font-weight:500">atau seret file ke sini</span></label>
+    <input id="fi" type="file" accept=".pdf,image/*,.xlsx,.xls,.docx,.doc" style="position:absolute;left:-9999px">
+    <div id="fn" style="font-size:12.5px;color:var(--mut);margin-top:8px">Nama otomatis: <b>${esc(nama())}</b></div>
+    <label class="fld" for="ct">Catatan (opsional)</label><textarea id="ct" class="inp" rows="2" placeholder="cth. 3 porsi dikembalikan"></textarea>
+    <div class="card" style="margin-top:14px;display:flex;flex-direction:column;gap:10px">
+      <div style="font-size:13px"><b>Disimpan ke Drive:</b> ${esc(ROLES[f.role].sapa)} › ${esc(f.grp.split('. ')[1]||f.grp)} › ${esc(f.nama)}</div>
+      <div class="row"><div class="sp" style="font-size:13px"><b>Kirim juga ke Telegram</b><br><span style="color:var(--mut)">${esc(S.tgGrup)}</span></div><button id="tgs" class="sw ${S.tgOn?'on':'off'}" aria-pressed="${S.tgOn}" aria-label="Kirim ke Telegram"><span></span></button></div>
+    </div>
+    <button class="btn" id="go" style="margin-top:16px">Kirim dokumen</button></div></div>`;
+  let tgOn=S.tgOn;
+  const fi=$('#fi'),fn=$('#fn');
+  const pick=fl=>{file=fl;fn.innerHTML=`File: <b>${esc(fl.name)}</b> (${(fl.size/1024/1024).toFixed(2)} MB)<br>Nama otomatis: <b>${esc(nama())}</b>`};
+  fi.onchange=()=>fi.files[0]&&pick(fi.files[0]);
+  const dz=$('#dz');dz.ondragover=e=>e.preventDefault();dz.ondrop=e=>{e.preventDefault();e.dataTransfer.files[0]&&pick(e.dataTransfer.files[0])};
+  $('#tgs').onclick=e=>{tgOn=!tgOn;e.currentTarget.className='sw '+(tgOn?'on':'off');e.currentTarget.setAttribute('aria-pressed',tgOn)};
+  $('#x').onclick=()=>sh.innerHTML='';$('#ov').onclick=e=>{if(e.target.id==='ov')sh.innerHTML=''};
+  $('#go').onclick=()=>{if(!file){toast('Pilih file dulu ya.');return}kirim(f,file,nama(),$('#ct').value.trim(),tgOn)};
+}
+function kirim(f,file,nama,cat,tgOn){const sh=$('#sheet');
+  const langkah=['Mengunggah ke Google Drive','Mencatat di Google Sheet rekap',tgOn?'Mengirim ke Telegram':null].filter(Boolean);
+  sh.querySelector('.sh').innerHTML=`<h3>Mengirim…</h3><div style="font-size:12.5px;color:var(--mut);margin-bottom:10px">${esc(nama)}</div><div class="steps">${langkah.map((l,i)=>`<div><span class="dot" id="d${i}"></span>${l}</div>`).join('')}</div><button class="btn" id="done" style="margin-top:16px;display:none">Selesai</button>`;
+  let i=0;const step=()=>{if(i>0)$('#d'+(i-1)).className='dot ok';if(i<langkah.length){$('#d'+i).className='dot run';i++;setTimeout(step,700)}else fin()};step();
+  function fin(){const w=new Date();const ka=f.role==='ka';
+    const it={nama,waktu:w,oleh:ROLES[S.user].sapa,status:ka?'ok':'wait',ukuran:file.size,cat};
+    f.files.unshift(it); if(!ka)S.antre.push({fid:f.id,file:it});
+    if(tgOn)S.tele.push({w,t:`📥 ${f.nama}\n👤 ${ROLES[S.user].sapa} (${ROLES[f.role].peran})\n📎 ${nama}${cat?'\n📝 '+cat:''}\n📁 Drive: ${ROLES[f.role].sapa} › ${f.nama}`});
+    S.log.unshift({w,t:`${ROLES[S.user].sapa} mengunggah ${f.nama}`,j:'Unggah'});
+    const d=$('#done');d.style.display='';d.onclick=()=>{sh.innerHTML='';render();toast(ka?'Tersimpan.':'Tersimpan. Menunggu approval Ka SPPG.')};}
+}
+
+// ---------- REKAP ----------
+function vRekap(el){const ka=S.user==='ka';const roles=ka?Object.keys(ROLES):[S.user];
+  el.innerHTML=`<div class="scr" style="padding:14px 16px 20px">${roles.map(k=>{const fs=S.folders.filter(f=>f.role===k&&f.aktif);
+    const isi=fs.filter(f=>statusHari(f)[1]!=='c-no').length;const ok=fs.filter(f=>statusHari(f)[1]==='c-ok').length;const p=Math.round(isi/fs.length*100);
+    return `<div class="card" style="margin-bottom:12px"><div class="row"><div class="sp"><b>${ROLES[k].peran}</b><div style="font-size:12.5px;color:var(--mut)">${esc(ROLES[k].nama)}</div></div><b style="font-size:20px">${isi}<span style="font-size:13px;color:var(--mut)"> / ${fs.length}</span></b></div>
+      <div style="height:8px;border-radius:9px;background:#E6EAF1;margin:10px 0 6px;overflow:hidden"><div style="height:8px;width:${p}%;background:#2D6510;border-radius:9px"></div></div>
+      <div style="font-size:12.5px;color:var(--mut)">${isi} folder terisi hari ini · ${ok} disetujui · ${fs.length-isi} belum</div>
+      ${fs.filter(f=>statusHari(f)[1]==='c-no').slice(0,4).map(f=>`<div style="font-size:12.5px;padding:6px 0;border-top:1px solid #EEF1F6;margin-top:6px">Belum: ${esc(f.nama)}</div>`).join('')}</div>`}).join('')}
+    <button class="btn" id="pdf">Buat rekap PDF bertanda tangan</button>
+    <button class="btn ghost" id="kt" style="margin-top:8px">Kirim ringkasan ke Telegram</button></div>`;
+  $('#pdf').onclick=()=>toast('Di aplikasi asli, PDF rekap dibuat dan disimpan ke Drive.');
+  $('#kt').onclick=()=>{const fs=S.folders.filter(f=>roles.includes(f.role));const isi=fs.filter(f=>statusHari(f)[1]!=='c-no').length;
+    S.tele.push({w:new Date(),t:`📊 Rekap ${hari(tgl())}\n${roles.map(k=>{const x=S.folders.filter(f=>f.role===k);return `• ${ROLES[k].peran}: ${x.filter(f=>statusHari(f)[1]!=='c-no').length}/${x.length} folder terisi`}).join('\n')}`});
+    toast('Ringkasan terkirim ke grup Telegram (simulasi).')};}
+
+// ---------- TELEGRAM ----------
+function vTele(el){
+  el.innerHTML=`<div class="row" style="background:#517DA2;color:#fff;padding:10px 16px"><span class="av" style="background:#fff;color:#517DA2">TG</span><div><b>${esc(S.tgGrup)}</b><div style="font-size:12px;opacity:.85">tiruan grup Telegram · ${S.tele.length} pesan</div></div></div>
+  <div class="tg" id="tg">${S.tele.map(m=>`<div class="msg"><b style="color:#517DA2;font-size:12.5px">Bot SPPG Kesambi</b>\n${esc(m.t)}<div class="t">${jam(new Date(m.w))}</div></div>`).join('')}</div>`;
+  const t=$('#tg');t.scrollTop=t.scrollHeight;}
+
+// ---------- APPROVAL (kartu geser) ----------
+function vApproval(el){const q=S.antre;
+  if(!q.length){el.innerHTML=`<div class="scr" style="padding:40px 24px;text-align:center"><div class="av" style="margin:0 auto;width:64px;height:64px">${ICON.ok.replace('<svg','<svg width="32" height="32"')}</div><h3>Semua dokumen sudah diperiksa</h3><p style="color:var(--mut)">Masuk sebagai peran lain lalu unggah dokumen untuk mengisi antrean ini.</p><button class="btn ghost" id="lo">Ganti akun</button></div>`;$('#lo').onclick=()=>{S.user=null;render()};return}
+  const a=q[0],f=S.folders[a.fid];
+  el.innerHTML=`<div class="scr" style="padding:12px 16px">
+    <div style="font-size:13px;color:var(--mut);text-align:center">${q.length} dokumen menunggu · geser kanan setujui, kiri kembalikan</div>
+    <div class="deck">${q[1]?`<div class="ac" style="transform:scale(.95) translateY(12px);opacity:.6"></div>`:''}
+      <div class="ac" id="ac"><span class="stamp" id="sY" style="left:20px;color:#2D6510;transform:rotate(-12deg)">SETUJU</span><span class="stamp" id="sN" style="right:20px;color:#A8200D;transform:rotate(12deg)">KEMBALI</span>
+        <div class="row"><span class="av">${ROLES[f.role].ini}</span><div><b>${esc(a.file.oleh)}</b><div style="font-size:12.5px;color:var(--mut)">${ROLES[f.role].peran} · ${jam(new Date(a.file.waktu))}</div></div></div>
+        <h3 style="font-size:21px;line-height:1.22;margin:18px 0 6px">${esc(f.nama)}</h3>
+        <div style="font-size:13px;color:var(--mut)">${esc(f.grp)}</div>
+        <div class="card" style="margin-top:16px;background:#F7F9FC">${fileRow(a.file)}${a.file.cat?`<div style="font-size:13px;margin-top:6px">Catatan: ${esc(a.file.cat)}</div>`:''}</div>
+        <div style="font-size:13px;margin-top:12px"><b>Tenggat:</b> ${esc(f.tenggat)}<br><b>Frekuensi:</b> ${esc(f.frek)}</div>
+        <span class="sp"></span>
+        <button class="btn ghost" id="lihat" style="height:44px">Lihat file</button></div></div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px">
+      <button class="btn ghost" id="no" style="color:#A8200D;border-color:#F1B5AC">Kembalikan</button><button class="btn" id="yes">Setujui</button></div></div>`;
+  const c=$('#ac');let x0=null,dx=0;
+  const putus=ok=>{c.style.transform=`translateX(${ok?520:-520}px) rotate(${ok?18:-18}deg)`;
+    setTimeout(()=>{a.file.status=ok?'ok':'back';q.shift();S.log.unshift({w:new Date(),t:`Anton ${ok?'menyetujui':'mengembalikan'} ${f.nama} dari ${a.file.oleh}`,j:'Approval'});
+      if(!ok)S.tele.push({w:new Date(),t:`↩️ ${f.nama} dikembalikan ke ${a.file.oleh} untuk diperbaiki.`});render();toast(ok?'Disetujui.':'Dikembalikan ke petugas.')},230)};
+  c.onpointerdown=e=>{if(e.target.closest('button'))return;x0=e.clientX;c.classList.add('drag');c.setPointerCapture(e.pointerId)};
+  c.onpointermove=e=>{if(x0===null)return;dx=e.clientX-x0;c.style.transform=`translateX(${dx}px) rotate(${dx/20}deg)`;$('#sY').style.opacity=Math.max(0,dx/100);$('#sN').style.opacity=Math.max(0,-dx/100)};
+  c.onpointerup=()=>{if(x0===null)return;x0=null;c.classList.remove('drag');if(Math.abs(dx)>100)putus(dx>0);else{c.style.transform='';$('#sY').style.opacity=0;$('#sN').style.opacity=0}dx=0};
+  $('#yes').onclick=()=>putus(true);$('#no').onclick=()=>putus(false);
+  $('#lihat').onclick=()=>toast('Di aplikasi asli, file dibuka dari Google Drive.');}
+
+// ---------- ADMIN ----------
+function vAdmin(el){const t=S.atab||'pengguna';
+  el.innerHTML=`<div class="tabs adm">${[['pengguna','Pengguna'],['pekerjaan','Pekerjaan'],['integrasi','Drive & Telegram'],['log','Log']].map(([k,l])=>`<button data-a="${k}" class="${t===k?'on':''}">${l}</button>`).join('')}</div><div class="scr" id="ab" style="padding:12px 16px 20px"></div>`;
+  el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{S.atab=b.dataset.a;render()});
+  const ab=$('#ab');
+  if(t==='pengguna'){ab.innerHTML=Object.entries(ROLES).map(([k,r])=>`<div class="card row" style="margin-bottom:10px"><span class="av">${r.ini}</span><div class="sp"><b style="font-size:14px">${esc(r.nama)}</b><div style="font-size:12.5px;color:var(--mut)">${r.peran}${k==='ka'?' · Admin':''}</div></div>${k==='ka'?'<span class="chip c-ok">Admin</span>':`<button class="sw ${S.aktifUser[k]?'on':'off'}" data-u="${k}" aria-label="Akses ${esc(r.sapa)}" aria-pressed="${S.aktifUser[k]}"><span></span></button>`}</div>`).join('')+
+    `<div class="card" style="border-style:dashed"><b>Tambah pengguna</b><label class="fld" for="em">Email Google</label><input id="em" class="inp" type="email" placeholder="nama@gmail.com"><label class="fld" for="pr">Peran</label><select id="pr" class="inp"><option>Ketua Tim (hanya unggah)</option><option>Asisten Lapangan</option><option>Akuntan</option><option>Ahli Gizi</option></select><button class="btn dark" id="addu" style="margin-top:12px">Simpan pengguna</button></div>`;
+    ab.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const k=b.dataset.u;S.aktifUser[k]=!S.aktifUser[k];S.log.unshift({w:new Date(),t:`Anton ${S.aktifUser[k]?'mengaktifkan':'mematikan'} akses ${ROLES[k].sapa}`,j:'Pengaturan'});render();toast(S.aktifUser[k]?'Akses diaktifkan.':'Akses dimatikan. Coba keluar lalu masuk sebagai '+ROLES[k].sapa+'.')});
+    $('#addu').onclick=()=>{const v=$('#em').value.trim();if(!v.includes('@')){toast('Isi email Google yang benar.');return}S.log.unshift({w:new Date(),t:`Anton menambahkan ${v} sebagai ${$('#pr').value}`,j:'Pengaturan'});$('#em').value='';toast('Pengguna ditambahkan (simulasi).')};}
+  if(t==='pekerjaan'){const fr=S.afr||'ka';
+    ab.innerHTML=`<div class="tabs" style="padding:0 0 10px">${Object.entries(ROLES).map(([k,r])=>`<button data-f="${k}" class="${fr===k?'on':''}">${r.peran}</button>`).join('')}</div>`+
+      S.folders.filter(f=>f.role===fr).map(f=>`<div class="card" style="margin-bottom:8px;${f.aktif?'':'opacity:.55'}"><div class="row"><div class="sp"><b style="font-size:14px">${esc(f.nama)}</b><div style="font-size:12px;color:var(--mut)">${esc(f.frek)} · ${esc(f.tenggat)}</div></div><button class="sw ${f.aktif?'on':'off'}" data-k="${f.id}" aria-label="Aktifkan ${esc(f.nama)}" aria-pressed="${f.aktif}"><span></span></button></div>
+        <label class="fld" for="tg${f.id}">Tenggat</label><input class="inp" id="tg${f.id}" data-tg="${f.id}" value="${esc(f.tenggat)}"></div>`).join('')+
+      `<button class="btn dark" id="newp">+ Pekerjaan baru</button>`;
+    ab.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.afr=b.dataset.f;render()});
+    ab.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const f=S.folders[b.dataset.k];f.aktif=!f.aktif;S.log.unshift({w:new Date(),t:`Anton ${f.aktif?'mengaktifkan':'menonaktifkan'} folder ${f.nama}`,j:'Pengaturan'});render()});
+    ab.querySelectorAll('[data-tg]').forEach(i=>i.onchange=()=>{const f=S.folders[i.dataset.tg];f.tenggat=i.value;S.log.unshift({w:new Date(),t:`Anton mengubah tenggat ${f.nama}: ${i.value}`,j:'Pengaturan'});toast('Tenggat disimpan. Kartu folder petugas ikut berubah.')});
+    $('#newp').onclick=()=>{const nm='Pekerjaan baru '+(S.folders.length+1);S.folders.push({id:S.folders.length,role:fr,grp:'Z. Tambahan dari Admin',nama:nm,frek:'Harian',tenggat:'Atur tenggat',ext:'PDF',aktif:true,files:[]});S.log.unshift({w:new Date(),t:`Anton menambah folder ${nm} untuk ${ROLES[fr].peran}`,j:'Pengaturan'});render();toast('Folder baru muncul di kartu '+ROLES[fr].peran+'.')};}
+  if(t==='integrasi'){ab.innerHTML=`<div class="card"><div class="row"><b class="sp">Google Drive</b><span class="chip c-ok">Tersambung</span></div><label class="fld" for="dr">Folder induk</label><input id="dr" class="inp" value="REFRESH MANAJEMEN FOLDER 2027 (SPPG)"></div>
+    <div class="card" style="margin-top:10px"><div class="row"><b class="sp">Google Sheet</b><span class="chip c-ok">Tersambung</span></div><label class="fld" for="sh">Daftar pekerjaan</label><input id="sh" class="inp" value="Laporan Evaluasi dan Tindak Lanjut › Hasil Kerja"></div>
+    <div class="card" style="margin-top:10px"><div class="row"><b class="sp">Telegram</b><button class="sw ${S.tgOn?'on':'off'}" id="tgon" aria-label="Kirim ke Telegram" aria-pressed="${S.tgOn}"><span></span></button></div>
+      <label class="fld" for="gr">Nama grup tujuan</label><input id="gr" class="inp" value="${esc(S.tgGrup)}">
+      <div style="font-size:12.5px;color:var(--mut);margin-top:8px">Token bot tidak diketik di sini. Di aplikasi asli disimpan di Script Properties Apps Script.</div>
+      <button class="btn dark" id="tes" style="margin-top:12px">Kirim pesan tes</button></div>`;
+    $('#tgon').onclick=()=>{S.tgOn=!S.tgOn;render()};
+    $('#gr').onchange=e=>{S.tgGrup=e.target.value||S.tgGrup;toast('Grup tujuan disimpan.')};
+    $('#tes').onclick=()=>{S.tele.push({w:new Date(),t:'✅ Pesan tes dari Panel Admin.'});toast('Pesan tes terkirim. Lihat tab Telegram.')};}
+  if(t==='log'){ab.innerHTML=S.log.length?`<div class="card">${S.log.map(l=>`<div class="row" style="padding:10px 0;border-top:1px solid #EEF1F6;align-items:flex-start"><span style="width:44px;flex:none;font-size:12px;font-weight:700;color:var(--mut)">${jam(new Date(l.w))}</span><div class="sp" style="font-size:13.5px">${esc(l.t)}<div><span class="chip ${l.j==='Unggah'?'c-no':l.j==='Approval'?'c-ok':'c-wait'}" style="margin-top:4px">${l.j}</span></div></div></div>`).join('')}</div>`
+    :`<p style="color:var(--mut);text-align:center;padding:30px 10px">Belum ada aktivitas di sesi ini. Coba unggah, setujui, atau ubah pengaturan.</p>`;}
+}
+render();
+}
+</script>
+</body>
+</html>
