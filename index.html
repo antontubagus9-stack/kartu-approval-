@@ -155,9 +155,11 @@ function vMasuk(pesan) {
     <p style="color:#C3D0E8;margin:0;font-size:16px">Masuk dengan akun Google yang terdaftar. Kamu hanya melihat folder peranmu sendiri.</p>
     <div style="flex:1;min-height:40px"></div>
     ${pesan ? `<p style="background:rgba(255,255,255,.1);border-radius:12px;padding:12px;font-size:14px">${esc(pesan)}</p>` : ''}
-    <div id="gbtn" style="display:flex;justify-content:center;min-height:48px"></div>
+    <button id="gmasuk" class="btn" style="background:#fff;color:#1f1f1f;height:54px;font-size:16.5px;gap:12px" ${CFG.CLIENT_ID ? '' : 'disabled'}><svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Masuk dengan Google</button>
+    <div id="gbtn" style="display:flex;justify-content:center;margin-top:10px"></div>
     <p style="color:#C3D0E8;font-size:12.5px;text-align:center;margin:14px 0 0">${CFG.API_URL && CFG.CLIENT_ID ? 'Email yang belum terdaftar tidak bisa masuk.' : 'Aplikasi belum diatur: isi API_URL dan CLIENT_ID di config.js.'}</p></div>`;
   if (!CFG.CLIENT_ID) return;
+  $('#gmasuk').onclick = masukRedirect;
   const pasang = () => {
     if (!(window.google && google.accounts && google.accounts.id)) return setTimeout(pasang, 200);
     google.accounts.id.initialize({ client_id: CFG.CLIENT_ID, auto_select: true, itp_support: true, use_fedcm_for_prompt: true,
@@ -166,6 +168,26 @@ function vMasuk(pesan) {
     google.accounts.id.prompt();
   };
   pasang();
+}
+// Masuk lewat halaman Google (paling andal di iPhone & ikon layar utama)
+const kembaliKe = () => location.origin + location.pathname;
+function masukRedirect() {
+  const nonce = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  try { sessionStorage.setItem('ka-nonce', nonce); localStorage.setItem('ka-nonce', nonce); } catch (e) {}
+  location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({
+    client_id: CFG.CLIENT_ID, redirect_uri: kembaliKe(), response_type: 'id_token', scope: 'openid email profile',
+    nonce, prompt: 'select_account' }).toString();
+}
+function tangkapRedirect() {
+  if (!/id_token=|error=/.test(location.hash)) return '';
+  const p = new URLSearchParams(location.hash.slice(1));
+  history.replaceState(null, '', location.pathname);
+  if (p.get('error')) return 'Masuk dibatalkan atau ditolak Google (' + p.get('error') + ').';
+  const t = p.get('id_token');
+  try { const isi = JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    const n = sessionStorage.getItem('ka-nonce') || localStorage.getItem('ka-nonce');
+    if (n && isi.nonce !== n) return 'Sesi masuk tidak cocok, silakan coba lagi.'; } catch (e) {}
+  tokenSet(t); return '';
 }
 function keluar() { tokenHapus(); try { google.accounts.id.disableAutoSelect(); } catch (e) {} D = null; vMasuk(); }
 
@@ -487,6 +509,7 @@ function vAdmin(h, b) {
 
 /* ---------- mulai ---------- */
 async function muat() {
+  const salah = tangkapRedirect(); if (salah) return vMasuk(salah);
   if (!CFG.API_URL || !CFG.CLIENT_ID || !tokenSimpan()) return vMasuk();
   try { D = await call('muatData'); if (D.me.ok && D.me.role === 'ka' && S.tab === 'folder' && !muat.sekali) S.tab = 'approval'; muat.sekali = 1; render(); }
   catch (e) { if (!tokenSimpan()) return; const bd = app.querySelector('.body') || app; bd.innerHTML = `<div class="empty"><p style="color:var(--late)">${esc(e.message)}</p><button class="btn ghost" id="ul">Coba lagi</button></div>`; $('#ul').onclick = muat; }
