@@ -34,16 +34,18 @@ const KOLOM = { // judul di baris 8 → nama field
   'petugas': 'petugas', 'bentuk file': 'bentuk', 'frekuensi': 'frek', 'tenggat / batas waktu': 'tenggat',
   'pemeriksa / penyetuju': 'pemeriksa', 'dikirim ke': 'tujuan', 'dikirim ke (link)': 'tujuan',
   'bentuk file dikirim': 'bentukKirim', 'link tujuan kirim': 'linkTujuan',
-  'terakhir diperbarui': 'terakhir', 'link folder': 'folder', 'dasar aturan (dokumen, halaman)': 'dasar'
+  'terakhir diperbarui': 'terakhir', 'link folder': 'folder', 'dasar aturan (dokumen, halaman)': 'dasar', 'dasar aturan': 'dasar',
+  'jatuh tempo': 'jatuh'
 };
 
 /* ============================== API (dipanggil dari GitHub Pages) ============================== */
 
 let CTX_EMAIL = '';
-const AKSI = { muatData, unggah, putuskan, adminSimpanPengguna, adminSimpanTenggat, adminSimpanSetelan, adminTesTelegram };
+const AKSI = { muatData, unggah, putuskan, adminSimpanPengguna, adminSimpanTenggat, adminSimpanSetelan, adminTesTelegram, adminTambahJadwal,
+  adminHapusJadwal, adminEditTugas, adminTambahTugas, adminHapusTugas };
 
 function doGet() {
-  return json_({ ok: true, app: 'Kartu Approval API', versi: 2 });
+  return json_({ ok: true, app: 'Kartu Approval API', versi: 3 });
 }
 
 function doPost(e) {
@@ -91,9 +93,11 @@ function muatData() {
     me: me,
     tugas: tampil,
     unggahan: unggah.slice(-600),
-    setelan: { tgAktif: set.tgAktif !== 'tidak', tgGrup: set.tgGrup || '', tokenAda: !!token_() },
+    setelan: { tgAktif: set.tgAktif !== 'tidak', tgGrup: set.tgGrup || '', tokenAda: !!token_(), hariKerja: set.hariKerja || 'senin,selasa,rabu,kamis,jumat,sabtu' },
     sekarang: new Date().toISOString()
   };
+  try { out.jadwal = jadwalUntuk_(me, kerja, unggah); } catch (e) { out.jadwal = []; }
+  if (me.admin) { try { out.pilihan = pilihan_(kerja); } catch (e) {} }
   if (me.admin) {
     out.pengguna = bacaPengguna_();
     out.log = bacaLog_().slice(-150).reverse();
@@ -190,12 +194,12 @@ function adminSimpanSetelan(s) {
   const me = wajibAdmin_();
   const sh = tab_(TAB_SET); const v = sh.getDataRange().getValues();
   Object.keys(s).forEach(k => {
-    if (!/^(tgAktif|tgGrup|chat_(semua|ag|ak|al|ka))$/.test(k)) return;
+    if (!/^(tgAktif|tgGrup|hariKerja|chat_(semua|ag|ak|al|ka))$/.test(k)) return;
     let found = false;
     for (let i = 1; i < v.length; i++) if (v[i][0] === k) { sh.getRange(i + 1, 2).setValue(String(s[k])); found = true; }
     if (!found) sh.appendRow([k, String(s[k])]);
   });
-  log_(me, 'Pengaturan', 'Mengubah setelan Telegram');
+  log_(me, 'Pengaturan', 'Mengubah setelan ' + Object.keys(s).join(', '));
   return bacaSetelan_();
 }
 
@@ -210,6 +214,319 @@ function adminTesTelegram() {
   log_(me, 'Pengaturan', 'Tes Telegram');
   if (!hasil.length) throw new Error('Belum ada chat ID yang diisi.');
   return hasil.join('\n');
+}
+
+
+/* ============================== JADWAL + PENGINGAT EMAIL ============================== */
+/*
+ * Tab "Jadwal" di spreadsheet ini = kalender tugas. Satu baris = satu tugas terjadwal:
+ *   Tanggal | Hari | Minggu ke- | Bulan | Peran | Kelompok (folder) | Dokumen | Batas jam | Ingatkan | Catatan | Status | Pengingat terkirim | ID
+ * Isi "Kelompok" saja  → semua dokumen di kelompok itu untuk peran tsb.
+ * Isi "Dokumen"        → satu dokumen itu saja.
+ * Kolom Hari, Minggu ke-, Bulan, Status, Pengingat terkirim, ID diisi otomatis.
+ */
+const TAB_JADWAL = 'Jadwal';
+const TAB_DAFTAR = '_Daftar';
+const KOL_J = ['Tanggal', 'Hari', 'Minggu ke-', 'Bulan', 'Peran', 'Kelompok (folder)', 'Dokumen', 'Batas jam', 'Ingatkan', 'Catatan', 'Status', 'Pengingat terkirim', 'ID'];
+const PERAN_DARI_NAMA = { 'ahli gizi': 'ag', 'akuntan': 'ak', 'asisten lapangan': 'al', 'aslap': 'al', 'kepala sppg': 'ka', 'ka sppg': 'ka', ag: 'ag', ak: 'ak', al: 'al', ka: 'ka' };
+const OPSI_INGAT = ['H-1 dan Hari H', 'Hari H saja', 'H-1 saja', 'Tidak'];
+const URL_APLIKASI = () => PropertiesService.getScriptProperties().getProperty('APP_URL') || 'https://antontubagus9-stack.github.io/kartu-approval-/';
+
+/** Jalankan SEKALI: membuat tab Jadwal (dengan dropdown) dan memasang pengingat otomatis tiap jam. */
+function setupJadwal() {
+  const ss = ss_();
+  let sh = ss.getSheetByName(TAB_JADWAL);
+  if (!sh) {
+    sh = ss.insertSheet(TAB_JADWAL, 0);
+    sh.getRange(1, 1, 1, KOL_J.length).setValues([KOL_J]).setFontWeight('bold').setBackground('#071E49').setFontColor('#ffffff').setWrap(true);
+    sh.setFrozenRows(1); sh.setRowHeight(1, 36);
+    [110, 80, 80, 120, 140, 260, 260, 80, 130, 200, 170, 220, 80].forEach((w, i) => sh.setColumnWidth(i + 1, w));
+    // rumus otomatis Hari / Minggu ke- / Bulan
+    sh.getRange('B2').setFormula('=ARRAYFORMULA(IF(A2:A="";"";TEXT(A2:A;"dddd")))');
+    sh.getRange('C2').setFormula('=ARRAYFORMULA(IF(A2:A="";"";ISOWEEKNUM(A2:A)))');
+    sh.getRange('D2').setFormula('=ARRAYFORMULA(IF(A2:A="";"";TEXT(A2:A;"mmmm yyyy")))');
+    sh.getRange('A2:A').setNumberFormat('ddd, dd mmm yyyy');
+    sh.getRange('H2:H').setNumberFormat('@');
+    sh.getRange('K2:M').setFontColor('#5B6678');
+    sh.getRange('A1').setNote('Ketik tanggal (cth. 20/12/2026) atau klik dua kali untuk memilih dari kalender.');
+    sh.getRange('F1').setNote('Pilih kelompok/folder: semua dokumen di kelompok itu wajib dikumpulkan peran tsb pada tanggal ini.');
+    sh.getRange('G1').setNote('Atau pilih satu dokumen saja. Untuk beberapa dokumen, buat beberapa baris dengan tanggal yang sama.');
+    sh.getRange('H1').setNote('Jam batas pengumpulan, cth. 14.00. Kosong = 23.59.');
+    sh.getRange('K1').setNote('Diisi otomatis tiap jam: Terjadwal / Belum x/y / Terkumpul / Terlambat.');
+    sh.getRange('B2:D').setFontColor('#5B6678');
+  }
+  perbaruiDaftar_();
+  const n = 400;
+  sh.getRange(2, 1, n, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireDate().setAllowInvalid(false).setHelpText('Isi tanggal yang valid').build());
+  sh.getRange(2, 5, n, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['Ahli Gizi', 'Akuntan', 'Asisten Lapangan', 'Kepala SPPG'], true).build());
+  const d = ss.getSheetByName(TAB_DAFTAR);
+  sh.getRange(2, 6, n, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInRange(d.getRange('A2:A'), true).setAllowInvalid(true).build());
+  sh.getRange(2, 7, n, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInRange(d.getRange('B2:B'), true).setAllowInvalid(true).build());
+  sh.getRange(2, 9, n, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(OPSI_INGAT, true).build());
+  // pemicu tiap jam
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'jalankanPengingat').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('jalankanPengingat').timeBased().everyHours(1).create();
+  jalankanPengingat();
+  Logger.log('Tab Jadwal siap dan pengingat aktif tiap jam. Email dikirim dari ' + Session.getEffectiveUser().getEmail());
+}
+
+/** Isi tab tersembunyi _Daftar: daftar kelompok & dokumen untuk dropdown (ikut berubah bila Hasil Kerja berubah). */
+function perbaruiDaftar_() {
+  const ss = ss_();
+  let d = ss.getSheetByName(TAB_DAFTAR);
+  if (!d) { d = ss.insertSheet(TAB_DAFTAR); d.hideSheet(); }
+  const kerja = bacaPekerjaan_();
+  const grup = [...new Set(kerja.map(t => t.grup).filter(Boolean))];
+  const dok = [...new Set(kerja.map(t => t.nama))];
+  d.clearContents();
+  d.getRange(1, 1, 1, 3).setValues([['Kelompok', 'Dokumen', 'Diperbarui']]);
+  if (grup.length) d.getRange(2, 1, grup.length, 1).setValues(grup.map(x => [x]));
+  if (dok.length) d.getRange(2, 2, dok.length, 1).setValues(dok.map(x => [x]));
+  d.getRange(2, 3).setValue(new Date());
+}
+
+function jamBatas_(v) {
+  if (v instanceof Date) return [v.getHours(), v.getMinutes()];
+  const m = String(v || '').match(/(\d{1,2})[.:](\d{2})/);
+  return m ? [Math.min(23, +m[1]), Math.min(59, +m[2])] : [23, 59];
+}
+const ymd_ = d => Utilities.formatDate(d, TZ, 'yyyy-MM-dd');
+
+/** Baca semua baris Jadwal lengkap dengan dokumen yang dimaksud dan statusnya. */
+function bacaJadwal_(kerja, unggah) {
+  const sh = ss_().getSheetByName(TAB_JADWAL);
+  if (!sh || sh.getLastRow() < 2) return [];
+  kerja = kerja || bacaPekerjaan_(); unggah = unggah || bacaUnggahan_();
+  const v = sh.getRange(2, 1, sh.getLastRow() - 1, KOL_J.length).getValues();
+  const now = new Date(), out = [];
+  v.forEach((r, i) => {
+    if (!(r[0] instanceof Date)) return;
+    const role = PERAN_DARI_NAMA[String(r[4]).trim().toLowerCase()];
+    if (!role) return;
+    const grup = String(r[5]).trim(), dok = String(r[6]).trim();
+    const items = kerja.filter(t => t.role === role && (dok ? t.nama === dok : (grup && t.grup === grup)));
+    const [hh, mm] = jamBatas_(r[7]);
+    const tgl = new Date(r[0]); tgl.setHours(0, 0, 0, 0);
+    const batas = new Date(tgl); batas.setHours(hh, mm, 0, 0);
+    const mulai = new Date(tgl.getTime() - 864e5);
+    const it = items.map(t => {
+      const u = unggah.filter(x => x.key === t.key && new Date(x.waktu) >= mulai).sort((a, b) => a.waktu < b.waktu ? -1 : 1)[0];
+      return { key: t.key, nama: t.nama, done: !!u, telat: !!u && new Date(u.waktu) > batas, status: u ? u.status : '' };
+    });
+    const sel = it.filter(x => x.done).length, tot = it.length;
+    let status;
+    if (!tot) status = 'Dokumen tidak ditemukan';
+    else if (sel === tot) status = it.some(x => x.telat) ? 'Terkumpul (telat)' : 'Terkumpul';
+    else if (now > batas) status = 'Terlambat ' + sel + '/' + tot;
+    else if (ymd_(now) === ymd_(tgl) || now > mulai) status = 'Belum ' + sel + '/' + tot;
+    else status = 'Terjadwal';
+    out.push({ baris: i + 2, id: String(r[12] || ''), tanggal: ymd_(tgl), batasIso: batas.toISOString(), batas: Utilities.formatDate(batas, TZ, 'HH.mm'),
+      peran: NAMA_PERAN[role], role, judul: dok || grup, catatan: String(r[9] || ''), ingat: String(r[8] || 'H-1 dan Hari H'),
+      items: it, selesai: sel, total: tot, status, terkirim: String(r[11] || ''), _tgl: tgl, _batas: batas });
+  });
+  return out;
+}
+
+/** Dipanggil pemicu tiap jam: perbarui status di sheet + kirim email pengingat. */
+function jalankanPengingat() {
+  const sh = ss_().getSheetByName(TAB_JADWAL); if (!sh) return;
+  const kerja = bacaPekerjaan_(), unggah = bacaUnggahan_();
+  try { perbaruiDaftar_(); } catch (e) {}
+  const jadwal = bacaJadwal_(kerja, unggah);
+  const users = bacaPengguna_().filter(u => u.aktif && !/^ISI_EMAIL/i.test(u.email));
+  const kepala = users.filter(u => u.role === 'ka').map(u => u.email);
+  const now = new Date(), hari = ymd_(now), besok = ymd_(new Date(now.getTime() + 864e5));
+  jadwal.forEach(j => {
+    const kirim = j.terkirim;
+    const log = [];
+    const tujuan = users.filter(u => u.role === j.role).map(u => u.email);
+    const ke = tujuan.length ? tujuan : kepala;
+    const ing = j.ingat.toLowerCase();
+    const belumSemua = j.total && j.selesai < j.total;
+    if (belumSemua && /h-1/.test(ing) && j.tanggal === besok && now.getHours() >= 7 && kirim.indexOf('H-1') < 0) {
+      if (emailJadwal_(ke, [], j, 'Besok')) log.push('H-1 ' + Utilities.formatDate(now, TZ, 'dd/MM HH.mm'));
+    }
+    if (belumSemua && /hari h/.test(ing) && j.tanggal === hari && now.getHours() >= 6 && now < j._batas && kirim.indexOf('Hari H') < 0) {
+      if (emailJadwal_(ke, [], j, 'Hari ini')) log.push('Hari H ' + Utilities.formatDate(now, TZ, 'dd/MM HH.mm'));
+    }
+    if (belumSemua && !/^tidak/.test(ing) && now > j._batas && (now - j._batas) < 3 * 864e5 && kirim.indexOf('Terlambat') < 0) {
+      if (emailJadwal_(ke, kepala.filter(e => ke.indexOf(e) < 0), j, 'Terlambat')) log.push('Terlambat ' + Utilities.formatDate(now, TZ, 'dd/MM HH.mm'));
+    }
+    const id = j.id || Utilities.getUuid().slice(0, 6);
+    const baru = [j.status, log.length ? (kirim ? kirim + '; ' : '') + log.join('; ') : kirim, id];
+    sh.getRange(j.baris, 11, 1, 3).setValues([baru]);
+  });
+}
+
+function emailJadwal_(to, cc, j, jenis) {
+  if (!to.length) return false;
+  const tgl = Utilities.formatDate(j._tgl, TZ, 'EEEE, d MMMM yyyy');
+  const judul = jenis === 'Terlambat' ? '⚠️ Terlambat: ' + j.judul : (jenis === 'Besok' ? '⏰ Besok: ' : '📌 Hari ini: ') + j.judul;
+  const daftar = j.items.map(x => '<li>' + (x.done ? '✅ ' : '⬜ ') + esc_(x.nama) + '</li>').join('');
+  const html = '<div style="font-family:Arial,sans-serif;font-size:15px;color:#0F172A">'
+    + '<p>Halo ' + esc_(j.peran) + ',</p>'
+    + '<p>' + (jenis === 'Terlambat' ? 'Batas pengumpulan sudah lewat dan dokumen berikut <b>belum lengkap</b>:' : (jenis === 'Besok' ? 'Besok' : 'Hari ini') + ' ada administrasi yang harus dikumpulkan:') + '</p>'
+    + '<p style="background:#F2F4F8;border-radius:10px;padding:12px"><b>' + esc_(j.judul) + '</b><br>' + tgl + ' · batas pukul <b>' + j.batas + '</b>'
+    + (j.catatan ? '<br>Catatan: ' + esc_(j.catatan) : '') + '</p><ul>' + daftar + '</ul>'
+    + '<p><a href="' + URL_APLIKASI() + '" style="background:#071E49;color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;display:inline-block">Buka Kartu Approval</a></p>'
+    + '<p style="color:#5B6678;font-size:13px">Email otomatis dari Kartu Approval · SPPG Dapur Kesambi</p></div>';
+  try {
+    MailApp.sendEmail({ to: to.join(','), cc: (cc || []).join(','), subject: '[Kartu Approval] ' + judul + ' (' + Utilities.formatDate(j._tgl, TZ, 'dd/MM') + ')', htmlBody: html, name: 'Kartu Approval SPPG Kesambi' });
+    return true;
+  } catch (e) { Logger.log('Email gagal: ' + e); return false; }
+}
+function esc_(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+/** Admin: tambah jadwal dari aplikasi. */
+function adminTambahJadwal(p) {
+  const me = wajibAdmin_();
+  const sh = tab_(TAB_JADWAL);
+  const t = new Date(p.tanggal + 'T00:00:00');
+  if (isNaN(t)) throw new Error('Tanggal tidak valid.');
+  if (!NAMA_PERAN[p.role]) throw new Error('Peran tidak dikenal.');
+  sh.appendRow([t, '', '', '', NAMA_PERAN[p.role], p.grup || '', p.dokumen || '', p.batas || '', p.ingat || OPSI_INGAT[0], p.catatan || '', 'Terjadwal', '', Utilities.getUuid().slice(0, 6)]);
+  // rumus ARRAYFORMULA mengisi Hari/Minggu/Bulan; kosongkan sel B-D baris baru agar tidak menimpa
+  sh.getRange(sh.getLastRow(), 2, 1, 3).clearContent();
+  log_(me, 'Pengaturan', 'Jadwal ' + (p.dokumen || p.grup) + ' untuk ' + NAMA_PERAN[p.role] + ' pada ' + p.tanggal);
+  return jadwalUntuk_(me);
+}
+
+function jadwalUntuk_(me, kerja, unggah) {
+  const dari = new Date(Date.now() - 7 * 864e5), sampai = new Date(Date.now() + 75 * 864e5);
+  return bacaJadwal_(kerja, unggah).filter(j => (me.role === 'ka' || j.role === me.role) && j._tgl >= dari && j._tgl <= sampai)
+    .map(j => { const o = Object.assign({}, j); delete o._tgl; delete o._batas; return o; })
+    .sort((a, b) => a.batasIso < b.batasIso ? -1 : 1);
+}
+
+/* ============================== ADMIN: UBAH DAFTAR DOKUMEN (Hasil Kerja) ============================== */
+const KOLOM_EDIT = ['petugas', 'bentuk', 'frek', 'jatuh', 'tenggat', 'pemeriksa', 'tujuan', 'bentukKirim', 'linkTujuan', 'dasar'];
+const KOLOM_TEKS = ['jatuh', 'tenggat', 'frek'];
+
+function pilihan_(kerja) {
+  return { grup: [...new Set(kerja.map(t => t.role + '|' + t.grup))], dok: kerja.map(t => t.role + '|' + t.nama) };
+}
+function hasilEdit_() { const k = bacaPekerjaan_(); try { perbaruiDaftar_(); } catch (e) {} return { tugas: k, pilihan: pilihan_(k) }; }
+
+/** Pastikan setiap kartu di Hasil Kerja punya kolom "Jatuh Tempo" (disisipkan tepat setelah kolom Frekuensi). */
+function pastikanJatuh_() {
+  const sh = tab_(TAB_KERJA);
+  const lastCol = sh.getLastColumn();
+  const r5 = sh.getRange(5, 1, 1, lastCol).getDisplayValues()[0], r8 = sh.getRange(8, 1, 1, lastCol).getDisplayValues()[0];
+  const awal = [];
+  r5.forEach((v, c) => { if (/DOKUMEN/i.test(v) && ROLE_DARI_JUDUL.some(r => r[0].test(v))) awal.push(c); });
+  let n = 0;
+  for (let i = awal.length - 1; i >= 0; i--) { // dari kanan supaya nomor kolom kartu lain tidak bergeser
+    const a = awal[i], z = i + 1 < awal.length ? awal[i + 1] : lastCol;
+    const h = r8.slice(a, z).map(x => String(x).trim().toLowerCase());
+    if (h.indexOf('jatuh tempo') >= 0) continue;
+    const f = h.indexOf('frekuensi'); if (f < 0) continue;
+    const kolF = a + f + 1;
+    sh.insertColumnAfter(kolF);
+    const baru = sh.getRange(8, kolF + 1);
+    sh.getRange(8, kolF).copyTo(baru, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
+    baru.setValue('Jatuh Tempo').setNote('Kapan dokumen ini muncul di Agenda. Contoh: Hari kerja · Sabtu · Senin, Kamis · tgl 5 · tgl 1 dan 15 · akhir bulan · Jan, Jul tgl 10. Kosong = otomatis dari Frekuensi.');
+    sh.setColumnWidth(kolF + 1, 130);
+    n++;
+  }
+  return n;
+}
+
+/** Jalankan sekali (opsional): menambah kolom Jatuh Tempo sekarang juga. Kalau tidak, kolom dibuat otomatis saat pertama kali diedit dari aplikasi. */
+function setupAgenda() { Logger.log('Kolom Jatuh Tempo ditambahkan di ' + pastikanJatuh_() + ' kartu.'); }
+
+function tulisKolom_(sh, t, p) {
+  KOLOM_EDIT.forEach(f => {
+    if (p[f] === undefined || !t.kol[f]) return;
+    const c = sh.getRange(t.baris, t.kol[f]);
+    if (KOLOM_TEKS.indexOf(f) >= 0) c.setNumberFormat('@');
+    c.setValue(String(p[f]).trim());
+  });
+}
+
+/** Admin: ubah satu dokumen. p = { nama, petugas, bentuk, frek, jatuh, tenggat, pemeriksa, tujuan, bentukKirim, dasar } */
+function adminEditTugas(key, p) {
+  const me = wajibAdmin_();
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    let kerja = bacaPekerjaan_(), t = kerja.find(x => x.key === key);
+    if (!t) throw new Error('Dokumen tidak ditemukan. Muat ulang aplikasi.');
+    if (p.jatuh !== undefined && !t.kol.jatuh) { pastikanJatuh_(); kerja = bacaPekerjaan_(); t = kerja.find(x => x.key === key); }
+    const nama = String(p.nama || '').trim();
+    if (!nama) throw new Error('Nama dokumen wajib diisi.');
+    if (nama !== t.nama && kerja.some(x => x.role === t.role && x.nama === nama)) throw new Error('Sudah ada dokumen bernama "' + nama + '" di peran ini.');
+    const sh = tab_(TAB_KERJA);
+    sh.getRange(t.baris, t.kolNama).setValue(nama);
+    tulisKolom_(sh, t, p);
+    if (nama !== t.nama) gantiNama_(t, nama);
+    log_(me, 'Pengaturan', 'Mengubah dokumen ' + t.peran + ' · ' + nama);
+    return hasilEdit_();
+  } finally { lock.releaseLock(); }
+}
+
+/** Ganti nama: riwayat unggahan & jadwal ikut pindah ke nama baru. */
+function gantiNama_(t, nama) {
+  const up = ss_().getSheetByName(TAB_UP);
+  if (up && up.getLastRow() > 1) {
+    const r = up.getRange(2, 6, up.getLastRow() - 1, 2), v = r.getValues(); let ubah = false;
+    v.forEach(x => { if (x[0] === t.key) { x[0] = t.role + '|' + nama; x[1] = nama; ubah = true; } });
+    if (ubah) r.setValues(v);
+  }
+  const j = ss_().getSheetByName(TAB_JADWAL);
+  if (j && j.getLastRow() > 1) {
+    const r = j.getRange(2, 5, j.getLastRow() - 1, 3), v = r.getValues(); let ubah = false;
+    v.forEach(x => { if (PERAN_DARI_NAMA[String(x[0]).trim().toLowerCase()] === t.role && String(x[2]).trim() === t.nama) { x[2] = nama; ubah = true; } });
+    if (ubah) r.setValues(v);
+  }
+}
+
+/** Admin: tambah dokumen baru di sebuah kelompok/folder. p = { role, grup, nama, ...kolom } */
+function adminTambahTugas(p) {
+  const me = wajibAdmin_();
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    if (p.jatuh !== undefined && p.jatuh !== '') pastikanJatuh_();
+    const kerja = bacaPekerjaan_();
+    const nama = String(p.nama || '').trim();
+    if (!nama) throw new Error('Nama dokumen wajib diisi.');
+    if (kerja.some(x => x.role === p.role && x.nama === nama)) throw new Error('Sudah ada dokumen bernama "' + nama + '" di peran ini.');
+    const sama = kerja.filter(x => x.role === p.role && x.grup === p.grup);
+    if (!sama.length) throw new Error('Kelompok/folder tidak ditemukan di Hasil Kerja.');
+    const ref = sama[sama.length - 1], sh = tab_(TAB_KERJA);
+    let r = ref.baris + 1;
+    const kosong = r <= sh.getLastRow()
+      && !String(sh.getRange(r, ref.kolNama).getDisplayValue()).trim()
+      && !/^[A-Z]\.\s/.test(String(sh.getRange(r, ref.kolCek).getDisplayValue()).trim());
+    if (!kosong) { sh.insertRowAfter(ref.baris); r = ref.baris + 1; }
+    sh.getRange(r, ref.kolNama).setValue(nama);
+    tulisKolom_(sh, Object.assign({}, ref, { baris: r }), p);
+    if (ref.kol.folder) sh.getRange(ref.baris, ref.kol.folder).copyTo(sh.getRange(r, ref.kol.folder));
+    log_(me, 'Pengaturan', 'Menambah dokumen ' + NAMA_PERAN[p.role] + ' · ' + nama);
+    return hasilEdit_();
+  } finally { lock.releaseLock(); }
+}
+
+/** Admin: hapus dokumen dari daftar (isi baris di kartu itu dikosongkan; riwayat unggahan tetap). */
+function adminHapusTugas(key) {
+  const me = wajibAdmin_();
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    const t = bacaPekerjaan_().find(x => x.key === key);
+    if (!t) throw new Error('Dokumen tidak ditemukan.');
+    tab_(TAB_KERJA).getRange(t.baris, t.kolAwal, 1, t.kolAkhir - t.kolAwal + 1).clearContent();
+    log_(me, 'Pengaturan', 'Menghapus dokumen ' + t.peran + ' · ' + t.nama);
+    return hasilEdit_();
+  } finally { lock.releaseLock(); }
+}
+
+/** Admin: hapus satu baris jadwal tambahan. */
+function adminHapusJadwal(id) {
+  const me = wajibAdmin_();
+  const sh = tab_(TAB_JADWAL);
+  const v = sh.getRange(2, 13, Math.max(1, sh.getLastRow() - 1), 1).getValues();
+  for (let i = v.length - 1; i >= 0; i--) if (String(v[i][0]) === String(id)) {
+    sh.deleteRow(i + 2); log_(me, 'Pengaturan', 'Menghapus jadwal ' + id); return jadwalUntuk_(me);
+  }
+  throw new Error('Jadwal tidak ditemukan. Muat ulang aplikasi.');
 }
 
 /* ============================== SETUP ============================== */
@@ -279,7 +596,10 @@ function bacaPekerjaan_() {
         petugas: g(kol.petugas), bentuk: g(kol.bentuk), frek: g(kol.frek), tenggat: g(kol.tenggat), pemeriksa: g(kol.pemeriksa),
         tujuan: g(kol.tujuan), bentukKirim: g(kol.bentukKirim), terakhir: g(kol.terakhir), dasar: g(kol.dasar),
         folderId: fid, folderUrl: fid ? 'https://drive.google.com/drive/folders/' + fid : '',
-        kolTerakhir: kol.terakhir === undefined ? 0 : kol.terakhir + 1, kolTenggat: kol.tenggat === undefined ? 0 : kol.tenggat + 1
+        jatuh: g(kol.jatuh),
+        kolTerakhir: kol.terakhir === undefined ? 0 : kol.terakhir + 1, kolTenggat: kol.tenggat === undefined ? 0 : kol.tenggat + 1,
+        kolNama: cTugas + 1, kolCek: cCek + 1, kolAwal: k.c + 1, kolAkhir: akhir,
+        kol: Object.keys(kol).reduce((o, f) => { o[f] = kol[f] + 1; return o; }, {})
       });
     }
   });
