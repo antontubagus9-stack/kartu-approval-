@@ -24,19 +24,19 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid #4C8DF6;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:520px;margin:0 auto;background:var(--bg)}
-.hd{background:var(--navy);color:#fff;padding:calc(var(--st) + 4px) 14px 6px;flex:none}
-.hd .ib{width:36px;height:36px}.hd .ib svg{width:21px;height:21px}
+.hd{background:var(--navy);color:#fff;padding:calc(var(--st) + 3px) 14px 5px;flex:none}
+.hd .ib{width:32px;height:32px}.hd .ib svg{width:20px;height:20px}
 .hd.adm{background:#1B1F2A}
 .hd small{display:block;color:#C3D0E8;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hd h1{margin:0;font-size:19px;line-height:1.15;font-weight:800;letter-spacing:-.3px}
+.hd h1{margin:0;font-size:17px;line-height:1.15;font-weight:800;letter-spacing:-.3px}
 .row{display:flex;align-items:center;gap:10px}.sp{flex:1}
 .pill{font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;background:var(--green);color:var(--navy);white-space:nowrap}
 .ib{width:40px;height:40px;border:0;border-radius:12px;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;position:relative;flex:none}
 .ib:active{background:rgba(255,255,255,.12)}
 .ib svg{width:23px;height:23px}
 .bdg{position:absolute;top:4px;right:3px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:var(--green);color:var(--navy);font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
-.seg{display:flex;background:rgba(255,255,255,.12);border-radius:10px;padding:2px;margin-top:6px}
-.seg button{flex:1;height:28px;border:0;border-radius:8px;background:transparent;color:#C3D0E8;font-weight:700;font-size:13.5px}
+.seg{display:flex;background:rgba(255,255,255,.12);border-radius:8px;padding:2px;margin-top:4px}
+.seg button{flex:1;height:21px;border:0;border-radius:6px;background:transparent;color:#C3D0E8;font-weight:700;font-size:12.5px;line-height:1}
 .seg button.on{background:#fff;color:var(--navy)}
 .body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .tab{display:flex;background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-top:.5px solid #C8CFDA;padding:6px 4px calc(var(--sb) + 4px);flex:none}
@@ -133,16 +133,18 @@ summary.sumr b{display:block;font-size:14.5px}summary.sumr small{display:block;f
 details[open] summary.sumr svg{transform:rotate(180deg)}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .qk{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.qk button{min-height:34px;padding:0 11px;border-radius:999px;border:1px solid #D5DCE7;background:#fff;font-size:13px;font-weight:700;color:var(--no)}.qk button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
-.dnav{display:flex;align-items:center;gap:8px;margin-top:4px}
-.dnav .ar{width:32px;height:32px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
-.dnav .ar svg{width:20px;height:20px}
-.dl{text-align:center}.dl small{display:block;color:#C3D0E8;font-size:11.5px;line-height:1.15}.dl b{display:block;font-size:14.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dtb{height:20px;padding:0 9px;border-radius:999px;border:0;background:var(--green);color:var(--navy);font-weight:800;font-size:11.5px;margin-top:1px}
-.strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-bottom:8px}
-.strip button{background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px 0 3px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;font-weight:600;color:var(--mut)}
-.strip b{font-size:15px;color:var(--ink);line-height:1.15}
+.dnav{display:flex;align-items:center;gap:8px;margin-top:3px}
+.dnav .ar{width:28px;height:28px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.dnav .ar svg{width:18px;height:18px}
+.dl{text-align:center}.dl small{display:block;color:#C3D0E8;font-size:11px;line-height:1.1}.dl b{display:block;font-size:14px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dtb{height:11px;padding:0 5px;border-radius:999px;border:0;background:var(--green);color:var(--navy);font-weight:800;font-size:8.5px;line-height:1;margin-top:1px}
+.dl small.dlr{display:flex;align-items:center;justify-content:center;gap:6px;height:12px;overflow:visible}.dlr .dtb{margin:0;flex:none}
+.strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-bottom:5px}
+.strip button{position:relative;background:#fff;border:1px solid var(--line);border-radius:7px;padding:1px 0;display:flex;flex-direction:column;align-items:center;gap:0;font-size:9px;line-height:1;font-weight:600;color:var(--mut)}
+.strip b{font-size:11.5px;color:var(--ink);line-height:1.05}.strip .dot{position:absolute;top:4px;right:4px;width:4px;height:4px;margin:0}
 .strip button.on{background:var(--navy);border-color:var(--navy);color:#C3D0E8}.strip button.on b{color:#fff}
-.strip button.td:not(.on){border-color:var(--navy)}
+.strip button.td:not(.on){border-color:var(--line)}
+.strip button.td .dot.d-ada{background:var(--green)}
 .dot{width:6px;height:6px;border-radius:9px;margin-top:2px;background:transparent}.d-ok{background:#5BA829}.d-late{background:#E5341D}.d-ada{background:#9AA8BE}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;padding:10px}
 .cal .hn{text-align:center;font-size:11px;font-weight:700;color:var(--mut);padding-bottom:2px}
@@ -153,6 +155,7 @@ details[open] summary.sumr svg{transform:rotate(180deg)}
 .fab{position:absolute;right:16px;bottom:calc(var(--sb) + 16px);width:56px;height:56px;border-radius:50%;border:0;background:var(--green);color:var(--navy);box-shadow:0 8px 22px rgba(7,30,73,.35);display:flex;align-items:center;justify-content:center;z-index:10}
 .fab svg{width:25px;height:25px}.fab .bdg{top:-2px;right:-2px;background:#E5341D;color:#fff;min-width:20px;height:20px;font-size:11.5px}
 .body:not(:has(> .v, > .tbw))::after{content:'';display:block;height:80px}
+.card.rk-hari{background:#FBE9EF;border:2px solid #D67A9C}.rk-hari .bar{background:#EAD8E4}.rk-hari .bar i{background:#2F5F1A}
 .pvw{font-size:13px;color:#22427F;background:#E8EEFA;border-radius:10px;padding:9px 11px;margin-top:8px}
 </style>
 
@@ -630,7 +633,7 @@ function vAgenda(h, b) {
   else if (m === 'minggu') { const a = senin(d), z = geserHari(a, 6); lbl = fmtP(a) + ' – ' + fmtP(z) + ' ' + z.getFullYear(); }
   else lbl = d.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
   header(h, 'Agenda', kananAdmin(), `<div class="seg" role="group" aria-label="Tampilan waktu">${MODE.map(([k, l]) => `<button data-md="${k}" class="${m === k ? 'on' : ''}" aria-pressed="${m === k}">${l}</button>`).join('')}</div>
-    <div class="dnav"><button class="ar" id="dp" aria-label="Sebelumnya">${svg('kiri')}</button><div class="sp dl"><small>${esc(rel)}</small><b>${esc(lbl)}</b>${kini ? '' : `<button class="dtb" id="dt">Kembali ke ${m === 'hari' ? 'hari' : m === 'minggu' ? 'minggu' : 'bulan'} ini</button>`}</div><button class="ar" id="dn" aria-label="Berikutnya">${svg('kanan')}</button></div>`, S.edit);
+    <div class="dnav"><button class="ar" id="dp" aria-label="Sebelumnya">${svg('kiri')}</button><div class="sp dl"><small class="dlr">${esc(rel)}${kini ? '' : `<button class="dtb" id="dt" aria-label="Kembali ke ${m === 'hari' ? 'hari' : m === 'minggu' ? 'minggu' : 'bulan'} ini">Ke ${m === 'hari' ? 'hari' : m === 'minggu' ? 'minggu' : 'bulan'} ini</button>`}</small><b>${esc(lbl)}</b></div><button class="ar" id="dn" aria-label="Berikutnya">${svg('kanan')}</button></div>`, S.edit);
   bindAdmin(h);
   h.querySelectorAll('[data-md]').forEach(x => x.onclick = () => { S.mode = x.dataset.md; render(); });
   $('#dp').onclick = () => geserJangkar(-1); $('#dn').onclick = () => geserJangkar(1);
@@ -665,7 +668,7 @@ function agendaSkala(a, z, k) {
     L.length ? `${sel} dari ${L.length} dokumen sudah masuk${telat ? ` · <b style="color:var(--late)">${telat} telat/perbaiki</b>` : ''}` : 'Tidak ada dokumen ' + nama + ' yang jatuh tempo');
   const m = new Map();
   L.slice().sort((x, y) => x.d - y.d || x.s[2] - y.s[2]).forEach(x => { const g = (D.me.role === 'ka' && S.as === 'semua' ? PERAN_PENDEK[x.t.role] + ' · ' : '') + (x.t.grup.replace(/^[A-Z]\.\s*/, '') || 'Lainnya'); if (!m.has(g)) m.set(g, []); m.get(g).push(x); });
-  o += [...m].map(([g, xs]) => `<div class="lbl">${esc(g)}</div><div class="card lst">${xs.map(barisJatuh).join('')}</div>`).join('');
+  o += [...m].map(([g, xs], i) => `<div class="lbl">${i + 1}. ${esc(g)}</div><div class="card lst">${xs.map(barisJatuh).join('')}</div>`).join('');
   if (!L.length) o += `<div class="empty" style="padding:28px 16px">Belum ada dokumen ${nama} di periode ini.${D.me.admin ? ' Atur frekuensi dan jatuh tempo lewat mode edit ✎.' : ''}</div>`;
   return o;
 }
@@ -673,7 +676,7 @@ const agendaMinggu = d => { const a = senin(d); return agendaSkala(a, geserHari(
 const agendaBulan = d => { const a = new Date(d.getFullYear(), d.getMonth(), 1); return agendaSkala(a, new Date(d.getFullYear(), d.getMonth() + 1, 0), 'bulan'); };
 function ringkas(tot, sel, judul, sub) {
   const p = tot ? Math.round(sel / tot * 100) : 0;
-  return `<div class="card"><div class="row"><div class="sp"><b style="font-size:16px">${esc(judul)}</b><div class="mut">${sub}</div></div>${tot ? `<b style="font-size:22px">${p}%</b>` : ''}</div>${tot ? `<div class="bar" style="margin-top:10px"><i style="width:${p}%"></i></div>` : ''}</div>`;
+  return `<div class="card rk-${S.mode}"><div class="row"><div class="sp"><b style="font-size:16px">${esc(judul)}</b><div class="mut">${sub}</div></div>${tot ? `<b style="font-size:22px">${p}%</b>` : ''}</div>${tot ? `<div class="bar" style="margin-top:10px"><i style="width:${p}%"></i></div>` : ''}</div>`;
 }
 function barisAgenda({ t, s }) {
   const R = aturan(t), j = jamDari(t.tenggat);
@@ -699,7 +702,7 @@ function agendaSatu(d) {
     tot ? `${sel} dari ${tot} dokumen sudah masuk${telat ? ` · <b style="color:var(--late)">${telat} telat/perbaiki</b>` : ''}` : libur ? 'Hari libur dapur' : 'Tidak ada dokumen yang jatuh tempo');
   if (js.length || S.edit) o += `<div class="lbl">Tambahan dari Ka SPPG</div>` + js.map(kartuJadwal).join('')
     + (S.edit ? `<button class="addr" data-tj="${iso}">${svg('plus', 18)} Tambah tugas tambahan tanggal ini</button>` : '');
-  o += kelompokkan(it).map(([g, xs]) => `<div class="lbl">${esc(g)}</div><div class="card lst">${xs.map(barisAgenda).join('')}</div>`).join('');
+  o += kelompokkan(it).map(([g, xs], i) => `<div class="lbl">${i + 1}. ${esc(g)}</div><div class="card lst">${xs.map(barisAgenda).join('')}</div>`).join('');
   if (!tot && !S.edit && D.me.admin) o += `<p class="mut" style="text-align:center;margin-top:18px">Mau menambah dokumen? <button id="mt" style="border:0;background:none;color:#1C4E9C;font-weight:700;padding:6px">Nyalakan mode edit</button></p>`;
   return o;
 }
