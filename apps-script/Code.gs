@@ -93,7 +93,7 @@ function muatData() {
     me: me,
     tugas: tampil,
     unggahan: unggah.slice(-600),
-    setelan: { tgAktif: set.tgAktif !== 'tidak', tgGrup: set.tgGrup || '', tokenAda: !!token_(), hariKerja: set.hariKerja || 'senin,selasa,rabu,kamis,jumat,sabtu' },
+    setelan: { tgAktif: set.tgAktif !== 'tidak', tgGrup: set.tgGrup || '', tokenAda: !!token_(), hariKerja: set.hariKerja || 'senin,selasa,rabu,kamis,jumat,sabtu', sheetUrl: me.admin ? ss_().getUrl() : '' },
     sekarang: new Date().toISOString()
   };
   try { out.jadwal = jadwalUntuk_(me, kerja, unggah); } catch (e) { out.jadwal = []; }
