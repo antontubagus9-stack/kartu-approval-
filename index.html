@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kartu Approval · SPPG Kesambi</title>
+<title>Kartu Approval (pratinjau)</title>
 <meta name="claude:search" content="Aplikasi HP Kartu Approval untuk mengunggah dokumen kerja dapur ke folder Google Drive, menyetujuinya, dan merekap per peran. Masuk dengan akun Google, lalu geser kartu folder atau pakai tabel pintar.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Kartu Approval">
 <script src="config.js"></script>
 <script src="https://accounts.google.com/gsi/client" async></script>
+
 
 <meta name="theme-color" content="#071E49">
 <style>
@@ -106,6 +107,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .opt{display:flex;flex-wrap:wrap;gap:8px}
 .opt button{min-height:38px;padding:0 13px;border-radius:999px;border:1px solid #D5DCE7;background:#fff;color:var(--no);font-weight:700;font-size:13.5px}
 .opt button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.opt.rf{gap:4px}.opt.rf button{min-height:19px;padding:0 7px;font-size:11.5px}
 .srch{flex:1;height:40px;border-radius:11px;border:0;padding:0 12px;font-size:16px;background:rgba(255,255,255,.95);color:var(--ink)}
 /* approval */
 .deck{position:relative;height:min(470px,calc(100% - 90px));margin:10px 16px 0}
@@ -160,7 +162,27 @@ details[open] summary.sumr svg{transform:rotate(180deg)}
 .rkm.on{opacity:1;transform:none;pointer-events:auto}.rkm b{font-size:15px;flex:none}.rkm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut);font-weight:600}
 .rkm.rk-hari{background:#FBE9EF;border:2px solid #D67A9C}
 .dnav .ar:disabled{opacity:.35}
+
 .pvw{font-size:13px;color:#22427F;background:#E8EEFA;border-radius:10px;padding:9px 11px;margin-top:8px}
+.ux h2{margin:2px 0 3px;font-size:20px;line-height:1.2}
+.ux-top{display:flex;align-items:flex-start;gap:10px;margin-bottom:16px}.ux-top .chip{margin-top:4px}
+.ux-dz{display:flex;align-items:center;gap:12px;min-height:72px;padding:12px 14px;border-radius:16px;background:#EEF3FB;color:var(--navy);cursor:pointer}
+.ux-dz b{display:block;font-size:15.5px}.ux-dz small{display:block;font-size:12px;color:var(--mut)}
+.ux-ic{width:44px;height:44px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.ux-ct{margin-top:10px;min-height:48px;border-radius:14px;border-color:var(--line);background:#F7F9FC}
+.ux-list{margin-top:14px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
+.ux-row{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 14px;border:0;border-bottom:1px solid #EEF1F6;background:#fff;color:var(--ink);text-decoration:none;text-align:left;font-size:15px}
+.ux-list>.ux-row:last-child,.ux-list>details:last-child{border-bottom:0}
+.ux-row>svg{color:var(--mut);flex:none}.ux-row b{display:block;font-weight:600}.ux-row small{display:block;font-size:12px;color:var(--mut)}
+details.ux-row{display:block;padding:0}details.ux-row summary{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 14px;list-style:none;cursor:pointer}details.ux-row summary::-webkit-details-marker{display:none}
+details.ux-row summary>svg{color:var(--mut);flex:none}details[open].ux-row summary>svg:last-child{transform:rotate(180deg)}
+.ux-info{padding:0 14px 12px 46px;font-size:13px;color:var(--mut);display:grid;gap:6px}.ux-info b{color:var(--ink)}
+.ux-bar{position:sticky;bottom:calc(-1 * (var(--sb) + 18px));margin:16px -18px calc(-1 * (var(--sb) + 18px));padding:12px 18px calc(var(--sb) + 14px);background:linear-gradient(rgba(255,255,255,0),#fff 22%)}
+.ux h2{font-size:17px}.ux .mut{font-size:11.5px}.ux .chip{font-size:11px}
+.ux-dz b{font-size:13.5px}.ux-dz small{font-size:11px}
+.ux-row{font-size:13px}.ux-row small{font-size:11px}.ux-info{font-size:11.5px}
+.ux .lbl{font-size:11.5px}.ux-ct{min-height:42px;padding:8px 12px}.ux-ct::placeholder{font-size:13px}.ux-bar .btn{font-size:15px}
+.ux-bar .btn{height:54px;border-radius:16px;font-size:16.5px}
 </style>
 
 <script>
@@ -461,28 +483,20 @@ function tutup() { $('#sheet').innerHTML = ''; }
 /* ---------- detail tugas + unggah ---------- */
 function sheetTugas(key) {
   const t = D.tugas.find(x => x.key === key); if (!t) return;
-  const s = statusTugas(t), ups = unggahanTugas(key).slice(0, 5);
+  const s = statusTugas(t), ups = unggahanTugas(key).slice(0, 3);
   const boleh = D.me.role === 'ka' || D.me.role === t.role;
-  const sh = bukaSheet(`<div style="font-size:12.5px;color:var(--mut)">${esc(t.peran)} · ${esc(t.grup)}</div>
-    <h2 style="margin:2px 0 8px;font-size:21px;line-height:1.2">${esc(t.nama)}</h2>
-    <div class="row" style="flex-wrap:wrap;gap:6px"><span class="chip ${s[1]}">${s[0]}</span><span style="font-size:13px;color:var(--mut)">${esc(t.frek)} · ${esc(t.tenggat)}</span></div>
-    <div class="card" style="margin-top:14px;font-size:13.5px;display:grid;gap:6px;background:#F7F9FC">
-      <div><b>Petugas:</b> ${esc(t.petugas || '-')}</div><div><b>Diperiksa:</b> ${esc(t.pemeriksa || '-')}</div>
-      <div><b>Dikirim ke:</b> ${esc(t.tujuan || '-')} (${esc(t.bentukKirim || t.bentuk || '-')})</div>
-      ${t.dasar ? `<details><summary style="cursor:pointer;font-weight:700">Dasar aturan</summary><div style="white-space:pre-line;color:var(--mut);margin-top:4px">${esc(t.dasar)}</div></details>` : ''}</div>
-    ${boleh ? `<div class="lbl">Unggah dokumen</div>
-    <label for="fi" id="dz" style="display:flex;flex-direction:column;align-items:center;gap:4px;border:1.5px dashed #9AA8BE;border-radius:14px;padding:18px;text-align:center;color:var(--navy);font-weight:700;cursor:pointer">${svg('up', 26)}<span id="fn">Pilih file atau ambil foto</span><span style="font-size:12.5px;color:var(--mut);font-weight:500">PDF, foto, Excel, Word · maks. 25 MB</span></label>
+  const info = `<details class="ux-row"><summary>${svg('folder', 20)}<span class="sp"><b>Info dokumen</b><small>${esc(t.petugas || '-')} · diperiksa ${esc(t.pemeriksa || '-')}</small></span>${svg('chev', 18)}</summary><div class="ux-info"><div><b>Dikirim ke</b> ${esc(t.tujuan || '-')} · ${esc(t.bentukKirim || t.bentuk || '-')}</div>${t.dasar ? `<div><b>Dasar aturan</b><div style="white-space:pre-line">${esc(t.dasar)}</div></div>` : ''}</div></details>`;
+  const sh = bukaSheet(`<div class="ux">
+    <div class="ux-top"><div class="sp"><div class="mut">${esc(String(t.grup).replace(/^[A-Z]\.\s*/, ''))}</div><h2>${esc(t.nama)}</h2><div class="mut">${esc(t.frek || '-')} · batas ${esc(t.tenggat || '-')}</div></div><span class="chip ${s[1]}">${s[0]}</span></div>
+    ${boleh ? `<label for="fi" id="dz" class="ux-dz"><span class="ux-ic">${svg('up', 24)}</span><span class="sp"><b id="fn">Pilih file atau ambil foto</b><small>PDF, foto, Excel, Word · maks. 25 MB</small></span></label>
     <input id="fi" type="file" accept="application/pdf,image/*,.xlsx,.xls,.csv,.docx,.doc" style="position:absolute;left:-9999px">
-    <label for="ct" class="lbl" style="display:block">Catatan (opsional)</label><textarea id="ct" class="inp" rows="2" placeholder="cth. 3 porsi dikembalikan, kemasan bocor"></textarea>
-    <div class="row" style="margin-top:14px"><div class="sp" style="font-size:14px"><b>Kirim juga ke Telegram</b><div style="color:var(--mut);font-size:12.5px">${D.setelan.tgAktif ? esc(D.setelan.tgGrup || 'Grup Telegram') + (D.setelan.tokenAda ? '' : ' · bot belum diatur') : 'Dimatikan admin'}</div></div><button class="sw ${D.setelan.tgAktif ? 'on' : ''}" id="tg" aria-pressed="${D.setelan.tgAktif}" aria-label="Kirim juga ke Telegram" ${D.setelan.tgAktif ? '' : 'disabled'}><span></span></button></div>
-    <button class="btn" id="go" style="margin-top:16px" disabled>Kirim ke Drive</button>` : ''}
-    <div class="lbl">Unggahan terakhir</div>
-    <div class="card" style="padding:0;overflow:hidden">${ups.length ? ups.map(u => `<a class="li" href="${esc(u.url)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span class="sp"><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(u.namaFile)}</b><small>${esc(kapan(u.waktu))} · ${esc(u.nama)}${u.catatanPutus ? ' · ' + esc(u.catatanPutus) : ''}</small></span><span class="chip ${u.status === 'Disetujui' ? 'c-ok' : u.status === 'Dikembalikan' ? 'c-late' : 'c-wait'}">${esc(u.status)}</span></a>`).join('') : '<div style="padding:14px;color:var(--mut);font-size:14px">Belum ada unggahan lewat aplikasi.</div>'}</div>
-    ${t.folderUrl ? `<a class="btn ghost" href="${esc(t.folderUrl)}" target="_blank" rel="noopener" style="margin-top:12px">${svg('ext', 18)} Buka folder di Drive</a>` : ''}
-    ${D.me.admin ? `<button class="btn ghost" id="ubh" style="margin-top:10px">${svg('pen', 18)} Ubah dokumen ini</button>` : ''}`, t.nama);
+    <input id="ct" class="inp ux-ct" aria-label="Catatan (opsional)" placeholder="Tambah catatan (opsional)" autocomplete="off">` : ''}
+    ${ups.length ? `<div class="lbl" style="margin:16px 4px 6px">Unggahan terakhir</div><div class="ux-list" style="margin-top:0">${ups.map(u => `<a class="ux-row" href="${esc(u.url)}" target="_blank" rel="noopener"><span class="sp"><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(u.namaFile)}</b><small>${esc(kapan(u.waktu))} · ${esc(u.nama)}${u.catatanPutus ? ' · ' + esc(u.catatanPutus) : ''}</small></span><span class="chip ${u.status === 'Disetujui' ? 'c-ok' : u.status === 'Dikembalikan' ? 'c-late' : 'c-wait'}">${esc(u.status)}</span></a>`).join('')}</div>` : ''}
+    <div class="ux-list ux-sm">${info}${t.folderUrl ? `<a class="ux-row" href="${esc(t.folderUrl)}" target="_blank" rel="noopener">${svg('ext', 20)}<span class="sp"><b>Buka folder di Drive</b></span>${svg('kanan', 18)}</a>` : ''}${D.me.admin ? `<button class="ux-row" id="ubh">${svg('pen', 20)}<span class="sp"><b>Ubah dokumen</b></span>${svg('kanan', 18)}</button>` : ''}</div>
+    ${boleh ? `<div class="ux-bar"><button class="btn" id="go" disabled>Kirim ke Drive</button></div>` : ''}</div>`, t.nama);
   if (D.me.admin) $('#ubh').onclick = () => sheetEdit(key);
   if (!boleh) return;
-  let file = null, tg = D.setelan.tgAktif;
+  let file = null, tg = false;
   const fi = $('#fi');
   const pilih = f => {
     if (f.size > 25 * 1024 * 1024) { toast('File lebih dari 25 MB. Kecilkan dulu.'); return; }
@@ -490,7 +504,7 @@ function sheetTugas(key) {
   };
   fi.onchange = () => fi.files[0] && pilih(fi.files[0]);
   const dz = $('#dz'); dz.ondragover = e => e.preventDefault(); dz.ondrop = e => { e.preventDefault(); e.dataTransfer.files[0] && pilih(e.dataTransfer.files[0]); };
-  $('#tg').onclick = e => { tg = !tg; e.currentTarget.classList.toggle('on', tg); e.currentTarget.setAttribute('aria-pressed', tg); };
+  
   $('#go').onclick = () => kirim(t, file, $('#ct').value.trim(), tg);
 }
 function kecilkan(f) { // foto besar dikecilkan supaya cepat terkirim
@@ -514,7 +528,7 @@ async function kirim(t, file, catatan, tg) {
     D.unggahan.push({ id: r.id, waktu: r.waktu, email: D.me.email, nama: D.me.nama, role: t.role, key: t.key, pekerjaan: t.nama, grup: t.grup, url: r.url, namaFile: r.nama, catatan, status: r.status });
     const tgTeks = { terkirim: 'Terkirim ke Telegram', mati: 'Telegram tidak dipakai', 'belum diatur': 'Telegram belum diatur admin' }[r.telegram] || 'Telegram: ' + r.telegram;
     box.innerHTML = `<div class="grab"></div><div style="text-align:center;padding:8px 0 4px"><div class="av" style="width:64px;height:64px;margin:0 auto">${svg('ok', 32)}</div><h2 style="margin:14px 0 4px">Tersimpan di Drive</h2><div style="color:var(--mut);font-size:14px;word-break:break-all">${esc(r.nama)}</div></div>
-      <div class="card" style="margin-top:14px;font-size:14px;display:grid;gap:8px;background:#F7F9FC"><div>✓ Google Drive · ${esc(t.grup)}</div><div>✓ Dicatat di Sheet (App_Unggahan + Terakhir Diperbarui)</div><div>${r.telegram === 'terkirim' ? '✓' : '–'} ${esc(tgTeks)}</div><div>${r.status === 'Menunggu' ? '⏳ Menunggu persetujuan Ka SPPG' : '✓ Langsung disetujui'}</div></div>
+      <div class="card" style="margin-top:14px;font-size:14px;display:grid;gap:8px;background:#F7F9FC"><div>✓ Google Drive · ${esc(t.grup)}</div><div>✓ Dicatat di Sheet (App_Unggahan + Terakhir Diperbarui)</div><div>${r.status === 'Menunggu' ? '⏳ Menunggu persetujuan Ka SPPG' : '✓ Langsung disetujui'}</div></div>
       <a class="btn ghost" href="${esc(r.url)}" target="_blank" rel="noopener" style="margin-top:14px">${svg('ext', 18)} Lihat file</a><button class="btn" id="ok" style="margin-top:10px">Selesai</button>`;
     $('#ok').onclick = () => { tutup(); render(); };
   } catch (e) {
@@ -843,7 +857,7 @@ function vRiwayat(h, b) {
     const dot = us.some(u => u.status === 'Dikembalikan') ? 'd-late' : us.length && us.every(u => u.status === 'Disetujui') ? 'd-ok' : us.length ? 'd-ada' : '';
     return `<button data-rpilih="${iso}" class="${on ? 'on' : ''} ${iso === hiR ? 'td' : ''}" aria-pressed="${on}" aria-label="${esc(x.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }))}${us.length ? ', ' + us.length + ' unggahan' : ''}">${x.toLocaleDateString('id-ID', { weekday: 'short' }).slice(0, 3)}<b>${x.getDate()}</b><i class="dot ${dot}"></i></button>`; }).join('')}</div>`;
   b.innerHTML = `<div class="ag">${stripR}<div class="card"><b style="font-size:16px">${per}</b><div class="mut">${semua.length ? `${c('Disetujui')} disetujui · ${c('Dikembalikan')} dikembalikan · ${c('Menunggu')} menunggu` : 'Belum ada unggahan di rentang ini'}</div></div>
-    <div class="opt" role="group" aria-label="Saring status" style="margin:12px 0">${ST.map(([k, l, n]) => `<button data-rf="${k}" class="${R.f === k ? 'on' : ''}" aria-pressed="${R.f === k}">${l} · ${n}</button>`).join('')}</div>
+    <div class="opt rf" role="group" aria-label="Saring status" style="margin:10px 0">${ST.map(([k, l, n]) => `<button data-rf="${k}" class="${R.f === k ? 'on' : ''}" aria-pressed="${R.f === k}">${l} · ${n}</button>`).join('')}</div>
     ${ups.length ? `<div class="card lst">${ups.map(u => `<a class="li" href="${esc(u.url)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span class="sp"><b>${esc(u.pekerjaan)}</b><small>${esc(kapan(u.waktu))} · ${esc(u.namaFile)}</small>${u.waktuPutus ? `<small>Ditanggapi ${esc(kapan(u.waktuPutus))}</small>` : ''}${u.catatanPutus ? `<small style="color:var(--late)">Catatan Ka SPPG: ${esc(u.catatanPutus)}</small>` : ''}</span><span class="chip ${u.status === 'Disetujui' ? 'c-ok' : u.status === 'Dikembalikan' ? 'c-late' : 'c-wait'}">${esc(u.status)}</span></a>`).join('')}</div>` : `<div class="empty" style="padding:28px 16px">Tidak ada unggahan ${R.f === 'semua' ? '' : 'berstatus ' + esc(R.f.toLowerCase()) + ' '}${per.toLowerCase()}.</div>`}</div>`;
   b.querySelectorAll('[data-rf]').forEach(x => x.onclick = () => { R.f = x.dataset.rf; render(); });
   b.querySelectorAll('[data-rpilih]').forEach(x => x.onclick = () => { R.tgl = x.dataset.rpilih; render(); });
@@ -885,8 +899,7 @@ function vRekap(h, b) {
     return `<div class="card" style="margin-bottom:12px"><div class="row"><div class="sp"><b style="font-size:16px">${esc(nm)}</b><div style="font-size:12.5px;color:var(--mut)">${k.tot} jatuh tempo · ${k.c(2) + k.c(3)} sudah masuk</div></div><b style="font-size:22px">${k.p}%</b></div>
       <div class="bar" style="margin:10px 0"><i style="width:${k.p}%"></i></div>${kotak(k.c, r)}</div>`; }).join('') || '<div class="empty">Belum ada dokumen terjadwal.</div>'}
     ${bebas ? `<p class="mut" style="margin:0 4px 12px">${bebas} unggahan dokumen bila perlu di periode ini (tidak dihitung persen).</p>` : ''}
-    <button class="btn ghost" id="lo" style="margin:4px 0 14px">Keluar dari akun ${esc(D.me.email)}</button><p style="font-size:12.5px;color:var(--mut);margin:4px 4px 0">Setiap jatuh tempo dihitung satu kali, sampai hari ini. Contoh: dokumen harian dihitung tiap hari kerja. Diperiksa = sudah diunggah, menunggu Ka SPPG. Telat termasuk yang dikembalikan untuk diperbaiki.</p></div>`;
-  $('#lo').onclick = keluar;
+    <p style="font-size:12.5px;color:var(--mut);margin:4px 4px 0">Setiap jatuh tempo dihitung satu kali, sampai hari ini. Contoh: dokumen harian dihitung tiap hari kerja. Diperiksa = sudah diunggah, menunggu Ka SPPG. Telat termasuk yang dikembalikan untuk diperbaiki.</p></div>`;
   b.querySelectorAll('[data-rs]').forEach(x => x.onclick = () => rincian(x.dataset.rs, +x.dataset.rc));
 }
 
