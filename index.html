@@ -510,8 +510,13 @@ function terapkanPeran() { if (!D || !Array.isArray(D.peran) || !D.peran.length)
 const lihatRole = r => D.me.role !== 'ka' ? r === D.me.role : (S.as === 'semua' || S.as === r);
 /** Peran yang mengerjakan dokumen pada tanggal d (penugasan berjangka), lalu salinan dokumen dengan peran itu. */
 function peranPada(t, d) { const k = tglIso(d), p = (t.tugasan || []).find(x => x.d <= k && (!x.s || k <= x.s)); return p && PERAN[p.r] ? p.r : t.role; }
-function padaTgl(t, d) { const r = peranPada(t, d); return r === t.role ? t : Object.assign({}, t, { role: r, peran: PERAN[r], pemilik: t.role }); }
-function daftarTugas() { const h = new Date(); return D.tugas.map(t => padaTgl(t, h)).filter(t => lihatRole(t.role)); }
+function padaTgl(t, d) { const k = tglIso(d), p = (t.tugasan || []).find(x => x.d <= k && (!x.s || k <= x.s)), r = p && PERAN[p.r] ? p.r : t.role, o = (p && p.o) || [];
+  if (r === t.role && !o.length) return t;
+  return Object.assign({}, t, r === t.role ? {} : { role: r, peran: PERAN[r], pemilik: t.role }, { orang: o }); }
+/** Dokumen yang ditugaskan ke orang tertentu hanya terlihat oleh orang itu (dan Kepala SPPG). */
+const lihatT = t => lihatRole(t.role) && (D.me.role === 'ka' || !(t.orang || []).length || t.orang.includes(String(D.me.email || '').toLowerCase()));
+const namaOrang = em => { const u = (D.pengguna || []).find(x => String(x.email).toLowerCase() === em); return u ? u.nama : em; };
+function daftarTugas() { const h = new Date(); return D.tugas.map(t => padaTgl(t, h)).filter(lihatT); }
 /** Apakah dokumen sedang diarsipkan/nonaktif pada tanggal d (arsip berjangka dari server: t.na = [{m, s}]). */
 function diArsip(t, d) { if (!t.na || !t.na.length) return false; const k = tglIso(d); return t.na.some(r => r.m <= k && (!r.s || k <= r.s)); }
 /* tombol kanan header: Lihat sebagai (Ka) · Mode edit (admin) · Muat ulang */
@@ -903,7 +908,7 @@ function skala(t) {
   if (/bulan|tahun|semester/.test(f)) return 'bulan';
   return R.harian ? 'hari' : R.jenis === 'hari' ? 'minggu' : 'bulan';
 }
-const agendaHari = (d, k = 'hari') => D.tugas.map(t => padaTgl(t, d)).filter(t => lihatRole(t.role)).filter(t => skala(t) === k && jatuhPada(aturan(t), d) && (S.edit || !diArsip(t, d))).map(t => ({ t, s: statusAgenda(t, d), d }));
+const agendaHari = (d, k = 'hari') => D.tugas.map(t => padaTgl(t, d)).filter(lihatT).filter(t => skala(t) === k && jatuhPada(aturan(t), d) && (S.edit || !diArsip(t, d))).map(t => ({ t, s: statusAgenda(t, d), d }));
 function daftarJatuh(k, a, z) {
   const o = [];
   for (let d = new Date(a); d <= z; d = geserHari(d, 1)) o.push(...agendaHari(d, k));
@@ -1185,18 +1190,22 @@ function sheetTugasan(key) {
   const MULAI = [['Hari ini', () => h], ['Besok', () => tglIso(geserHari(new Date(), 1))], ['Awal bulan depan', () => awalBln(1)], ['Awal tahun depan', awalThn], ['Pilih tanggal…', null]];
   const LAMA = [['Belum ditentukan', ''], ['1 hari', 1], ['1 minggu', 7], ['1 bulan', 'm1'], ['3 bulan', 'm3'], ['1 tahun', 'y1'], ['Sampai tanggal…', 't']];
   const akhir = (d, v) => { if (v === '' || v === 't') return ''; const x = new Date(d + 'T00:00'); if (typeof v === 'number') return tglIso(geserHari(x, v - 1)); const n = +v.slice(1); return tglIso(v[0] === 'y' ? new Date(x.getFullYear() + n, x.getMonth(), x.getDate() - 1) : new Date(x.getFullYear(), x.getMonth() + n, x.getDate() - 1)); };
-  const peranOpt = Object.keys(PERAN).filter(k => k !== 'semua' && k !== t.role);
+  const peranOpt = [t.role].concat(Object.keys(PERAN).filter(k => k !== 'semua' && k !== t.role && !(D.peranArsip || []).includes(k)));
+  const orangPeran = r => (D.pengguna || []).filter(u => u.role === r && u.aktif);
+  const gambarOrang = () => { const r = $('#tg-r').value, us = orangPeran(r); $('#tg-o').innerHTML = us.length ? us.map(u => `<label style="display:flex;align-items:center;gap:8px;padding:4px 0;font-size:14px"><input type="checkbox" value="${esc(String(u.email).toLowerCase())}" style="width:18px;height:18px"> ${esc(u.nama)}</label>`).join('') + `<small class="mut" style="display:block;font-size:11.5px">${r === t.role ? 'Pilih minimal satu orang.' : 'Kosongkan = semua ' + esc(PERAN[r]) + '.'} Hanya orang yang dicentang yang melihat dokumen ini.</small>` : `<small class="mut">Belum ada pengguna aktif di peran ini.</small>`; $('#tg-o').querySelectorAll('input').forEach(x => x.onchange = gambar); };
+  const dicentang = () => [...document.querySelectorAll('#tg-o input:checked')].map(x => x.value);
   const st = x => x.s && x.s < h ? ['Selesai', 'c-no', '🔒 '] : x.d <= h ? ['Berjalan', 'c-ok', ''] : ['Akan datang', 'c-wait', ''];
   const baca = () => { const m = MULAI[+$('#tg-m').value], d = m[1] ? m[1]() : $('#tg-dt').value, sv = LAMA[+$('#tg-j').value][1], s = sv === 't' ? $('#tg-st').value : (d ? akhir(d, sv) : ''); return { m, d, sv, s }; };
   const gambar = () => {
     L.sort((a, b) => a.d < b.d ? -1 : 1);
-    const baris = L.map((x, i) => { const [l, c, kunci] = st(x); return `<div class="li"><span class="sp"><b style="font-weight:700">${esc(PERAN[x.r] || x.r)}</b><small>${fm(x.d)} – ${x.s ? fm(x.s) : 'seterusnya'}</small></span><span class="chip ${c}">${kunci}${l}</span>${l === 'Akan datang' ? `<button class="ux-bt" data-tx="${i}" aria-label="Hapus periode">✕</button>` : l === 'Berjalan' && x.s !== h ? `<button class="ux-bt" data-ta="${i}">Akhiri</button>` : ''}</div>`; }).join('');
+    const baris = L.map((x, i) => { const [l, c, kunci] = st(x); return `<div class="li"><span class="sp"><b style="font-weight:700">${esc(PERAN[x.r] || x.r)}${x.o && x.o.length ? ' · 👤 ' + x.o.map(e => esc(namaOrang(e))).join(', ') : ''}</b><small>${fm(x.d)} – ${x.s ? fm(x.s) : 'seterusnya'}</small></span><span class="chip ${c}">${kunci}${l}</span>${l === 'Akan datang' ? `<button class="ux-bt" data-tx="${i}" aria-label="Hapus periode">✕</button>` : l === 'Berjalan' && x.s !== h ? `<button class="ux-bt" data-ta="${i}">Akhiri</button>` : ''}</div>`; }).join('');
     $('#tg-l').innerHTML = `<div class="li" style="background:#F7F9FC"><span class="sp"><b style="font-weight:700">${esc(PERAN[t.role])}</b><small>Pemilik tetap · mengerjakan di luar periode di bawah</small></span><span class="chip c-free">Default</span></div>${baris || `<div class="mut" style="padding:10px 14px;font-size:13px">Belum ada periode. Dokumen selalu dikerjakan ${esc(PERAN[t.role])}.</div>`}`;
     $('#tg-l').querySelectorAll('[data-tx]').forEach(x => x.onclick = () => { L.splice(+x.dataset.tx, 1); gambar(); });
     $('#tg-l').querySelectorAll('[data-ta]').forEach(x => x.onclick = () => { L[+x.dataset.ta].s = h; gambar(); toast('Mulai besok kembali ke ' + PERAN[t.role] + '. Tekan Simpan.'); });
     const { m, d, sv, s } = baca();
     $('#tg-dr').hidden = !!m[1]; $('#tg-sr').hidden = sv !== 't';
-    $('#tg-pv').innerHTML = d ? `<b>${esc(PERAN[$('#tg-r').value] || '')}</b> mengerjakan mulai <b>${fm(d)}</b> ${s ? 'sampai <b>' + fm(s) + '</b>, lalu kembali ke ' + esc(PERAN[t.role]) : 'sampai kamu ubah lagi'}.` : 'Pilih tanggal mulainya.';
+    const oc = dicentang();
+    $('#tg-pv').innerHTML = d ? `<b>${esc(oc.length ? oc.map(namaOrang).join(', ') : PERAN[$('#tg-r').value] || '')}</b> mengerjakan mulai <b>${fm(d)}</b> ${s ? 'sampai <b>' + fm(s) + '</b>, lalu kembali ke ' + esc(PERAN[t.role]) : 'sampai kamu ubah lagi'}.` : 'Pilih tanggal mulainya.';
   };
   bukaSheet(`<div class="igb"><button class="igx" id="tg-x" type="button">Tutup</button><h2>Penugasan</h2><button class="igs" id="tg-ok" type="button">Simpan</button></div>
     <p style="margin:10px 0 2px;font-weight:700">${esc(t.nama)}</p><p class="mut" style="font-size:12.5px;margin:0 0 10px">Atur siapa yang mengerjakan dokumen ini per periode. Selama periodenya, file masuk ke folder peran pemegangnya (📁 kelompok › 📂 dokumen dibuat otomatis, plus pintasan ke riwayat sebelumnya). File lama tidak disalin atau dipindah. Periode yang sudah selesai terkunci 🔒.</p>
@@ -1204,6 +1213,7 @@ function sheetTugasan(key) {
     <div class="lbl" style="margin:4px 2px 6px">Tambah periode</div>
     <table class="tf"><tbody>
       <tr><th><label for="tg-r">Dikerjakan</label></th><td><select id="tg-r" class="tf-s">${peranOpt.map(k => `<option value="${k}">${esc(PERAN[k])}</option>`).join('')}</select></td></tr>
+      <tr><th>Orang</th><td id="tg-o"></td></tr>
       <tr><th><label for="tg-m">Mulai</label></th><td><select id="tg-m" class="tf-s">${MULAI.map(([l], i) => `<option value="${i}" ${i === 1 ? 'selected' : ''}>${l}</option>`).join('')}</select></td></tr>
       <tr id="tg-dr" hidden><th><label for="tg-dt">Tanggal mulai</label></th><td><input type="date" id="tg-dt" min="${h}"></td></tr>
       <tr><th><label for="tg-j">Lamanya</label></th><td><select id="tg-j" class="tf-s">${LAMA.map(([l], i) => `<option value="${i}">${l}</option>`).join('')}</select></td></tr>
@@ -1211,15 +1221,16 @@ function sheetTugasan(key) {
     </tbody></table>
     <div class="pvw" id="tg-pv" style="margin-top:8px"></div>
     <button class="addr" id="tg-add" type="button" style="margin-top:10px">${svg('plus', 18)} Tambahkan periode</button>`, 'Penugasan');
-  ['#tg-r', '#tg-m', '#tg-dt', '#tg-j', '#tg-st'].forEach(q => $(q).onchange = gambar);
+  ['#tg-m', '#tg-dt', '#tg-j', '#tg-st'].forEach(q => $(q).onchange = gambar);
+  $('#tg-r').onchange = () => { gambarOrang(); gambar(); }; gambarOrang();
   $('#tg-x').onclick = tutup;
   $('#tg-add').onclick = () => { const { d, sv, s } = baca();
-    if (!peranOpt.length) return toast('Belum ada peran lain. Tambah peran dulu di Editor › Pengguna.');
     if (!d) return toast('Pilih tanggal mulainya.'); if (d < h) return toast('Periode baru paling cepat mulai hari ini.'); if (sv === 't' && !s) return toast('Pilih tanggal selesainya.'); if (s && s < d) return toast('Tanggal selesai lebih awal dari mulai.');
     const tumpuk = L.find(x => x.d >= d && x.d <= (s || '9999-12-31')); if (tumpuk) return toast('Bertumpuk dengan periode ' + PERAN[tumpuk.r] + ' mulai ' + fm(tumpuk.d) + '. Hapus dulu.');
     // periode sebelumnya yang masih terbuka otomatis berakhir sehari sebelum periode baru
     L.forEach(x => { if (x.d < d && (!x.s || x.s >= d)) x.s = tglIso(geserHari(new Date(d + 'T00:00'), -1)); });
-    L.push({ r: $('#tg-r').value, d, s }); gambar(); toast('Periode ditambahkan. Tekan Simpan.'); };
+    const o = dicentang(), r = $('#tg-r').value; if (r === t.role && !o.length) return toast('Pilih orangnya dulu.');
+    L.push(Object.assign({ r, d, s }, o.length ? { o } : {})); gambarOrang(); gambar(); toast('Periode ditambahkan. Tekan Simpan.'); };
   $('#tg-ok').onclick = async () => { const b = $('#tg-ok'); b.disabled = true; b.textContent = '…';
     try { const r = await call('adminSimpanTugasan', key, L); D.tugas = r.tugas; D.pilihan = r.pilihan; ATR.clear(); tutup(); render(); toast('Penugasan disimpan.'); } catch (er) { toast(er.message); b.disabled = false; b.textContent = 'Simpan'; } };
   gambar();
@@ -1267,7 +1278,7 @@ function sheetEdit(key, baru) {
     <table class="tf"><tbody>
     ${row('nama', 'Nama dokumen', 'cth. BA Penerimaan Bahan', '', '')}
     ${lama && !t.khusus ? `<tr><th><label for="e-grup">Kelompok</label><small class="tf-h">📁 folder</small></th><td><select id="e-grup" class="tf-s">${[...new Set(D.tugas.filter(x => x.role === t.role && !x.khusus).map(x => x.grup))].map(g => `<option value="${esc(g)}" ${g === t.grup ? 'selected' : ''}>${esc(g.replace(/^[A-Z]\.\s*/, ''))}</option>`).join('')}</select></td></tr>` : ''}
-    ${lama && !t.khusus ? `<tr><th><label for="e-tg">Dikerjakan</label><small class="tf-h">oleh peran</small></th><td><button type="button" id="e-tg" class="tgb">${esc(PERAN[peranPada(t, new Date())] || '')}${(t.tugasan || []).length ? ` <span class="nab">${t.tugasan.length} periode</span>` : ''}<span class="sp"></span>Atur ›</button></td></tr>` : ''}
+    ${lama && !t.khusus ? `<tr><th><label for="e-tg">Dikerjakan</label><small class="tf-h">peran / orang</small></th><td><button type="button" id="e-tg" class="tgb">${(() => { const k = padaTgl(t, new Date()); return esc(PERAN[k.role] || '') + ((k.orang || []).length ? ' · 👤 ' + k.orang.map(e => esc(namaOrang(e))).join(', ') : ''); })()}${(t.tugasan || []).length ? ` <span class="nab">${t.tugasan.length} periode</span>` : ''}<span class="sp"></span>Atur ›</button></td></tr>` : ''}
     <tr><th><label for="e-frek">Frekuensi</label><small class="tf-h">Seberapa sering</small></th><td><select id="e-frek" class="tf-s">${[...new Set([...FREK, t.frek].filter(Boolean))].map(x => `<option ${x === (t.frek || 'Harian') ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></td></tr>
     <tr><th><label for="e-tenggat">Jam batas</label><small class="tf-h">Lewat = Telat</small></th><td><input type="time" id="e-tenggat" value="${esc((jamDari(t.tenggat) || '').replace('.', ':').padStart(5, '0'))}"></td></tr>
     <tr id="r1" ${t.frek === 'Sekali' ? '' : 'hidden'}><th><label for="e-tgl1">Tanggal</label><small class="tf-h">Hari wajib ada</small></th><td><input type="date" id="e-tgl1" value="${esc((String(t.jatuh || '').match(/\d{4}-\d{2}-\d{2}/) || [''])[0])}"></td></tr>
@@ -1459,7 +1470,7 @@ function vRekap(h, b) {
   const kp = $('#kp'), kn = $('#kn'); if (kp) kp.onclick = () => { R.off = Math.min(3, R.off + 1); render(); }; if (kn) kn.onclick = () => { R.off = Math.max(0, R.off - 1); render(); };
   if (perluRiwayat(a)) { if (!LAMA.jalan) muatRiwayat(a).then(() => { if (S.tab === 'rekap') render(); }).catch(e => toast('Riwayat lama belum bisa diambil: ' + e.message)); b.innerHTML = `<div class="empty"><b style="color:var(--ink)">Mengambil riwayat lengkap…</b><p>Periode ini lebih lama dari data di HP, jadi diambil dari server.</p></div>`; return; }
   const tsAll = daftarTugas(), jadwalT = D.tugas.filter(t => skala(t)), L = [];
-  for (let d = new Date(a); d <= zz; d = geserHari(d, 1)) jadwalT.forEach(t0 => { const t = padaTgl(t0, d); if (lihatRole(t.role) && jatuhPada(aturan(t), d) && !diArsip(t, d)) L.push({ t, s: statusAgenda(t, d), d }); });
+  for (let d = new Date(a); d <= zz; d = geserHari(d, 1)) jadwalT.forEach(t0 => { const t = padaTgl(t0, d); if (lihatT(t) && jatuhPada(aturan(t), d) && !diArsip(t, d)) L.push({ t, s: statusAgenda(t, d), d }); });
   const hitung = xs => { const c = k => xs.filter(x => x.s[2] === k).length, tot = xs.length, isi = c(2) + c(3); return { tot, c, p: tot ? Math.round(isi / tot * 100) : 0 }; };
   const kotak = (c, r) => `<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;font-size:12px">${[['Belum', 1, 'c-no'], ['Telat', 0, 'c-late'], ['Diperiksa', 2, 'c-wait'], ['Sudah', 3, 'c-ok']].map(([l, kd, k]) => { const n = c(kd); return `<button class="chip ${k}" data-rs="${r}" data-rc="${kd}" ${n ? '' : 'disabled'} aria-label="Lihat ${n} ${l}" style="border:0;width:100%;padding:6px 2px;border-radius:10px"><div style="font-size:18px;font-weight:800">${n}</div>${l}${n ? ' ›' : ''}</button>`; }).join('')}</div>`;
   const rincian = (r, k) => {
@@ -1840,7 +1851,7 @@ async function muat() {
   }
   catch (e) { if (!adaSesi() || lama) { if (lama) toast('Offline: menampilkan data terakhir. ' + e.message); return; } const bd = app.querySelector('.body') || app; bd.innerHTML = `<div class="empty"><p style="color:var(--late)">${esc(e.message)}</p><button class="btn ghost" id="ul">Coba lagi</button></div>`; $('#ul').onclick = muat; }
 }
-window.__KA = { set: d => { D = d; render(); }, get: () => D, S, ah: (d, k) => agendaHari(d, k), pp: (t, d) => peranPada(t, d), lm: () => LAMA, ut: k => unggahanTugas(k) };
+window.__KA = { set: d => { D = d; render(); }, get: () => D, S, ah: (d, k) => agendaHari(d, k), pp: (t, d) => peranPada(t, d), st: k => sheetTugasan(k), lm: () => LAMA, ut: k => unggahanTugas(k) };
 muat().then(pulihkanAntre);
 })();
 </script>
