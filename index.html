@@ -117,7 +117,7 @@ tfoot .ib-r td{padding:0!important;border-top:1px dashed var(--line)}.ib-f{displ
 .tf input[type=time],.tf input[type=date]{-webkit-appearance:none;appearance:none;text-align:left;display:block;min-height:40px;background:none}.tf input::-webkit-date-and-time-value{text-align:left;margin:0}
 .ux .igb{margin:0 -18px 8px;padding:4px 18px 10px}.ux-bar{padding-top:8px!important}.ux-pj{font-size:13px}
 html,body{overscroll-behavior:none;overflow:hidden;position:fixed;inset:0;width:100%;touch-action:pan-x pan-y}#app,.body{overflow-x:hidden;overscroll-behavior:contain}.body{touch-action:pan-y}
-.ux-bt{border:0;background:#EEF1F5;color:#5B6678;border-radius:999px;min-width:28px;height:28px;margin-left:8px;font:inherit;font-size:13px;font-weight:700;padding:0 8px;flex:none}.ux-bt.yk{background:#ED4956;color:#fff}
+.tarik{display:block;margin-top:8px;border:0;background:#FDE7E4;color:var(--late);border-radius:8px;font:inherit;font-size:12.5px;font-weight:700;padding:6px 10px;width:100%}.tarik.yk{background:#ED4956;color:#fff}td .tarik{margin-top:6px;padding:4px 8px;font-size:11.5px}.ux-bt{border:0;background:#EEF1F5;color:#5B6678;border-radius:999px;min-width:28px;height:28px;margin-left:8px;font:inherit;font-size:13px;font-weight:700;padding:0 8px;flex:none}.ux-bt.yk{background:#ED4956;color:#fff}
 .gr{margin-bottom:12px}.gri{margin:8px 0 4px;padding-left:18px;font-size:13px;line-height:1.5;color:var(--ink)}.gri li{margin:2px 0}.grl{font-size:12px;font-weight:700;color:var(--mut);margin:12px 0 4px}
 .gp{display:grid;grid-template-columns:62px 1fr 38px;align-items:center;gap:8px;font-size:12.5px;margin:6px 0}.gpn{color:var(--mut)}.gp b{text-align:right}.gpb{display:flex;height:12px;border-radius:6px;overflow:hidden;background:#E3E8F0}.gpb i{display:block;height:100%}
 .grk{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:11.5px;color:var(--mut)}.grk i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
@@ -145,6 +145,7 @@ html,body{overscroll-behavior:none;overflow:hidden;position:fixed;inset:0;width:
 .g2h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}.g2h b{font-size:16px}.g2h span{font-size:12px}.g2r[data-k]{cursor:pointer}
 .g2t{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:4px}.g2t th{text-align:left;font-size:11px;color:var(--mut);font-weight:600;padding:4px 0;border-bottom:1px solid var(--line)}.g2t td{padding:6px 0;border-bottom:1px solid var(--line)}.g2t th+th,.g2t td+td{text-align:center;width:16%}
 .gh{display:flex;align-items:center;gap:6px}.tgF{font-size:10px;font-weight:700;letter-spacing:.3px;background:#E8EEF9;color:#1C4E9C;border-radius:6px;padding:2px 6px;text-transform:uppercase}.tgS{font-size:10px;font-weight:600;color:#1C4E9C;background:#F1F5FC;border-radius:5px;padding:0 5px;margin-right:2px}
+.gha.gnm{padding:3px 8px}.gha+.gha{margin-left:6px}.gha{margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:999px;font:inherit;font-size:11.5px;font-weight:600;color:#5B6678;padding:3px 10px;text-transform:none;letter-spacing:0}
 @keyframes up{from{transform:translateY(100%)}}@keyframes fd{from{opacity:0}}
 .spin{width:22px;height:22px;border-radius:50%;border:2.5px solid #CBD3E0;border-top-color:var(--navy);animation:rot .8s linear infinite;flex:none}
 @keyframes rot{to{transform:rotate(360deg)}}
@@ -454,6 +455,7 @@ function sheetMenu() {
   const ks = sh.querySelector('#ksm'); if (ks) ks.onclick = async () => { if (!ks.dataset.y) { ks.dataset.y = 1; ks.textContent = 'Ketuk lagi: semua HP harus masuk ulang'; return; } ks.disabled = true; try { await call('adminKeluarSemua'); toast('Semua HP sudah dikeluarkan.'); tutup(); keluar(); } catch (e) { toast(e.message); ks.disabled = false; } };
 }
 function render() {
+  terapkanPeran();
   if (!D) return;
   if (!D.me.ok) return vTolak();
   if (!D.me.admin) S.edit = false;
@@ -476,16 +478,22 @@ function vTolak() {
   const m = D.me;
   const pesan = m.alasan === 'tanpa-email' ? 'Aplikasi tidak bisa membaca email akun Google-mu. Pastikan kamu membuka link ini dalam keadaan masuk ke akun Google.'
     : m.alasan === 'nonaktif' ? 'Akses untuk <b>' + esc(m.email) + '</b> sedang dimatikan oleh admin.'
+    : m.alasan === 'kedaluwarsa' ? 'Masa akses untuk <b>' + esc(m.email) + '</b> sudah berakhir. Hubungi Kepala SPPG untuk memperpanjang.'
     : 'Akun <b>' + esc(m.email) + '</b> belum terdaftar. Minta Kepala SPPG menambahkan email ini di menu Editor › Pengguna.';
   app.innerHTML = `<div class="hd"><small>SPPG Dapur Kesambi</small><h1>Kartu Approval</h1></div><div class="body"><div class="empty"><p style="font-size:16px;color:var(--ink)">${pesan}</p><button class="btn ghost" id="ul" style="margin-top:16px">${svg('reload', 20)} Coba lagi</button><button class="btn" id="ga" style="margin-top:10px">Masuk dengan akun lain</button></div></div>`;
   $('#ul').onclick = muat; $('#ga').onclick = keluar;
 }
 
 /* ---------- FOLDER: kartu ---------- */
-const PERAN = { semua: 'Semua peran', al: 'Asisten Lapangan', ak: 'Akuntan', ag: 'Ahli Gizi', ka: 'Kepala SPPG' };
-const PERAN_PENDEK = { semua: 'Semua', al: 'Aslap', ak: 'Akuntan', ag: 'Ahli Gizi', ka: 'Ka SPPG' };
+let PERAN = { semua: 'Semua peran', al: 'Asisten Lapangan', ak: 'Akuntan', ag: 'Ahli Gizi', ka: 'Kepala SPPG' };
+let PERAN_PENDEK = { semua: 'Semua', al: 'Aslap', ak: 'Akuntan', ag: 'Ahli Gizi', ka: 'Ka SPPG' };
+/** Peran dari server (tab App_Peran). Urutan: dari server; 'semua' selalu pertama. */
+const KODE_PERAN = () => Object.keys(PERAN).filter(k => k !== 'semua');
+function terapkanPeran() { if (!D || !Array.isArray(D.peran) || !D.peran.length) return; const a = { semua: 'Semua peran' }, b = { semua: 'Semua' }; D.peran.forEach(([k, n, p]) => { a[k] = n; b[k] = p || n; }); PERAN = a; PERAN_PENDEK = b; }
 const lihatRole = r => D.me.role !== 'ka' || S.as === 'semua' || S.as === r;
-function daftarTugas() { return D.tugas.filter(t => lihatRole(t.role) && (S.edit || !t.nonaktif)); }
+function daftarTugas() { return D.tugas.filter(t => lihatRole(t.role)); }
+/** Apakah dokumen sedang diarsipkan/nonaktif pada tanggal d (arsip berjangka dari server: t.na = [{m, s}]). */
+function diArsip(t, d) { if (!t.na || !t.na.length) return false; const k = tglIso(d); return t.na.some(r => r.m <= k && (!r.s || k <= r.s)); }
 /* tombol kanan header: Lihat sebagai (Ka) · Mode edit (admin) · Muat ulang */
 function kananAdmin(o = {}) {
   return (D.me.role === 'ka' && o.pv !== false ? `<button class="pv" id="as" aria-label="Lihat sebagai peran: ${esc(PERAN[S.as])}">${esc(PERAN_PENDEK[S.as])}${svg('chev', 16)}</button>` : '')
@@ -784,7 +792,7 @@ function tabelCerdas(xs, pakaiTgl) {
     <thead><tr><th>#</th>${th('nama', 'Dokumen')}${th('batas', pakaiTgl ? 'Jatuh tempo' : 'Batas')}${S.edit ? '<th style="text-align:center">Aksi</th>' : th('status', 'Status')}</tr></thead><tbody>${r.map((x, i) => {
       const j = jamDari(x.t.tenggat), w = pakaiTgl ? x.d.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' }) + (j ? ' ' + j : '') : (j || '-');
       const sub = D.me.role === 'ka' && S.as === 'semua' ? PERAN_PENDEK[x.t.role] + ' · ' + (x.t.frek || '') : (x.t.frek || '');
-      return `<tr data-k="${esc(x.t.key)}" tabindex="0" class="${x.t.nonaktif ? 'na' : ''}"><td class="n">${i + 1}</td><td><b>${esc(x.t.nama)}</b><small><span class="tgS">📂 subfolder</span> ${x.t.nonaktif ? '<span class="nab">Nonaktif</span> ' : ''}${esc(sub)}</small></td><td>${esc(w)}</td><td>${S.edit ? `<span class="tac"><button class="tna${x.t.nonaktif ? ' mati' : ''}" data-na="${esc(x.t.key)}" aria-label="${x.t.nonaktif ? 'Aktifkan' : 'Nonaktifkan'} ${esc(x.t.nama)}">${svg(x.t.nonaktif ? 'on' : 'off', 16)}</button><span class="pen">${svg('pen', 15)}</span><button class="tdel" data-hk="${esc(x.t.key)}" aria-label="Hapus ${esc(x.t.nama)}">${svg('trash', 15)}</button></span>` : `<span class="chip ${x.s[1]}">${x.s[0]}</span>`}</td></tr>`; }).join('')}</tbody></table>`;
+      return `<tr data-k="${esc(x.t.key)}" tabindex="0" class="${x.t.nonaktif ? 'na' : ''}"><td class="n">${i + 1}</td><td><b>${esc(x.t.nama)}</b><small><span class="tgS">📂 subfolder</span> ${x.t.nonaktif ? `<span class="nab">${x.t.naKelompok ? 'Diarsip' : 'Nonaktif'}${x.t.naSampai ? ' s.d. ' + esc(x.t.naSampai.slice(5).split('-').reverse().join('/')) : ''}</span> ` : ''}${esc(sub)}</small></td><td>${esc(w)}</td><td>${S.edit ? `<span class="tac"><button class="tna${x.t.nonaktif ? ' mati' : ''}" data-na="${esc(x.t.key)}" aria-label="${x.t.nonaktif ? 'Aktifkan' : 'Nonaktifkan'} ${esc(x.t.nama)}">${svg(x.t.nonaktif ? 'on' : 'off', 16)}</button><span class="pen">${svg('pen', 15)}</span><button class="tdel" data-hk="${esc(x.t.key)}" aria-label="Hapus ${esc(x.t.nama)}">${svg('trash', 15)}</button></span>` : `<span class="chip ${x.s[1]}">${x.s[0]}</span>`}</td></tr>`; }).join('')}</tbody></table>`;
 }
 
 
@@ -871,7 +879,7 @@ function skala(t) {
   if (/bulan|tahun|semester/.test(f)) return 'bulan';
   return R.harian ? 'hari' : R.jenis === 'hari' ? 'minggu' : 'bulan';
 }
-const agendaHari = (d, k = 'hari') => daftarTugas().filter(t => skala(t) === k && jatuhPada(aturan(t), d)).map(t => ({ t, s: statusAgenda(t, d), d }));
+const agendaHari = (d, k = 'hari') => daftarTugas().filter(t => skala(t) === k && jatuhPada(aturan(t), d) && (S.edit || !diArsip(t, d))).map(t => ({ t, s: statusAgenda(t, d), d }));
 function daftarJatuh(k, a, z) {
   const o = [];
   for (let d = new Date(a); d <= z; d = geserHari(d, 1)) o.push(...agendaHari(d, k));
@@ -964,7 +972,7 @@ function agendaSkala(a, z, k) {
     L.length ? `${sel} dari ${L.length} dokumen sudah masuk${telat ? ` · <b style="color:var(--late)">${telat} telat/perbaiki</b>` : ''}` : 'Tidak ada dokumen ' + nama + ' yang jatuh tempo');
   const m = new Map();
   L.slice().sort((x, y) => x.d - y.d || x.s[2] - y.s[2]).forEach(x => { const g = (D.me.role === 'ka' && S.as === 'semua' ? PERAN_PENDEK[x.t.role] + ' · ' : '') + (x.t.grup.replace(/^[A-Z]\.\s*/, '') || 'Lainnya'); if (!m.has(g)) m.set(g, []); m.get(g).push(x); });
-  o += [...m].map(([g, xs], i) => `<div class="lbl gh"><span class="tgF">📁 Folder</span>${esc(g)}</div>${S.av === 'tabel' ? tabelCerdas(xs, true) : `<div class="apg agk">${xs.map(barisJatuh).join('')}</div>`}`).join('');
+  o += [...m].map(([g, xs], i) => `<div class="lbl gh"><span class="tgF">📁 Folder</span><span class="sp">${esc(g)}${xs[0] && xs[0].t.naKelompok ? ` <span class="nab">Diarsipkan${xs[0].t.naSampai ? ' s.d. ' + esc(xs[0].t.naSampai) : ''}</span>` : ''}</span>${S.edit && xs[0] ? `<button class="gha gnm" data-rg="${esc(xs[0].t.role + '|' + xs[0].t.grup)}" aria-label="Ubah nama kelompok">✏️</button><button class="gha" style="margin-left:6px" data-ag="${esc(xs[0].t.role + '|' + xs[0].t.grup)}">${xs[0].t.naKelompok ? 'Aktifkan' : 'Arsipkan'}</button>` : ''}</div>${S.av === 'tabel' ? tabelCerdas(xs, true) : `<div class="apg agk">${xs.map(barisJatuh).join('')}</div>`}`).join('');
   if (!L.length) o += `<div class="empty" style="padding:28px 16px">Belum ada dokumen ${nama} di periode ini.${D.me.admin ? ' Atur frekuensi dan jatuh tempo lewat mode edit ✎.' : ''}</div>`;
   return o;
 }
@@ -998,8 +1006,8 @@ function agendaSatu(d) {
     tot ? `${sel} dari ${tot} dokumen sudah masuk${telat ? ` · <b style="color:var(--late)">${telat} telat/perbaiki</b>` : ''}` : libur ? 'Hari libur dapur' : 'Tidak ada dokumen yang jatuh tempo');
   if (js.length || S.edit) o += `<div class="lbl gh"><span class="tgF">📁 Folder kelompoknya</span>Tambahan dari Ka SPPG</div>` + (S.av === 'tabel' && js.length ? tabelJadwal(js) : js.map(kartuJadwal).join(''))
     + (S.edit ? `<button class="addr" data-tj="${iso}">${svg('plus', 18)} Tambah tugas tambahan tanggal ini</button>` : '');
-  o += kelompokkan(it).map(([g, xs], i) => `<div class="lbl gh"><span class="tgF">📁 Folder</span>${esc(g)}</div>${S.av === 'tabel' ? tabelCerdas(xs, false) : `<div class="apg agk">${xs.map(barisAgenda).join('')}</div>`}`).join('');
-  const lain = daftarTugas().filter(t => !skala(t));
+  o += kelompokkan(it).map(([g, xs], i) => `<div class="lbl gh"><span class="tgF">📁 Folder</span><span class="sp">${esc(g)}${xs[0] && xs[0].t.naKelompok ? ` <span class="nab">Diarsipkan${xs[0].t.naSampai ? ' s.d. ' + esc(xs[0].t.naSampai) : ''}</span>` : ''}</span>${S.edit && xs[0] ? `<button class="gha gnm" data-rg="${esc(xs[0].t.role + '|' + xs[0].t.grup)}" aria-label="Ubah nama kelompok">✏️</button><button class="gha" style="margin-left:6px" data-ag="${esc(xs[0].t.role + '|' + xs[0].t.grup)}">${xs[0].t.naKelompok ? 'Aktifkan' : 'Arsipkan'}</button>` : ''}</div>${S.av === 'tabel' ? tabelCerdas(xs, false) : `<div class="apg agk">${xs.map(barisAgenda).join('')}</div>`}`).join('');
+  const lain = daftarTugas().filter(t => !skala(t) && (S.edit || !t.nonaktif));
   if (lain.length) o += `<div class="lbl">Bila ada kejadian</div><div class="card lst">${lain.map(t => { const s = statusTugas(t); return `<button class="ti" data-k="${esc(t.key)}"><span class="sp"><b>${esc(t.nama)}</b><small>${esc(S.edit ? teksJatuh(t) : [D.me.role === 'ka' && S.as === 'semua' ? PERAN_PENDEK[t.role] : '', t.frek, t.tenggat].filter(Boolean).join(' · '))}</small></span>${S.edit ? `<span class="pen">${svg('pen', 18)}</span>` : `<span class="chip ${s[1]}">${s[0]}</span>`}</button>`; }).join('')}</div>`;
   if (!tot && !S.edit && D.me.admin) o += `<p class="mut" style="text-align:center;margin-top:18px">Mau menambah dokumen? <button id="mt" style="border:0;background:none;color:#1C4E9C;font-weight:700;padding:6px">Nyalakan mode edit</button></p>`;
   return o;
@@ -1013,6 +1021,35 @@ async function hapusJadwal(btn) {
 /* ---------- UBAH / TAMBAH DOKUMEN (admin) → tersimpan di sheet Hasil Kerja ---------- */
 const FREK = ['Harian', 'Mingguan', '2 Mingguan', 'Bulanan', '6 Bulanan', 'Tahunan', 'Sekali', 'Per kejadian'];
 const CEPAT = [['Otomatis', ''], ['Hari kerja', 'Hari kerja'], ['Senin', 'Senin'], ['Jumat', 'Jumat'], ['Sabtu', 'Sabtu'], ['tgl 5', 'tgl 5'], ['tgl 1 & 15', 'tgl 1 dan 15'], ['Akhir bulan', 'akhir bulan']];
+/** Pilihan arsip/nonaktif: selamanya, sampai tanggal, atau aktifkan lagi. o = { judul, aktif, kelompok, jalan(sampai), pesan } */
+function gantiKelompok(role, grup) {
+  const inti = grup.replace(/^[A-Z]\.\s*/, ''), hf = (grup.match(/^([A-Z])\./) || [])[1] || '';
+  const sh = bukaSheet(`<div class="igb"><button class="igx" id="gk-x" type="button">Batal</button><h2>Ubah nama kelompok</h2><button class="igs" id="gk-ok" type="button">Simpan</button></div>
+    <table class="tf" style="margin-top:10px"><tbody><tr><th><label for="gk-n">Nama baru</label></th><td><input id="gk-n" value="${esc(inti)}" autocomplete="off" enterkeyhint="done"></td></tr></tbody></table>
+    <p class="mut" style="font-size:12.5px;margin:8px 2px 0">📁 Folder di Drive, tab Folder, dan jadwal ikut berganti nama. Huruf urutan <b>${esc(hf)}.</b> tetap. File di dalamnya tidak berubah.</p>`, 'Ubah nama kelompok');
+  $('#gk-x').onclick = tutup;
+  const simpan = async () => { const n = $('#gk-n').value.trim(); if (!n) return toast('Nama kelompok wajib diisi.'); if (n === inti) return tutup(); const b = $('#gk-ok'); b.disabled = true; b.textContent = '…';
+    try { const r = await call('adminGantiKelompok', role, grup, n); D.tugas = r.tugas; D.pilihan = r.pilihan; ATR.clear(); tutup(); render(); toast('Nama kelompok diganti.'); } catch (er) { toast(er.message); b.disabled = false; b.textContent = 'Simpan'; } };
+  $('#gk-ok').onclick = simpan; $('#gk-n').onkeydown = e => { if (e.key === 'Enter') simpan(); };
+}
+function pilihArsip(o) {
+  const akhirBln = () => { const d = new Date(); return tglIso(new Date(d.getFullYear(), d.getMonth() + 1, 0)); };
+  const cepat = [['1 minggu', () => tglIso(geserHari(new Date(), 6))], ['2 minggu', () => tglIso(geserHari(new Date(), 13))], ['1 bulan', () => tglIso(geserHari(new Date(), 29))], ['Akhir bulan', akhirBln]];
+  const sh = bukaSheet(`<div class="igb"><button class="igx" id="pa-x" type="button">Batal</button><h2>${o.aktif ? 'Aktifkan lagi' : (o.kelompok ? 'Arsipkan kelompok' : 'Nonaktifkan')}</h2><button class="igs" id="pa-ok" type="button">${o.aktif ? 'Aktifkan' : 'Simpan'}</button></div>
+    <p style="margin:10px 0 4px;font-weight:700">${esc(o.judul)}</p>
+    ${o.aktif ? `<p class="mut" style="font-size:13px">${o.kelompok ? 'Seluruh dokumen di kelompok ini' : 'Dokumen ini'} akan muncul lagi di Agenda petugas mulai hari ini.</p>`
+      : `<p class="mut" style="font-size:12.5px;margin:0 0 10px">Selama diarsipkan: tidak muncul di Agenda petugas, tidak bisa diisi, dan tidak dihitung bolong di Rekap. Folder & file di Drive tetap aman.</p>
+      <table class="tf"><tbody><tr><th><label>Lama arsip</label></th><td><select id="pa-j" class="tf-s"><option value="">Selamanya</option>${cepat.map(([l], i) => `<option value="${i}">${l}</option>`).join('')}<option value="t">Sampai tanggal…</option></select></td></tr>
+      <tr id="pa-tr" hidden><th><label for="pa-t">Sampai</label></th><td><input type="date" id="pa-t" min="${hariIni()}"></td></tr></tbody></table>
+      <div class="pvw" id="pa-pv" style="margin-top:8px">Aktif lagi: tidak otomatis (kamu aktifkan sendiri).</div>`}`, o.judul);
+  const sampai = () => { const j = $('#pa-j'); if (!j || j.value === '') return ''; if (j.value === 't') return $('#pa-t').value; return cepat[+j.value][1](); };
+  const tulis = () => { const s = sampai(), pv = $('#pa-pv'); if (!pv) return; pv.textContent = s ? 'Diarsipkan s.d. ' + new Date(s + 'T00:00').toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + ' — otomatis aktif lagi besoknya.' : 'Aktif lagi: tidak otomatis (kamu aktifkan sendiri).'; };
+  if ($('#pa-j')) { $('#pa-j').onchange = () => { $('#pa-tr').hidden = $('#pa-j').value !== 't'; tulis(); }; $('#pa-t').onchange = tulis; }
+  $('#pa-x').onclick = tutup;
+  $('#pa-ok').onclick = async () => { const s = sampai(); if ($('#pa-j') && $('#pa-j').value === 't' && !s) return toast('Pilih tanggalnya dulu.'); const b = $('#pa-ok'); b.disabled = true; b.textContent = '…';
+    try { const r = await o.jalan(s); D.tugas = r.tugas; D.pilihan = r.pilihan; ATR.clear(); tutup(); render(); toast(o.pesan + (s ? ' s.d. ' + s : '')); } catch (er) { toast(er.message); b.disabled = false; b.textContent = o.aktif ? 'Aktifkan' : 'Simpan'; } };
+  return sh;
+}
 function sheetEdit(key, baru) {
   const lama = key ? D.tugas.find(x => x.key === key) : null; if (key && !lama) return;
   const t = lama || Object.assign({ nama: '', petugas: PERAN[baru.role] || '', bentuk: 'PDF', frek: 'Harian', jatuh: '', tenggat: '', pemeriksa: 'Kepala SPPG', tujuan: '', bentukKirim: '', dasar: '' }, baru);
@@ -1026,6 +1063,7 @@ function sheetEdit(key, baru) {
     <div class="igb"><button class="igx" id="e-x" type="button">Batal</button><h2>${lama ? 'Ubah dokumen' : 'Dokumen baru'}</h2><button class="igs" id="e-sv" type="button">Simpan</button></div>
     <table class="tf"><tbody>
     ${row('nama', 'Nama dokumen', 'cth. BA Penerimaan Bahan', '', '')}
+    ${lama && !t.khusus ? `<tr><th><label for="e-grup">Kelompok</label><small class="tf-h">📁 folder</small></th><td><select id="e-grup" class="tf-s">${[...new Set(D.tugas.filter(x => x.role === t.role && !x.khusus).map(x => x.grup))].map(g => `<option value="${esc(g)}" ${g === t.grup ? 'selected' : ''}>${esc(g.replace(/^[A-Z]\.\s*/, ''))}</option>`).join('')}</select></td></tr>` : ''}
     <tr><th><label for="e-frek">Frekuensi</label><small class="tf-h">Seberapa sering</small></th><td><select id="e-frek" class="tf-s">${[...new Set([...FREK, t.frek].filter(Boolean))].map(x => `<option ${x === (t.frek || 'Harian') ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></td></tr>
     <tr><th><label for="e-tenggat">Jam batas</label><small class="tf-h">Lewat = Telat</small></th><td><input type="time" id="e-tenggat" value="${esc((jamDari(t.tenggat) || '').replace('.', ':').padStart(5, '0'))}"></td></tr>
     <tr id="r1" ${t.frek === 'Sekali' ? '' : 'hidden'}><th><label for="e-tgl1">Tanggal</label><small class="tf-h">Hari wajib ada</small></th><td><input type="date" id="e-tgl1" value="${esc((String(t.jatuh || '').match(/\d{4}-\d{2}-\d{2}/) || [''])[0])}"></td></tr>
@@ -1081,7 +1119,7 @@ function sheetEdit(key, baru) {
     if (lama && namaBaru !== lama.nama) D.unggahan.forEach(u => { if (u.key === lama.key) { u.key = lama.role + '|' + namaBaru; u.pekerjaan = namaBaru; } });
   };
   $('#e-sv').onclick = async () => {
-    const p = { nama: v('nama') }; ['frek', 'tenggat', 'jatuh', 'petugas', 'bentuk', 'bentukKirim', 'pemeriksa', 'tujuan', 'dasar'].forEach(f => p[f] = v(f)); p.tenggat = p.tenggat.replace(':', '.');
+    const p = { nama: v('nama') }; ['frek', 'tenggat', 'jatuh', 'petugas', 'bentuk', 'bentukKirim', 'pemeriksa', 'tujuan', 'dasar'].forEach(f => p[f] = v(f)); p.tenggat = p.tenggat.replace(':', '.'); if ($('#e-grup') && $('#e-grup').value !== t.grup) p.grup = $('#e-grup').value;
     if (!p.nama) return toast('Nama dokumen wajib diisi.');
     const btn = $('#e-sv'); btn.disabled = true; btn.textContent = '…';
     try {
@@ -1099,7 +1137,7 @@ function sheetEdit(key, baru) {
   };
 }
 function sheetJadwal(tglAwal) {
-  const P = { al: 'Asisten Lapangan', ak: 'Akuntan', ag: 'Ahli Gizi', ka: 'Kepala SPPG' };
+  const P = Object.fromEntries(KODE_PERAN().map(k => [k, PERAN[k]]));
   const pil = D.pilihan || { grup: [], dok: [] };
   const iso = tglAwal || tglIso(hari0(1));
   bukaSheet(`<div class="igb"><button class="igx" id="jx" type="button">Batal</button><h2>Tugas tambahan</h2><button class="igs" id="js" type="button">Simpan</button></div>
@@ -1216,7 +1254,7 @@ function vRekap(h, b) {
   h.querySelectorAll('[data-rkm]').forEach(x => x.onclick = () => { R.m = x.dataset.rkm; render(); });
   const kp = $('#kp'), kn = $('#kn'); if (kp) kp.onclick = () => { R.off = Math.min(3, R.off + 1); render(); }; if (kn) kn.onclick = () => { R.off = Math.max(0, R.off - 1); render(); };
   const tsAll = daftarTugas(), jadwalT = tsAll.filter(t => skala(t)), L = [];
-  for (let d = new Date(a); d <= zz; d = geserHari(d, 1)) jadwalT.forEach(t => { if (jatuhPada(aturan(t), d)) L.push({ t, s: statusAgenda(t, d), d }); });
+  for (let d = new Date(a); d <= zz; d = geserHari(d, 1)) jadwalT.forEach(t => { if (jatuhPada(aturan(t), d) && !diArsip(t, d)) L.push({ t, s: statusAgenda(t, d), d }); });
   const hitung = xs => { const c = k => xs.filter(x => x.s[2] === k).length, tot = xs.length, isi = c(2) + c(3); return { tot, c, p: tot ? Math.round(isi / tot * 100) : 0 }; };
   const kotak = (c, r) => `<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;font-size:12px">${[['Belum', 1, 'c-no'], ['Telat', 0, 'c-late'], ['Diperiksa', 2, 'c-wait'], ['Sudah', 3, 'c-ok']].map(([l, kd, k]) => { const n = c(kd); return `<button class="chip ${k}" data-rs="${r}" data-rc="${kd}" ${n ? '' : 'disabled'} aria-label="Lihat ${n} ${l}" style="border:0;width:100%;padding:6px 2px;border-radius:10px"><div style="font-size:18px;font-weight:800">${n}</div>${l}${n ? ' ›' : ''}</button>`; }).join('')}</div>`;
   const rincian = (r, k) => {
@@ -1315,14 +1353,19 @@ function vApproval(h, b) {
   const sel = S.ap && q.find(x => x.id === S.ap); if (!sel) S.ap = null;
   if (!sel) {
     const cs = s => s === 'Disetujui' ? 'c-ok' : s === 'Dikembalikan' ? 'c-late' : 'c-wait';
-    const ff = `<div class="opt rf" role="group" aria-label="Saring status" style="margin:0 0 6px">${[['Menunggu', 'Menunggu'], ['Disetujui', 'Disetujui'], ['Dikembalikan', 'Dikembalikan'], ['semua', 'Semua']].map(([k, l]) => `<button data-apf="${k}" class="${F.st === k ? 'on' : ''}" aria-pressed="${F.st === k}">${l}</button>`).join('')}</div><div class="opt rf" role="group" aria-label="Saring peran" style="margin:0 0 10px">${['semua', 'al', 'ag', 'ak', 'ka'].map(k => `<button data-apr="${k}" class="${F.r === k ? 'on' : ''}" aria-pressed="${F.r === k}">${PERAN_PENDEK[k]}</button>`).join('')}</div>`;
+    const bisaTarik = x => x.status === 'Disetujui' && D.me.role === 'ka' && x.waktuPutus && Date.now() - new Date(x.waktuPutus) < 864e5;
+    const btT = x => bisaTarik(x) ? `<button class="tarik" data-tarik="${esc(x.id)}">↩︎ Tarik ACC</button>` : '';
+    const ff = `<div class="opt rf" role="group" aria-label="Saring status" style="margin:0 0 6px">${[['Menunggu', 'Menunggu'], ['Disetujui', 'Disetujui'], ['Dikembalikan', 'Dikembalikan'], ['semua', 'Semua']].map(([k, l]) => `<button data-apf="${k}" class="${F.st === k ? 'on' : ''}" aria-pressed="${F.st === k}">${l}</button>`).join('')}</div><div class="opt rf" role="group" aria-label="Saring peran" style="margin:0 0 10px">${['semua', ...KODE_PERAN()].map(k => `<button data-apr="${k}" class="${F.r === k ? 'on' : ''}" aria-pressed="${F.r === k}">${PERAN_PENDEK[k]}</button>`).join('')}</div>`;
     const fb = `<div class="row" style="margin:0 0 10px"><button class="chip c-free" id="apfb" aria-haspopup="dialog" style="border:0;display:flex;align-items:center;gap:5px;min-height:30px">${svg('filter', 14)}${F.st === 'semua' ? 'Semua status' : esc(F.st)} · ${esc(PERAN_PENDEK[F.r])}${svg('chev', 14)}</button></div>`;
     const nmS = F.st === 'semua' ? '' : ' ' + F.st.toLowerCase();
-    b.innerHTML = `<div style="padding:12px 16px">${stripA}${fb}<div class="card" style="margin-bottom:12px"><b style="font-size:16px">${qr.length} dokumen${nmS} · ${esc(wrel.toLowerCase())}</b><div class="mut">${qr.length ? (F.st === 'Menunggu' ? 'Ketuk dokumen untuk memeriksa dan memutuskan.' : 'Ketuk dokumen untuk membuka file.') : 'Tidak ada di rentang ini.'}${base.length - qr.length ? ' ' + (base.length - qr.length) + ' lainnya di waktu lain.' : ''}</div></div>${pilihTampil()}${S.av === 'tabel' ? (qr.length ? `<div class="card" style="padding:0;overflow:hidden"><table class="tbc"><colgroup><col style="width:8%"><col><col style="width:22%"><col style="width:26%"></colgroup><thead><tr><th>#</th><th>Dokumen</th><th>Waktu</th><th>Status</th></tr></thead><tbody>${qr.map((x, i) => `<tr ${x.status === 'Menunggu' ? `data-ap="${esc(x.id)}"` : `data-url="${esc(x.url)}"`} tabindex="0"><td class="n">${i + 1}</td><td><b>${esc(x.pekerjaan)}</b><small>${esc(x.nama)}${x.catatanPutus ? ' · ' + esc(x.catatanPutus) : ''}</small></td><td><small style="color:var(--ink)">${esc(kapan(x.waktu))}</small></td><td><span class="chip ${cs(x.status)}">${esc(x.status)}</span></td></tr>`).join('')}</tbody></table></div>` : '') : `<div class="apg">${qr.map(x => { const isi = `<span class="apc"><span class="av">${esc(inis(x.nama))}</span><span class="chip ${cs(x.status)}">${esc(x.status)}</span></span><b>${esc(x.pekerjaan)}</b><small>${esc(x.nama)}</small><small>${esc(kapan(x.waktu))}</small>${x.catatanPutus ? `<small style="color:var(--late)">${esc(x.catatanPutus)}</small>` : ''}`; return x.status === 'Menunggu' ? `<button class="apt" data-ap="${esc(x.id)}">${isi}</button>` : `<a class="apt" href="${esc(x.url)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">${isi}</a>`; }).join('')}</div>`}</div>`;
+    b.innerHTML = `<div style="padding:12px 16px">${stripA}${fb}<div class="card" style="margin-bottom:12px"><b style="font-size:16px">${qr.length} dokumen${nmS} · ${esc(wrel.toLowerCase())}</b><div class="mut">${qr.length ? (F.st === 'Menunggu' ? 'Ketuk dokumen untuk memeriksa dan memutuskan.' : 'Ketuk dokumen untuk membuka file.') : 'Tidak ada di rentang ini.'}${base.length - qr.length ? ' ' + (base.length - qr.length) + ' lainnya di waktu lain.' : ''}</div></div>${pilihTampil()}${S.av === 'tabel' ? (qr.length ? `<div class="card" style="padding:0;overflow:hidden"><table class="tbc"><colgroup><col style="width:8%"><col><col style="width:22%"><col style="width:26%"></colgroup><thead><tr><th>#</th><th>Dokumen</th><th>Waktu</th><th>Status</th></tr></thead><tbody>${qr.map((x, i) => `<tr ${x.status === 'Menunggu' ? `data-ap="${esc(x.id)}"` : `data-url="${esc(x.url)}"`} tabindex="0"><td class="n">${i + 1}</td><td><b>${esc(x.pekerjaan)}</b><small>${esc(x.nama)}${x.catatanPutus ? ' · ' + esc(x.catatanPutus) : ''}</small></td><td><small style="color:var(--ink)">${esc(kapan(x.waktu))}</small></td><td><span class="chip ${cs(x.status)}">${esc(x.status)}</span>${btT(x)}</td></tr>`).join('')}</tbody></table></div>` : '') : `<div class="apg">${qr.map(x => { const isi = `<span class="apc"><span class="av">${esc(inis(x.nama))}</span><span class="chip ${cs(x.status)}">${esc(x.status)}</span></span><b>${esc(x.pekerjaan)}</b><small>${esc(x.nama)}</small><small>${esc(kapan(x.waktu))}</small>${x.catatanPutus ? `<small style="color:var(--late)">${esc(x.catatanPutus)}</small>` : ''}`; return x.status === 'Menunggu' ? `<button class="apt" data-ap="${esc(x.id)}">${isi}</button>` : bisaTarik(x) ? `<div class="apt" data-url="${esc(x.url)}" tabindex="0" role="link">${isi}${btT(x)}</div>` : `<a class="apt" href="${esc(x.url)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">${isi}</a>`; }).join('')}</div>`}</div>`;
     b.querySelectorAll('[data-apf]').forEach(x => x.onclick = () => { F.st = x.dataset.apf; render(); });
     b.querySelectorAll('[data-apr]').forEach(x => x.onclick = () => { F.r = x.dataset.apr; render(); });
     b.querySelectorAll('[data-ap]').forEach(x => x.onclick = () => { S.ap = x.dataset.ap; render(); });
     b.querySelectorAll('[data-url]').forEach(x => x.onclick = () => window.open(x.dataset.url, '_blank', 'noopener'));
+    b.querySelectorAll('[data-tarik]').forEach(x => x.onclick = async e => { e.stopPropagation(); e.preventDefault(); const u = D.unggahan.find(y => y.id === x.dataset.tarik); if (!u) return;
+      if (!x.classList.contains('yk')) { x.classList.add('yk'); x.textContent = 'Ketuk lagi untuk menarik'; setTimeout(() => { if (x.isConnected) { x.classList.remove('yk'); x.textContent = '↩︎ Tarik ACC'; } }, 4000); return; }
+      x.disabled = true; try { await call('tarikAcc', u.id); u.status = 'Menunggu'; u.waktuPutus = ''; u.catatanPutus = ''; F.st = 'Menunggu'; render(); toast('ACC ditarik. ' + u.pekerjaan + ' kembali menunggu diperiksa.'); } catch (er) { toast(er.message); x.disabled = false; } });
     b.querySelectorAll('[data-av]').forEach(x => x.onclick = () => { S.av = x.dataset.av; try { localStorage.setItem('ka-av', S.av); } catch (e) {} render(); });
     const apfb = b.querySelector('#apfb'); if (apfb) apfb.onclick = () => { const sh = bukaSheet(`<h2 style="margin:4px 0 12px;font-size:20px">Saring</h2><div class="lbl" style="margin-top:0">Status dan peran</div>${ff.replace(/ rf"/g, '"')}`, 'Saring'); sh.querySelector('#ov').classList.add('mid'); const tandai = x => x.parentElement.querySelectorAll('button').forEach(y => { y.classList.toggle('on', y === x); y.setAttribute('aria-pressed', y === x); }); sh.querySelectorAll('[data-apf]').forEach(x => x.onclick = () => { F.st = x.dataset.apf; tandai(x); render(); }); sh.querySelectorAll('[data-apr]').forEach(x => x.onclick = () => { F.r = x.dataset.apr; tandai(x); render(); }); };
     b.querySelectorAll('[data-apilih]').forEach(x => x.onclick = () => { W.tgl = x.dataset.apilih; render(); });
@@ -1357,9 +1400,9 @@ function vApproval(h, b) {
 
 /* ---------- ADMIN ---------- */
 function vAdmin(h, b) {
-  header(h, 'Editor', `<button class="ib" id="rl" aria-label="Muat ulang">${svg('reload')}</button>`, `<div class="seg edt">${[['tugas', 'Tugas'], ['pengguna', 'Pengguna'], ['umum', 'Hari kerja'], ['telegram', 'Telegram'], ['log', 'Log']].map(([k, l]) => `<button data-a="${k}" class="${S.atab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`, true);
+  header(h, 'Editor', `<button class="ib" id="rl" aria-label="Muat ulang">${svg('reload')}</button>`, `<div class="seg edt">${[['tugas', 'Tugas'], ['pengguna', 'Pengguna'], ['periksa', 'Pemeriksaan'], ['umum', 'Hari kerja'], ['telegram', 'Telegram'], ['log', 'Riwayat']].map(([k, l]) => `<button data-a="${k}" class="${S.atab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`, true);
   $('#rl').onclick = muat; h.querySelectorAll('[data-a]').forEach(x => x.onclick = () => { S.atab = x.dataset.a; render(); });
-  const P = { ag: 'Ahli Gizi', ak: 'Akuntan', al: 'Asisten Lapangan', ka: 'Kepala SPPG' };
+  const P = Object.fromEntries(KODE_PERAN().map(k => [k, PERAN[k]]));
   if (S.atab === 'tugas') {
     const ts = D.tugas.filter(t => S.tr === 'semua' || t.role === S.tr).slice().sort((x, y) => (x.role + x.grup + x.nama).localeCompare(y.role + y.grup + y.nama));
     const url = (D.setelan && D.setelan.sheetUrl) || (D.setelanLengkap && D.setelanLengkap.sheetUrl) || '';
@@ -1367,7 +1410,7 @@ function vAdmin(h, b) {
     const top = `<div class="card" style="margin-bottom:10px"><div class="row"><div class="sp"><b style="font-size:15px">Generator tugas</b><div class="mut">${ts.length} tugas · tersimpan di sheet Hasil Kerja</div></div>${url ? `<a class="chip c-free" href="${esc(url)}" target="_blank" rel="noopener" style="text-decoration:none;display:flex;align-items:center;gap:4px">${svg('tabel', 14)} Spreadsheet</a>` : `<span class="chip c-no">Link sheet belum ada</span>`}</div>
       <div class="row" style="margin-top:10px"><button class="chip c-free" id="tgfb" aria-haspopup="dialog" style="border:0;display:flex;align-items:center;gap:5px;min-height:30px">${svg('filter', 14)}${S.tv === 'tabel' ? 'Tabel' : 'Kartu'} · ${esc(PERAN_PENDEK[S.tr])}${svg('chev', 14)}</button></div></div>`;
     b.onclick = e => { if (!e.target.closest('#tgfb')) return; const o2 = (arr, cur, a) => `<div class="opt">${arr.map(([k, l]) => `<button data-${a}="${k}" class="${cur === k ? 'on' : ''}" aria-pressed="${cur === k}">${l}</button>`).join('')}</div>`;
-      const sh = bukaSheet(`<h2 style="margin:4px 0 12px;font-size:20px">Tampilan</h2><div class="lbl" style="margin-top:0">Model</div>${o2([['kartu', 'Kartu'], ['tabel', 'Tabel']], S.tv, 'tv')}<div class="lbl">Peran</div>${o2(['semua', 'al', 'ag', 'ak', 'ka'].map(k => [k, PERAN_PENDEK[k]]), S.tr, 'tr')}`, 'Tampilan');
+      const sh = bukaSheet(`<h2 style="margin:4px 0 12px;font-size:20px">Tampilan</h2><div class="lbl" style="margin-top:0">Model</div>${o2([['kartu', 'Kartu'], ['tabel', 'Tabel']], S.tv, 'tv')}<div class="lbl">Peran</div>${o2(['semua', ...KODE_PERAN()].map(k => [k, PERAN_PENDEK[k]]), S.tr, 'tr')}`, 'Tampilan');
       sh.querySelector('#ov').classList.add('mid');
       const tandai = x => x.parentElement.querySelectorAll('button').forEach(y => { y.classList.toggle('on', y === x); y.setAttribute('aria-pressed', y === x); });
       sh.querySelectorAll('[data-tv]').forEach(x => x.onclick = () => { S.tv = x.dataset.tv; tandai(x); render(); });
@@ -1377,21 +1420,26 @@ function vAdmin(h, b) {
       const ed = S.edit, as = S.as; S.edit = true; S.as = S.tr;
       try { vAgenda(h, b); } finally { S.edit = ed; S.as = as; }
       const sg = h.querySelector('[data-md]').parentElement, nv = h.querySelector('.dnav');
-      header(h, 'Editor', `<button class="ib" id="rl" aria-label="Muat ulang">${svg('reload')}</button>`, `<div class="seg edt">${[['tugas', 'Tugas'], ['pengguna', 'Pengguna'], ['umum', 'Hari kerja'], ['telegram', 'Telegram'], ['log', 'Log']].map(([k, l]) => `<button data-a="${k}" class="${S.atab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`, true);
+      header(h, 'Editor', `<button class="ib" id="rl" aria-label="Muat ulang">${svg('reload')}</button>`, `<div class="seg edt">${[['tugas', 'Tugas'], ['pengguna', 'Pengguna'], ['periksa', 'Pemeriksaan'], ['umum', 'Hari kerja'], ['telegram', 'Telegram'], ['log', 'Riwayat']].map(([k, l]) => `<button data-a="${k}" class="${S.atab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`, true);
       h.querySelector('header').append(sg, nv);
       $('#rl').onclick = muat; h.querySelectorAll('[data-a]').forEach(x => x.onclick = () => { S.atab = x.dataset.a; render(); });
       b.querySelectorAll('[data-k]').forEach(x => x.onclick = () => sheetEdit(x.dataset.k));
       const ag = b.querySelector('.ag'); const eb = ag.querySelector('.edb'); if (eb) eb.remove();
       if (S.tv === 'tabel') { ag.querySelectorAll('.apg').forEach(g => { const rows = [...g.querySelectorAll('[data-k]')].map(x => { const t = D.tugas.find(y => y.key === x.dataset.k); return t ? `<tr class="rw" tabindex="0" data-k="${esc(t.key)}"><td>${esc(t.nama)}</td><td>${esc(PERAN_PENDEK[t.role] || t.role)}</td><td>${esc(t.frek || '-')}</td><td>${esc(teksJatuh(t, true))}</td><td>${esc(t.tenggat || '-')}</td><td>${esc(t.petugas || '-')}</td><td>${esc(t.bentuk || '-')}</td></tr>` : ''; }).join(''); const t0 = D.tugas.find(y => y.key === (g.querySelector('[data-k]') || {}).dataset?.k) || {}; g.outerHTML = `<div class="card" style="padding:0;overflow:auto"><table class="tb"><thead><tr><th>Tugas</th><th>Peran</th><th>Frekuensi</th><th>Jatuh tempo</th><th>Tenggat</th><th>Petugas</th><th>Bentuk</th></tr></thead><tbody>${rows}</tbody><tfoot><tr class="ib-r"><td colspan="7"><form class="ib-f" data-role="${esc(t0.role || '')}" data-grup="${esc(t0.grup || '')}"><button type="button" class="ib-p" aria-label="Tambah baris">${svg('plus', 16)}</button><input name="n" placeholder="Nama dokumen baru" autocomplete="off" enterkeyhint="done" hidden><button class="ib-ok" hidden>Tambah</button></form></td></tr></tfoot></table></div>`; });
         b.querySelectorAll('tr[data-k]').forEach(x => { x.onclick = () => sheetEdit(x.dataset.k); x.onkeydown = e => { if (e.key === 'Enter') sheetEdit(x.dataset.k); }; }); }
-      ag.querySelectorAll('[data-na]').forEach(x => x.onclick = async e => { e.stopPropagation(); const k = x.dataset.na, t = D.tugas.find(y => y.key === k), jadiAktif = !!(t && t.nonaktif); x.disabled = true;
-        try { const r = await call('adminAktifTugas', k, jadiAktif); D.tugas = r.tugas; D.pilihan = r.pilihan; ATR.clear(); render(); toast(jadiAktif ? (t.nama + ' aktif lagi.') : (t.nama + ' dinonaktifkan: hilang dari Agenda petugas.')); } catch (er) { toast(er.message); x.disabled = false; } });
+      ag.querySelectorAll('[data-na]').forEach(x => x.onclick = e => { e.stopPropagation(); const k = x.dataset.na, t = D.tugas.find(y => y.key === k); if (!t) return;
+        if (t.nonaktif) return pilihArsip({ judul: t.nama, aktif: true, kelompok: t.naKelompok, jalan: async () => call(t.naKelompok ? 'adminArsipKelompok' : 'adminAktifTugas', ...(t.naKelompok ? [t.role, t.grup, true] : [k, true])), pesan: t.nama + ' aktif lagi.' });
+        pilihArsip({ judul: t.nama, jalan: async sampai => call('adminAktifTugas', k, false, sampai), pesan: t.nama + ' dinonaktifkan.' }); });
+      ag.querySelectorAll('[data-ag]').forEach(x => x.onclick = e => { e.stopPropagation(); const [role, ...g] = x.dataset.ag.split('|'), grup = g.join('|'), t = D.tugas.find(y => y.role === role && y.grup === grup);
+        const mati = !!(t && t.naKelompok);
+        pilihArsip({ judul: 'Kelompok ' + grup.replace(/^[A-Z]\.\s*/, ''), aktif: mati, kelompok: true, jalan: async sampai => call('adminArsipKelompok', role, grup, mati, sampai), pesan: mati ? 'Kelompok aktif lagi.' : 'Kelompok diarsipkan.' }); });
+      ag.querySelectorAll('[data-rg]').forEach(x => x.onclick = e => { e.stopPropagation(); const [role, ...g] = x.dataset.rg.split('|'); gantiKelompok(role, g.join('|')); });
       ag.querySelectorAll('[data-hk]').forEach(x => x.onclick = async e => { e.stopPropagation(); const k = x.dataset.hk, t = D.tugas.find(y => y.key === k);
         if (!x.classList.contains('yk')) { ag.querySelectorAll('.tdel.yk').forEach(y => y.classList.remove('yk')); x.classList.add('yk'); toast('Ketuk ikon merah sekali lagi untuk menghapus ' + (t ? t.nama : '')); return; }
         x.disabled = true; try { const r = await call('adminHapusTugas', k); D.tugas = r.tugas; D.pilihan = r.pilihan; ATR.clear(); render(); toast('Dihapus dari daftar. Riwayat unggahannya tetap ada.'); } catch (er) { toast(er.message); x.disabled = false; } });
       ag.querySelectorAll('table').forEach(tb => { if (tb.tFoot || /Tugas tambahan/.test(tb.tHead ? tb.tHead.textContent : '')) return; const r1 = tb.querySelector('tr[data-k]'), t0 = r1 && D.tugas.find(y => y.key === r1.dataset.k); if (!t0) return;
         tb.insertAdjacentHTML('beforeend', `<tfoot><tr class="ib-r"><td colspan="${tb.tHead ? tb.tHead.rows[0].cells.length : 4}"><form class="ib-f" data-role="${esc(t0.role)}" data-grup="${esc(t0.grup)}"><button type="button" class="ib-p" aria-label="Tambah baris">${svg('plus', 16)}</button><input name="n" placeholder="Nama dokumen baru" autocomplete="off" enterkeyhint="done" hidden><button class="ib-ok" hidden>Tambah</button></form></td></tr></tfoot>`); });
-        ag.insertAdjacentHTML('beforeend', `<button class="addr" id="ibk+" type="button">${svg('plus', 18)} Kelompok baru (folder)</button><form class="ib-k card" id="ibk" hidden><b style="font-size:14px">${svg('folder', 16)} Kelompok baru</b><div class="mut" style="font-size:12px;margin:2px 0 8px">Folder Drive-nya langsung dibuat otomatis.</div><select name="r">${['al', 'ag', 'ak', 'ka'].filter(k => D.tugas.some(t => t.role === k)).map(k => `<option value="${k}" ${k === baruRole ? 'selected' : ''}>${esc(PERAN_PENDEK[k])}</option>`).join('')}</select><input name="g" placeholder="Nama kelompok, mis. Kebersihan" autocomplete="off"><input name="n" placeholder="Dokumen pertama, mis. Ceklis Sanitasi" autocomplete="off"><button class="btn" style="width:100%">Buat kelompok + folder</button></form>`);
+        ag.insertAdjacentHTML('beforeend', `<button class="addr" id="ibk+" type="button">${svg('plus', 18)} Kelompok baru (folder)</button><form class="ib-k card" id="ibk" hidden><b style="font-size:14px">${svg('folder', 16)} Kelompok baru</b><div class="mut" style="font-size:12px;margin:2px 0 8px">Folder Drive-nya langsung dibuat otomatis.</div><select name="r">${KODE_PERAN().filter(k => D.tugas.some(t => t.role === k)).map(k => `<option value="${k}" ${k === baruRole ? 'selected' : ''}>${esc(PERAN_PENDEK[k])}</option>`).join('')}</select><input name="g" placeholder="Nama kelompok, mis. Kebersihan" autocomplete="off"><input name="n" placeholder="Dokumen pertama, mis. Ceklis Sanitasi" autocomplete="off"><button class="btn" style="width:100%">Buat kelompok + folder</button></form>`);
         ag.querySelectorAll('.ib-p').forEach(x => x.onclick = () => { const i = x.nextElementSibling; const ok = i.nextElementSibling; x.hidden = true; i.hidden = false; ok.hidden = false; i.focus(); i.onblur = () => setTimeout(() => { if (!i.value.trim() && document.activeElement !== ok) { i.hidden = true; ok.hidden = true; x.hidden = false; } }, 150); });
         ag.querySelector('#ibk\\+').onclick = e => { e.currentTarget.hidden = true; const k = ag.querySelector('#ibk'); k.hidden = false; k.g.focus(); };
         ag.querySelectorAll('.ib-f').forEach(f => f.onsubmit = async e => { e.preventDefault(); const i = f.n, nama = i.value.trim(); if (!nama) return; i.disabled = true;
@@ -1418,15 +1466,18 @@ function vAdmin(h, b) {
   }
   if (S.atab === 'pengguna') {
     const pv = S.pv || 'kartu', swU = (u, i) => `<button class="sw ${u.aktif ? 'on' : ''}" data-u="${i}" aria-pressed="${u.aktif}" aria-label="Akses ${esc(u.nama)}"><span></span></button>`;
-    b.innerHTML = `<div style="padding:12px 16px"><div class="opt rf" role="group" aria-label="Tampilan" style="margin-bottom:10px">${[['kartu', 'Kartu'], ['tabel', 'Tabel']].map(([k, l]) => `<button data-pv="${k}" class="${pv === k ? 'on' : ''}" aria-pressed="${pv === k}">${l}</button>`).join('')}</div>${pv === 'tabel' ? `<div class="card" style="padding:0;overflow:auto"><table class="tb"><thead><tr><th>Nama</th><th>Email</th><th>Peran</th><th>Akses</th></tr></thead><tbody>${(D.pengguna || []).map((u, i) => `<tr><td>${esc(u.nama)}</td><td>${esc(u.email)}</td><td>${esc(P[u.role] || u.role)}${u.admin ? ' · Admin' : ''}</td><td>${swU(u, i)}</td></tr>`).join('')}</tbody></table></div>` : (D.pengguna || []).map((u, i) => `<div class="card row" style="margin-bottom:8px"><span class="sp"><b style="font-size:15px">${esc(u.nama)}</b><div style="font-size:12.5px;color:var(--mut);word-break:break-all">${esc(u.email)}</div><div style="font-size:12.5px">${esc(P[u.role] || u.role)}${u.admin ? ' · Admin' : ''}</div></span><button class="sw ${u.aktif ? 'on' : ''}" data-u="${i}" aria-pressed="${u.aktif}" aria-label="Akses ${esc(u.nama)}"><span></span></button></div>`).join('')}
+    b.innerHTML = `<div style="padding:12px 16px"><div class="opt rf" role="group" aria-label="Tampilan" style="margin-bottom:10px">${[['kartu', 'Kartu'], ['tabel', 'Tabel']].map(([k, l]) => `<button data-pv="${k}" class="${pv === k ? 'on' : ''}" aria-pressed="${pv === k}">${l}</button>`).join('')}</div>${pv === 'tabel' ? `<div class="card" style="padding:0;overflow:auto"><table class="tb"><thead><tr><th>Nama</th><th>Email</th><th>Peran</th><th>Akses</th></tr></thead><tbody>${(D.pengguna || []).map((u, i) => `<tr><td>${esc(u.nama)}</td><td>${esc(u.email)}</td><td>${esc(P[u.role] || u.role)}${u.admin ? ' · Admin' : ''}${u.sampai ? `<small style="display:block;color:${u.kedaluwarsa ? 'var(--late)' : 'var(--mut)'}">${u.kedaluwarsa ? 'Berakhir ' : 's.d. '}${esc(u.sampai)}</small>` : ''}</td><td>${swU(u, i)}</td></tr>`).join('')}</tbody></table></div>` : (D.pengguna || []).map((u, i) => `<div class="card row" style="margin-bottom:8px"><span class="sp"><b style="font-size:15px">${esc(u.nama)}</b><div style="font-size:12.5px;color:var(--mut);word-break:break-all">${esc(u.email)}</div><div style="font-size:12.5px">${esc(P[u.role] || u.role)}${u.admin ? ' · Admin' : ''}${u.sampai ? ` · <span style="color:${u.kedaluwarsa ? 'var(--late)' : 'inherit'}">${u.kedaluwarsa ? 'berakhir ' : 'aktif s.d. '}${esc(u.sampai)}</span>` : ''}</div></span><button class="sw ${u.aktif ? 'on' : ''}" data-u="${i}" aria-pressed="${u.aktif}" aria-label="Akses ${esc(u.nama)}"><span></span></button></div>`).join('')}
       <div class="card" style="margin-top:14px"><b>Tambah / ubah pengguna</b><label class="lbl" for="em" style="display:block">Email Google</label><input id="em" class="inp" type="email" autocomplete="off" placeholder="nama@gmail.com">
       <label class="lbl" for="nm" style="display:block">Nama</label><input id="nm" class="inp" placeholder="Nama lengkap">
       <label class="lbl" for="pr" style="display:block">Peran</label><select id="pr" class="inp">${Object.entries(P).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select>
+      <label class="lbl" for="sd" style="display:block">Aktif sampai <span class="mut" style="font-weight:400">(kosongkan = selamanya)</span></label><input id="sd" class="inp" type="date">
+      <div class="qk" style="margin-top:6px">${[['1 minggu', 7], ['1 bulan', 30], ['3 bulan', 91], ['Selamanya', 0]].map(([l, n]) => `<button type="button" data-sd="${n}">${l}</button>`).join('')}</div>
       <button class="btn" id="sv" style="margin-top:14px">Simpan pengguna</button></div>
       <p style="font-size:12.5px;color:var(--mut)">Cukup daftarkan emailnya di sini. File disimpan oleh akun dapur, jadi folder Drive tidak perlu dibagikan ke pengguna.</p></div>`;
-    b.querySelectorAll('[data-u]').forEach(x => x.onclick = async () => { const u = D.pengguna[+x.dataset.u]; try { D.pengguna = await call('adminSimpanPengguna', Object.assign({}, u, { aktif: !u.aktif })); render(); } catch (e) { toast(e.message); } });
+    b.querySelectorAll('[data-u]').forEach(x => x.onclick = async () => { const u = D.pengguna[+x.dataset.u]; try { D.pengguna = await call('adminSimpanPengguna', Object.assign({}, u, { aktif: !u.aktif }, !u.aktif && u.kedaluwarsa ? { sampai: '' } : {})); render(); } catch (e) { toast(e.message); } });
+    b.querySelectorAll('[data-sd]').forEach(x => x.onclick = () => { const n = +x.dataset.sd; $('#sd').value = n ? tglIso(geserHari(new Date(), n)) : ''; });
     b.querySelectorAll('[data-pv]').forEach(x => x.onclick = () => { S.pv = x.dataset.pv; render(); });
-    $('#sv').onclick = async () => { try { D.pengguna = await call('adminSimpanPengguna', { email: $('#em').value, nama: $('#nm').value, role: $('#pr').value, aktif: true, admin: false }); toast('Pengguna disimpan.'); render(); } catch (e) { toast(e.message); } };
+    $('#sv').onclick = async () => { try { D.pengguna = await call('adminSimpanPengguna', { email: $('#em').value, nama: $('#nm').value, role: $('#pr').value, aktif: true, admin: false, sampai: $('#sd').value }); toast('Pengguna disimpan.'); render(); } catch (e) { toast(e.message); } };
   }
   if (S.atab === 'umum') {
     const hk = hariKerja(), URUT = [1, 2, 3, 4, 5, 6, 0]; let pilih = hk.slice();
@@ -1455,8 +1506,41 @@ function vAdmin(h, b) {
     $('#ts').onclick = async () => { try { toast((await call('adminTesTelegram')).split('\n')[0]); } catch (e) { toast(e.message); } };
   }
   if (S.atab === 'log') {
-    b.innerHTML = (D.log || []).length ? D.log.map(l => `<div class="li"><span class="sp"><b style="font-weight:600">${esc(l.ket)}</b><small>${esc(kapan(l.waktu))} · ${esc(l.email)}</small></span><span class="chip ${l.jenis === 'Approval' ? 'c-ok' : l.jenis === 'Unggah' ? 'c-free' : 'c-wait'}">${esc(l.jenis)}</span></div>`).join('') : '<div class="empty">Belum ada aktivitas.</div>';
+    const L = S.lg || (S.lg = { j: 'semua', q: '' }), nm = e => { const u = (D.pengguna || []).find(x => x.email === String(e).toLowerCase()); return u ? u.nama : e; };
+    const JN = [['semua', 'Semua'], ['Pengaturan', 'Perubahan'], ['Approval', 'Approval'], ['Unggah', 'Unggah'], ['Folder', 'Drive & akses']];
+    const cocok = l => (L.j === 'semua' || (L.j === 'Folder' ? /Folder|Akses/.test(l.jenis) : l.jenis === L.j)) && (!L.q || (l.ket + ' ' + nm(l.email)).toLowerCase().includes(L.q.toLowerCase()));
+    const xs = (D.log || []).filter(cocok), grp = new Map();
+    xs.forEach(l => { const k = new Date(l.waktu).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); if (!grp.has(k)) grp.set(k, []); grp.get(k).push(l); });
+    const ikon = j => ({ Pengaturan: '✏️', Approval: '✅', Unggah: '📤', Folder: '📁', Akses: '🔒' }[j] || '•');
+    b.innerHTML = `<div style="padding:12px 16px"><p class="mut" style="margin:0 2px 10px;font-size:13px">Siapa mengubah apa, dan kapan. Dicatat otomatis setiap ada perubahan lewat aplikasi.</p>
+      <input id="lg-q" class="inp" placeholder="Cari nama dokumen atau orang…" value="${esc(L.q)}" autocomplete="off" style="margin-bottom:8px">
+      <div class="opt" role="group" aria-label="Saring jenis" style="margin:0 0 12px">${JN.map(([k, l]) => `<button data-lj="${k}" class="${L.j === k ? 'on' : ''}" aria-pressed="${L.j === k}">${l}</button>`).join('')}</div>
+      ${xs.length ? [...grp].map(([k, ls]) => `<div class="lbl" style="margin:12px 4px 6px">${esc(k)}</div><div class="card lst">${ls.map(l => `<div class="li"><span style="font-size:17px;width:22px;flex:none">${ikon(l.jenis)}</span><span class="sp"><b style="font-weight:600">${esc(l.ket)}</b><small>${esc(new Date(l.waktu).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }))} · ${esc(nm(l.email))}</small></span></div>`).join('')}</div>`).join('') : '<div class="empty">Tidak ada catatan yang cocok.</div>'}</div>`;
+    b.querySelectorAll('[data-lj]').forEach(x => x.onclick = () => { L.j = x.dataset.lj; render(); });
+    const q = $('#lg-q'); q.oninput = () => { clearTimeout(q.h); q.h = setTimeout(() => { L.q = q.value; render(); const n = $('#lg-q'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 300); };
   }
+  if (S.atab === 'periksa') {
+    const P = S.pk || (S.pk = {}), nP = r => PERAN_PENDEK[r] || r;
+    const kotak = (judul, ket, id, isi) => `<div class="card" style="margin-bottom:12px"><div class="row" style="align-items:flex-start;gap:10px"><span class="sp"><b style="font-size:15px">${judul}</b><div class="mut" style="font-size:12.5px;margin-top:2px">${ket}</div></span><button class="btn ghost" id="${id}" style="width:auto;min-height:34px;padding:0 14px;font-size:13px">Periksa</button></div>${isi || ''}</div>`;
+    const hD = P.drive ? (P.drive.masalah.length ? `<div class="lst" style="margin-top:10px">${P.drive.masalah.map((m, i) => `<div class="li"><span class="sp"><b style="font-weight:600">${esc(nP(m.role))} · ${esc(m.grup)}</b><small>${esc(m.ket)}</small></span>${m.jenis === 'liar' ? '<span class="chip c-wait">Putuskan sendiri</span>' : `<button class="ux-bt" data-fx="${i}">Perbaiki</button>`}</div>`).join('')}</div>` : `<div class="pvw" style="margin-top:10px">✅ Semua cocok. ${P.drive.dicek} kelompok diperiksa.</div>`) : '';
+    const hA = P.akses ? (P.akses.folder.length ? `<div class="lst" style="margin-top:10px">${P.akses.folder.map((f, i) => `<div class="li" style="flex-wrap:wrap"><span class="sp"><b style="font-weight:600">${esc(f.nama)}</b><small>${esc(f.jenis)}</small></span><a class="ux-bt" href="${esc(f.url)}" target="_blank" rel="noopener" style="text-decoration:none;display:grid;place-items:center">Buka</a>
+        <div style="width:100%;margin-top:6px">${f.link ? `<div class="row" style="gap:8px;margin:4px 0"><span class="sp" style="font-size:13px">🔗 ${esc(f.link)}</span><button class="ux-bt" data-cb="${i}|*link">Cabut</button></div>` : ''}${f.orang.map(o => `<div class="row" style="gap:8px;margin:4px 0"><span class="sp" style="font-size:13px;word-break:break-all">${esc(o.email)} <span class="nab">${esc(o.akses)}</span>${o.tim ? '<span class="nab" style="background:#FFF1CC;color:#6B4A00">Petugas</span>' : ''}</span><button class="ux-bt" data-cb="${i}|${esc(o.email)}">Cabut</button></div>`).join('')}</div></div>`).join('')}</div>` : `<div class="pvw" style="margin-top:10px">✅ Aman. ${P.akses.dicek} folder hanya bisa dibuka akunmu.</div>`) : '';
+    b.innerHTML = `<div style="padding:12px 16px">
+      <div class="card" style="margin-bottom:12px;background:#F7F9FC"><b style="font-size:15px">Tiga aturan kelola</b>
+        <div style="font-size:13px;margin-top:8px;line-height:1.5">🗄️ <b>Jangan hapus, arsipkan.</b> Hapus dokumen hanya memberi awalan "_ARSIP" di Drive. Unggahan yang dibatalkan dan file dikembalikan yang sudah lama dipindah ke folder sendiri, tidak dibuang.<br>🚪 <b>Satu pintu.</b> Tambah, ubah, dan arsipkan lewat aplikasi ini. Kalau ada yang diubah langsung di Drive, pemeriksaan di bawah akan menemukannya.<br>🔒 <b>Drive hanya untuk Kepala.</b> Petugas cukup unggah lewat aplikasi, tidak perlu akses folder Drive.</div></div>
+      ${kotak('🚪 Cocokkan aplikasi dengan Drive', 'Mencari folder yang namanya diubah di Drive, folder yang terhapus, subfolder yang belum ada, dan subfolder yang dibuat langsung di Drive.', 'pk-d', hD)}
+      ${kotak('🔒 Siapa yang bisa membuka folder Drive', 'Menampilkan orang selain akunmu yang punya akses ke folder arsip, serta folder yang dibagikan lewat link.', 'pk-a', hA)}
+      ${kotak('🗄️ Rapikan folder _DIKEMBALIKAN', 'File yang dikembalikan lebih dari 30 hari dipindah ke subfolder "_LAMA". Berjalan otomatis tiap hari; tombol ini untuk menjalankannya sekarang.', 'pk-r', P.rapi != null ? `<div class="pvw" style="margin-top:10px">${P.rapi} file dipindah ke _LAMA.</div>` : '')}</div>`;
+    const jalan = async (id, aksi, kunci, ubah) => { const x = $('#' + id); x.disabled = true; x.textContent = '…'; try { P[kunci] = ubah(await call(aksi)); render(); } catch (er) { toast(er.message); x.disabled = false; x.textContent = 'Periksa'; } };
+    $('#pk-d').onclick = () => jalan('pk-d', 'adminCekDrive', 'drive', r => r);
+    $('#pk-a').onclick = () => jalan('pk-a', 'adminCekAkses', 'akses', r => r);
+    $('#pk-r').onclick = () => jalan('pk-r', 'adminRapikanKembali', 'rapi', r => r.n);
+    b.querySelectorAll('[data-fx]').forEach(x => x.onclick = async () => { const m = P.drive.masalah[+x.dataset.fx]; x.disabled = true; x.textContent = '…'; try { await call('adminPerbaikiDrive', m); P.drive.masalah.splice(+x.dataset.fx, 1); render(); toast('Diperbaiki.'); } catch (er) { toast(er.message); x.disabled = false; x.textContent = 'Perbaiki'; } });
+    b.querySelectorAll('[data-cb]').forEach(x => x.onclick = async () => { const [i, ...e] = x.dataset.cb.split('|'), em = e.join('|'), f = P.akses.folder[+i];
+      if (!x.classList.contains('yk')) { x.classList.add('yk'); x.textContent = 'Yakin?'; toast((em === '*link' ? 'Akses lewat link' : em) + ' tidak akan bisa membuka "' + f.nama + '" lagi. Ketuk sekali lagi untuk mencabut.'); setTimeout(() => { if (x.isConnected) { x.classList.remove('yk'); x.textContent = 'Cabut'; } }, 4000); return; }
+      x.disabled = true; try { await call('adminCabutAkses', f.id, em); if (em === '*link') f.link = ''; else f.orang = f.orang.filter(o => o.email !== em); if (!f.link && !f.orang.length) P.akses.folder.splice(+i, 1); render(); toast('Akses dicabut.'); } catch (er) { toast(er.message); x.disabled = false; } });
+  }
+
 }
 
 
@@ -1517,7 +1601,7 @@ async function muat() {
   }
   catch (e) { if (!adaSesi() || lama) { if (lama) toast('Offline: menampilkan data terakhir. ' + e.message); return; } const bd = app.querySelector('.body') || app; bd.innerHTML = `<div class="empty"><p style="color:var(--late)">${esc(e.message)}</p><button class="btn ghost" id="ul">Coba lagi</button></div>`; $('#ul').onclick = muat; }
 }
-window.__KA = { set: d => { D = d; render(); }, S };
+window.__KA = { set: d => { D = d; render(); }, get: () => D, S };
 muat().then(pulihkanAntre);
 })();
 </script>
