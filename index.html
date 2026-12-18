@@ -152,6 +152,13 @@ html,body{overscroll-behavior:none;overflow:hidden;position:fixed;inset:0;width:
 .sw{width:51px;height:31px;border-radius:99px;border:0;padding:2px;display:flex;flex:none;background:#D5DAE3;transition:.2s}
 .sw span{width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:.2s}
 .sw.on{background:#34C759}.sw.on span{transform:translateX(20px)}
+
+@keyframes kflash{0%{background:#FFF3B0}100%{background:transparent}}.flash{animation:kflash 2.2s ease-out}
+
+#pbar{position:fixed;top:0;left:0;right:0;z-index:99999;pointer-events:none;opacity:0;transition:opacity .25s;padding-top:env(safe-area-inset-top)}
+#pbar.on{opacity:1}
+#pbar .pb-l{height:4px;width:0;background:linear-gradient(90deg,#1E8E3E,#34A853);border-radius:0 3px 3px 0;box-shadow:0 0 8px rgba(30,142,62,.55);transition:width .18s ease-out}
+#pbar .pb-t{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 150px);left:50%;transform:translateX(-50%);box-shadow:0 4px 14px rgba(0,0,0,.18);background:rgba(15,23,42,.88);color:#fff;font:600 12px/1 system-ui,sans-serif;padding:6px 11px;border-radius:999px;white-space:nowrap;transition:opacity .2s;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -341,7 +348,20 @@ const sesiSimpan = () => { const s = baca(SK); return s && s.v ? s.v : ''; };
 const adaSesi = () => !!(sesiSimpan() || tokenSimpan());
 const tokenSet = v => { try { const p = JSON.parse(decodeURIComponent(escape(atob(v.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))))); tulis(TK, { v, exp: p.exp, email: p.email }); tulis(AK, { email: p.email, nama: p.given_name || p.name || '', foto: p.picture || '' }); } catch (e) {} };
 const tokenHapus = () => { tulis(TK, null); tulis(SK, null); };
-const call = async (aksi, ...args) => {
+/* ---------- Bar progres (semua proses ke server & PDF) ---------- */
+const LABEL_PROSES = { muatData: 'Memuat data', unggah: 'Mengunggah file', putuskan: 'Menyimpan keputusan', tarikAcc: 'Menarik ACC', batalUnggah: 'Membatalkan', riwayatUnggahan: 'Mengambil riwayat', adminTambahKelompok: 'Membuat folder', adminTambahTugas: 'Menambah dokumen', adminTambahPeran: 'Membuat peran', adminArsipPeran: 'Memproses peran', adminSimpanTugasan: 'Menyimpan penugasan', adminSimpanPengguna: 'Menyimpan pengguna', adminCekDrive: 'Memeriksa Drive', adminPerbaikiDrive: 'Memperbaiki Drive', adminCekAkses: 'Memeriksa akses', adminGantiKelompok: 'Mengganti nama', adminEditTugas: 'Menyimpan dokumen' };
+const PB = (() => {
+  let n = 0, p = 0, t0 = 0, tm = null, lbl = '';
+  const el = () => document.getElementById('pbar') || (() => { const d = document.createElement('div'); d.id = 'pbar'; d.setAttribute('role', 'progressbar'); d.setAttribute('aria-valuemin', '0'); d.setAttribute('aria-valuemax', '100'); d.innerHTML = '<div class="pb-l"></div><div class="pb-t"></div>'; document.body.appendChild(d); return d; })();
+  const gambar = () => { const e = el(), v = Math.floor(p); e.classList.add('on'); e.setAttribute('aria-valuenow', v); e.querySelector('.pb-l').style.width = p + '%'; const tt = e.querySelector('.pb-t'); tt.textContent = (lbl || 'Memproses') + '… ' + v + '%'; tt.style.opacity = Date.now() - t0 > 400 || p >= 100 ? 1 : 0; };
+  return {
+    mulai(l) { if (!n++) { p = 3; t0 = Date.now(); lbl = l; clearInterval(tm); tm = setInterval(() => { p += (93 - p) * 0.05; gambar(); }, 120); } else if (l) lbl = l; gambar(); },
+    set(v, l) { p = Math.max(p, Math.min(99, v)); if (l) lbl = l; gambar(); },
+    selesai() { if (n > 0) n--; if (n) return; clearInterval(tm); p = 100; lbl = 'Selesai'; gambar(); setTimeout(() => { if (!n) el().classList.remove('on'); }, 450); }
+  };
+})();
+const call = async (aksi, ...args) => { PB.mulai(LABEL_PROSES[aksi] || 'Memproses'); try { return await call0(aksi, ...args); } finally { PB.selesai(); } };
+const call0 = async (aksi, ...args) => {
   const sesi = sesiSimpan(), idToken = tokenSimpan();
   if (!sesi && !idToken) { vMasuk(); throw new Error('Silakan masuk dengan akun Google.'); }
   let r;
@@ -1103,7 +1123,7 @@ function sheetLaporan() {
     if (perluRiwayat(o.a)) { b.disabled = true; b.textContent = '…'; toast('Mengambil riwayat lengkap dari server…'); try { await muatRiwayat(o.a); } catch (er) { b.disabled = false; b.textContent = 'Buat'; return toast('Riwayat lama belum bisa diambil: ' + er.message); } }
     const L = saring(dataLaporan(o.a, o.z, o.r), o.s); if (!L.length) { b.disabled = false; b.textContent = 'Buat'; return toast('Tidak ada data di periode ini.'); }
     b.disabled = true; b.textContent = '…';
-    try { await muatPdfLib(); await buatPdfLaporan(L, o); } catch (er) { toast(er.message); } finally { b.disabled = false; b.textContent = 'Buat'; } };
+    PB.mulai('Menyiapkan PDF'); try { await muatPdfLib(); PB.set(30, 'Menyusun PDF'); await new Promise(r => setTimeout(r, 30)); await buatPdfLaporan(L, o); } catch (er) { toast(er.message); } finally { PB.selesai(); b.disabled = false; b.textContent = 'Buat'; } };
   pv();
 }
 async function buatPdfLaporan(L, o) {
@@ -1655,14 +1675,16 @@ function vAdmin(h, b) {
         x.disabled = true; try { const r = await call('adminHapusTugas', k); D.tugas = r.tugas; D.pilihan = r.pilihan; ATR.clear(); render(); toast('Dihapus dari daftar. Riwayat unggahannya tetap ada.'); } catch (er) { toast(er.message); x.disabled = false; } });
       ag.querySelectorAll('table').forEach(tb => { if (tb.tFoot || /Tugas tambahan/.test(tb.tHead ? tb.tHead.textContent : '')) return; const r1 = tb.querySelector('tr[data-k]'), t0 = r1 && D.tugas.find(y => y.key === r1.dataset.k); if (!t0) return;
         tb.insertAdjacentHTML('beforeend', `<tfoot><tr class="ib-r"><td colspan="${tb.tHead ? tb.tHead.rows[0].cells.length : 4}"><form class="ib-f" data-role="${esc(t0.role)}" data-grup="${esc(t0.grup)}"><button type="button" class="ib-p" aria-label="Tambah baris">${svg('plus', 16)}</button><input name="n" placeholder="Nama dokumen baru" autocomplete="off" enterkeyhint="done" hidden><button class="ib-ok" hidden>Tambah</button></form></td></tr></tfoot>`); });
-        ag.insertAdjacentHTML('beforeend', `<button class="addr" id="ibk+" type="button">${svg('plus', 18)} Kelompok baru (folder)</button><form class="ib-k card" id="ibk" hidden><b style="font-size:14px">${svg('folder', 16)} Kelompok baru</b><div class="mut" style="font-size:12px;margin:2px 0 8px">Folder Drive-nya langsung dibuat otomatis.</div><select name="r">${KODE_PERAN().filter(k => D.tugas.some(t => t.role === k)).map(k => `<option value="${k}" ${k === baruRole ? 'selected' : ''}>${esc(PERAN_PENDEK[k])}</option>`).join('')}</select><input name="g" placeholder="Nama kelompok, mis. Kebersihan" autocomplete="off"><input name="n" placeholder="Dokumen pertama, mis. Ceklis Sanitasi" autocomplete="off"><button class="btn" style="width:100%">Buat kelompok + folder</button></form>`);
+        ag.insertAdjacentHTML('beforeend', `<button class="addr" id="ibk+" type="button">${svg('plus', 18)} Kelompok baru (folder)</button><form class="ib-k card" id="ibk" hidden><b style="font-size:14px">${svg('folder', 16)} Kelompok baru</b><div class="mut" style="font-size:12px;margin:2px 0 8px">Folder Drive-nya langsung dibuat otomatis.</div><select name="r">${KODE_PERAN().filter(k => !(D.peranArsip || []).includes(k)).map(k => `<option value="${k}" ${k === baruRole ? 'selected' : ''}>${esc(PERAN_PENDEK[k])}</option>`).join('')}</select><input name="g" placeholder="Nama kelompok, mis. Kebersihan" autocomplete="off"><input name="n" placeholder="Dokumen pertama, mis. Ceklis Sanitasi" autocomplete="off"><button class="btn" style="width:100%">Buat kelompok + folder</button></form>`);
         ag.querySelectorAll('.ib-p').forEach(x => x.onclick = () => { const i = x.nextElementSibling; const ok = i.nextElementSibling; x.hidden = true; i.hidden = false; ok.hidden = false; i.focus(); i.onblur = () => setTimeout(() => { if (!i.value.trim() && document.activeElement !== ok) { i.hidden = true; ok.hidden = true; x.hidden = false; } }, 150); });
         ag.querySelector('#ibk\\+').onclick = e => { e.currentTarget.hidden = true; const k = ag.querySelector('#ibk'); k.hidden = false; k.g.focus(); };
         ag.querySelectorAll('.ib-f').forEach(f => f.onsubmit = async e => { e.preventDefault(); const i = f.n, nama = i.value.trim(); if (!nama) return; i.disabled = true;
           try { const r = await call('adminTambahTugas', { role: f.dataset.role, grup: f.dataset.grup, nama }); D.tugas = r.tugas; D.pilihan = r.pilihan; ATR.clear(); render(); const kb = f.dataset.role + '|' + nama; if (D.tugas.some(t => t.key === kb)) sheetEdit(kb); toast('Baris ' + nama + ' dibuat. Lengkapi jadwal & petugasnya lalu Simpan.'); }
           catch (er) { toast(er.message); i.disabled = false; } });
         const fk = ag.querySelector('#ibk'); fk.onsubmit = async e => { e.preventDefault(); const g = fk.g.value.trim(), nama = fk.n.value.trim(); if (!g || !nama) return toast('Isi nama kelompok dan dokumen pertama.'); const bt = fk.querySelector('button'); bt.disabled = true; bt.textContent = 'Membuat folder…';
-          try { const r = await call('adminTambahKelompok', { role: fk.r.value, grup: g, nama }); D.tugas = r.tugas; D.pilihan = r.pilihan; ATR.clear(); render(); toast('Kelompok ' + g + ' dibuat, folder Drive siap.'); }
+          try { const rl = fk.r.value, r = await call('adminTambahKelompok', { role: rl, grup: g, nama }); D.tugas = r.tugas; D.pilihan = r.pilihan; ATR.clear(); if (S.tr !== 'semua' && S.tr !== rl) S.tr = rl; render();
+            const baru = D.tugas.find(t => t.role === rl && t.nama === nama); if (baru) setTimeout(() => { const el = document.querySelector(`[data-k="${CSS.escape(baru.key)}"]`); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('flash'); } }, 80);
+            toast('Kelompok ' + g + ' dibuat di ' + (PERAN_PENDEK[rl] || rl) + ', folder Drive siap.'); }
           catch (er) { toast(er.message); bt.disabled = false; bt.textContent = 'Buat kelompok + folder'; } };
       ag.insertAdjacentHTML('afterbegin', top);
       ag.insertAdjacentHTML('beforeend', `<button class="addr" id="tb+">${svg('plus', 18)} Tambah tugas${S.tr !== 'semua' ? ' ' + esc(PERAN_PENDEK[S.tr]) : ''}</button><p class="mut" style="margin:10px 2px 0">Ketuk tugas untuk mengubah nama, jadwal, jam batas, petugas, pemeriksa, atau menghapusnya.</p>`);
