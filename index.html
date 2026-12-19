@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="ka-versi" content="119">
+<meta name="ka-versi" content="121">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Kartu Approval (pratinjau)</title>
 <meta name="claude:search" content="Aplikasi HP Kartu Approval untuk mengunggah dokumen kerja dapur ke folder Google Drive, menyetujuinya, dan merekap per peran. Masuk dengan akun Google, lalu geser kartu folder atau pakai tabel pintar.">
@@ -255,8 +255,7 @@ header.hd>.rkm.inh{margin:2px 0 6px;width:100%}.hd .row:has(#as){align-items:cen
 .hd .row .ib,.hd .row .pv{height:28px!important;min-height:28px!important}
 header.hd>.rkm.inh{margin:0 0 3px!important;padding-top:0!important}
 .hd .seg{margin-top:2px!important}.hd .seg button{padding-top:2px!important;padding-bottom:2px!important}
-.hd .dnav{margin-top:2px!important}.hd .dnav .ar{height:24px!important;min-height:24px!important}
-.hd .dnav .dl{display:flex;align-items:baseline;justify-content:center;gap:6px;line-height:1.1}.hd .dnav .dl small{font-size:11px}
+.hd .dnav{margin-top:2px!important}
 
 /* tabel: ukuran nama dokumen sama dengan daftar Riwayat */
 table.tbc tbody td:nth-child(3){font-size:12px;line-height:1.3;overflow-wrap:normal;word-break:keep-all}table.tbc col:nth-child(3){width:68px!important}table.tbc col:nth-child(4){width:82px!important}table.tbc tbody td b{font-size:14.5px!important;line-height:1.3}table.tbc tbody td small,table.tbc tbody td .mut{font-size:12.5px!important;line-height:1.35}
@@ -836,7 +835,8 @@ function sheetTugas(key) {
   if (skala(t)) for (let i = -14; i <= 14; i++) { const d = geserHari(hU, i); if (jatuhPada(R0, d) && !diArsip(t, d)) opsiU.push(d); }
   const konteks = S.tab === 'agenda' && S.mode === 'hari' ? jangkar() : hU;
   const defU = opsiU.find(d => +d === +konteks) || opsiU.filter(d => d <= hU).pop() || opsiU[0];
-  const pilU = boleh && opsiU.length > 1 ? `<label class="ux-ut"><span>Dokumen untuk tanggal</span><select id="ut">${opsiU.map(d => `<option value="${tglIso(d)}" ${+d === +defU ? 'selected' : ''}>${esc(d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short' }))}${+d === +hU ? ' (hari ini)' : ''}</option>`).join('')}</select></label>` : (opsiU.length === 1 ? `<input type="hidden" id="ut" value="${tglIso(opsiU[0])}">` : '');
+  /* tanggal dokumen otomatis = tanggal yang sedang dibuka di Agenda (tanpa pilihan) */
+  const pilU = defU ? `<input type="hidden" id="ut" value="${tglIso(defU)}">` : '';
   const info = `<details class="ux-row"><summary>${svg('folder', 20)}<span class="sp"><b>Info dokumen</b><small>${esc(t.petugas || '-')} · diperiksa ${esc(t.pemeriksa || '-')}</small></span>${svg('chev', 18)}</summary><div class="ux-info"><div><b>Dikirim ke</b> ${esc(t.tujuan || '-')} · ${esc(t.bentukKirim || t.bentuk || '-')}</div>${t.dasar ? `<div><b>Dasar aturan</b><div style="white-space:pre-line">${esc(t.dasar)}</div></div>` : ''}</div></details>`;
   const sh = bukaSheet(`<div class="ux">
     <div class="igb"><button class="igx" id="ux-x" type="button">Tutup</button><h2>${boleh ? 'Unggah' : 'Detail'}</h2>${boleh ? '<button class="igs" id="go" type="button" disabled>Kirim</button>' : '<span></span>'}</div>
