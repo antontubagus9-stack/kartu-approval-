@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="ka-versi" content="130">
+<meta name="ka-versi" content="132">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Kartu Approval (pratinjau)</title>
 <meta name="claude:search" content="Aplikasi HP Kartu Approval untuk mengunggah dokumen kerja dapur ke folder Google Drive, menyetujuinya, dan merekap per peran. Masuk dengan akun Google, lalu geser kartu folder atau pakai tabel pintar.">
@@ -157,7 +157,7 @@ html,body{overscroll-behavior:none;overflow:hidden;position:fixed;inset:0;width:
 @keyframes kflash{0%{background:#FFF3B0}100%{background:transparent}}.flash{animation:kflash 2.2s ease-out}
 
 #pbar{position:fixed;top:0;left:0;right:0;z-index:99999;pointer-events:none;opacity:0;transition:opacity .25s;padding-top:env(safe-area-inset-top)}
-#pbar.on{opacity:1}
+#pbar.on{opacity:1}body:has(.antre:not(.gagal)) #pbar .pb-t{display:none}.antre{white-space:nowrap}
 #pbar .pb-l{height:4px;width:0;background:linear-gradient(90deg,#1E8E3E,#34A853);border-radius:0 3px 3px 0;box-shadow:0 0 8px rgba(30,142,62,.55);transition:width .18s ease-out}
 #pbar .pb-t{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 150px);left:50%;transform:translateX(-50%);box-shadow:0 4px 14px rgba(0,0,0,.18);background:rgba(15,23,42,.88);color:#fff;font:600 12px/1 system-ui,sans-serif;padding:6px 11px;border-radius:999px;white-space:nowrap;transition:opacity .2s;font-variant-numeric:tabular-nums}
 
@@ -469,20 +469,45 @@ const tokenSimpan = () => { const t = baca(TK); return t && t.exp > Date.now() /
 const sesiSimpan = () => { const s = baca(SK); return s && s.v ? s.v : ''; };
 const adaSesi = () => !!(sesiSimpan() || tokenSimpan());
 const tokenSet = v => { try { const p = JSON.parse(decodeURIComponent(escape(atob(v.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))))); tulis(TK, { v, exp: p.exp, email: p.email }); tulis(AK, { email: p.email, nama: p.given_name || p.name || '', foto: p.picture || '' }); } catch (e) {} };
-const tokenHapus = () => { tulis(TK, null); tulis(SK, null); };
+const tokenHapus = () => { tulis(TK, null); tulis(SK, null); SIMPANAN.kosongkan(); };
 /* ---------- Bar progres (semua proses ke server & PDF) ---------- */
 const LABEL_PROSES = { muatData: 'Memuat data', unggah: 'Mengunggah file', putuskan: 'Menyimpan keputusan', tarikAcc: 'Menarik ACC', batalUnggah: 'Membatalkan', riwayatUnggahan: 'Mengambil riwayat', adminTambahKelompok: 'Membuat folder', adminTambahTugas: 'Menambah dokumen', adminTambahPeran: 'Membuat peran', adminArsipPeran: 'Memproses peran', adminSimpanTugasan: 'Menyimpan penugasan', adminSimpanPengguna: 'Menyimpan pengguna', adminCekDrive: 'Memeriksa Drive', adminPerbaikiDrive: 'Memperbaiki Drive', adminCekAkses: 'Memeriksa akses', adminGantiKelompok: 'Mengganti nama', adminEditTugas: 'Menyimpan dokumen' };
 const PB = (() => {
-  let n = 0, p = 0, t0 = 0, tm = null, lbl = '';
+  let n = 0, p = 0, t0 = 0, tm = null, lbl = '', atas = 93, beruntun = 0;
   const el = () => document.getElementById('pbar') || (() => { const d = document.createElement('div'); d.id = 'pbar'; d.setAttribute('role', 'progressbar'); d.setAttribute('aria-valuemin', '0'); d.setAttribute('aria-valuemax', '100'); d.innerHTML = '<div class="pb-l"></div><div class="pb-t"></div>'; document.body.appendChild(d); return d; })();
   const gambar = () => { const e = el(), v = Math.floor(p); e.classList.add('on'); e.setAttribute('aria-valuenow', v); e.querySelector('.pb-l').style.width = p + '%'; const tt = e.querySelector('.pb-t'); tt.textContent = (lbl || 'Memproses') + '… ' + v + '%'; tt.style.opacity = Date.now() - t0 > 400 || p >= 100 ? 1 : 0; };
   return {
-    mulai(l) { if (!n++) { p = 3; t0 = Date.now(); lbl = l; clearInterval(tm); tm = setInterval(() => { p += (93 - p) * 0.05; gambar(); }, 120); } else if (l) lbl = l; gambar(); },
-    set(v, l) { p = Math.max(p, Math.min(99, v)); if (l) lbl = l; gambar(); },
+    mulai(l) { if (!n++) { p = 3; t0 = Date.now(); lbl = l; clearInterval(tm); tm = setInterval(() => { p += Math.max(0, atas - p) * 0.05; gambar(); }, 120); } else if (l && !beruntun) lbl = l; gambar(); },
+    /* v132: satu bar untuk beberapa file/dokumen. awal() … tahap(sudah, total, label) … akhir() */
+    awal(l) { this.mulai(l); if (!beruntun++) { p = 3; lbl = l; } gambar(); },
+    tahap(i, total, l) { p = Math.max(p, 3 + 94 * i / total); atas = 3 + 94 * Math.min(total, i + 0.95) / total; lbl = l; gambar(); },
+    akhir() { if (!--beruntun) atas = 93; this.selesai(); },
+    set(v, l) { if (beruntun) return; p = Math.max(p, Math.min(99, v)); if (l) lbl = l; gambar(); },
     selesai() { if (n > 0) n--; if (n) return; clearInterval(tm); p = 100; lbl = 'Selesai'; gambar(); setTimeout(() => { if (!n) el().classList.remove('on'); }, 450); }
   };
 })();
 const call = async (aksi, ...args) => { PB.mulai(LABEL_PROSES[aksi] || 'Memproses'); try { return await call0(aksi, ...args); } finally { PB.selesai(); } };
+/** v132: putuskan banyak dokumen, 10 per permintaan, dengan satu bar. Server lama (belum V26) dilayani satu per satu. */
+async function putuskanBanyak(ids, setuju, catatan) {
+  const kata = setuju ? 'Menyetujui' : 'Mengembalikan', hasil = [], n = ids.length; let per = 10;
+  PB.awal(kata);
+  try {
+    for (let i = 0; i < n;) {
+      const b = ids.slice(i, i + per), l = Math.min(n, i + b.length); PB.tahap(i, n, kata + ' ' + (b.length === n ? n + ' dokumen' : (b.length > 1 ? (i + 1) + '–' : '') + l + ' dari ' + n));
+      try {
+        if (per > 1) hasil.push(...(await call0('putuskanBanyak', b, setuju, catatan)).hasil);
+        else { await call0('putuskan', b[0], setuju, catatan); hasil.push({ id: b[0], ok: true }); }
+      } catch (e) {
+        if (per > 1 && /Aksi tidak dikenal/.test(e.message)) { per = 1; continue; }
+        b.forEach(id => hasil.push({ id, ok: false, error: e.message })); if (!adaSesi()) break;
+      }
+      i += b.length;
+    }
+  } finally { PB.akhir(); }
+  let ok = 0; const gagal = [];
+  hasil.forEach(h => { const u = D && D.unggahan.find(y => String(y.id) === String(h.id)); if (!h.ok) return gagal.push((u && u.pekerjaan) || h.id); ok++; PILAP.delete(h.id); if (u) { u.status = setuju ? 'Disetujui' : 'Dikembalikan'; u.waktuPutus = new Date().toISOString(); u.catatanPutus = catatan; } });
+  return { ok, gagal };
+}
 const call0 = async (aksi, ...args) => {
   const sesi = sesiSimpan(), idToken = tokenSimpan();
   if (!sesi && !idToken) { vMasuk(); throw new Error('Silakan masuk dengan akun Google.'); }
@@ -816,12 +841,32 @@ function sheetSaring() {
 }
 
 /* ---------- sheet bawah ---------- */
+/* ---------- v131: file yang pernah dibuka/dikirim disimpan di HP, jadi dibuka lagi tanpa mengunduh ulang ----------
+ * Maks. 60 MB & 14 hari, dipisah per akun + peran, dihapus saat keluar. Gagal menyimpan tidak pernah mengganggu aplikasi. */
+var SIMPANAN = (() => {
+  const MAKS = 60 * 1048576, UMUR = 14 * 864e5; let db;
+  const buka = () => db || (db = new Promise((ok, no) => { try { const r = indexedDB.open('ka-berkas', 1); r.onupgradeneeded = () => r.result.createObjectStore('f', { keyPath: 'k' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); } catch (e) { no(e); } }));
+  const tx = async (m, f) => { const d = await buka(); return new Promise((ok, no) => { const t = d.transaction('f', m), r = f(t.objectStore('f')); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => no(t.error); }); };
+  const kunci = id => D && D.me ? D.me.email + '|' + D.me.role + '|' + id : '';
+  return {
+    async ambil(id) { try { const k = kunci(id); if (!k) return null; const x = await tx('readonly', s => s.get(k)); return x && Date.now() - x.t < UMUR ? x : null; } catch (e) { return null; } },
+    async simpan(id, nama, mime, data) {
+      try {
+        const k = kunci(id); if (!k || !id || data.byteLength > 15 * 1048576) return;
+        await tx('readwrite', s => s.put({ k, nama, mime, data, n: data.byteLength, t: Date.now() }));
+        await tx('readwrite', s => { const r = s.getAll(); r.onsuccess = () => { let n = 0; r.result.sort((a, b) => b.t - a.t).forEach(x => { n += x.n; if (n > MAKS || Date.now() - x.t > UMUR) s.delete(x.k); }); }; });
+      } catch (e) {}
+    },
+    kosongkan() { tx('readwrite', s => s.clear()).catch(() => {}); }
+  };
+})();
+const b64Bita = b => { const bin = atob(b), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8; };
 /** Buka file unggahan di dalam aplikasi (hanya-baca). Dipakai petugas: folder Drive tidak perlu dibagikan. */
 async function bukaFile(fid) {
   try {
-    const r = await call('lihatFile', fid), bin = atob(r.b64), u8 = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-    const url = URL.createObjectURL(new Blob([u8], { type: r.mime })), img = /^image\//.test(r.mime), pdf = /pdf/.test(r.mime);
+    let r = await SIMPANAN.ambil(fid);
+    if (!r) { const x = await call('lihatFile', fid); r = { nama: x.nama, mime: x.mime, data: b64Bita(x.b64).buffer }; SIMPANAN.simpan(fid, r.nama, r.mime, r.data); }
+    const url = URL.createObjectURL(new Blob([r.data], { type: r.mime })), img = /^image\//.test(r.mime), pdf = /pdf/.test(r.mime);
     bukaSheet(`<div class="igb"><button class="igx" id="fv-x" type="button">Tutup</button><h2 style="max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.nama)}</h2><a class="igs" href="${url}" download="${esc(r.nama)}" style="text-decoration:none">Unduh</a></div>
       <div style="margin-top:10px">${img ? `<img src="${url}" alt="${esc(r.nama)}" style="width:100%;border-radius:8px;border:1px solid var(--line)">` : pdf ? `<iframe src="${url}" title="${esc(r.nama)}" style="width:100%;height:70vh;border:1px solid var(--line);border-radius:8px;background:#fff"></iframe>` : `<div class="pvw">File ini (${esc(r.mime)}) tidak bisa ditampilkan langsung. Tekan <b>Unduh</b> untuk membukanya di HP.</div>`}</div>
       <p class="mut" style="font-size:12px;margin:8px 2px 0">${svg('lock', 12)} Hanya-baca. File asli tetap aman di Drive.</p>`, 'Lihat file');
@@ -962,7 +1007,7 @@ async function capFile(f, c) {
 
 function b64(f) { return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = () => no(new Error('File tidak bisa dibaca.')); r.readAsDataURL(f); }); }
 /* ---------- kirim di latar belakang: lembar langsung tertutup, antrean dicoba ulang sendiri ---------- */
-const ANTRE = []; let antreJalan = false;
+const ANTRE = []; let antreJalan = false; const RB = { sudah: 0, total: 0, siap: 0 }; // v132: hitungan rombongan kiriman, untuk satu bar
 const IDB = (() => { let db; const buka = () => db || (db = new Promise((ok, no) => { try { const r = indexedDB.open('ka-antre', 1); r.onupgradeneeded = () => r.result.createObjectStore('a', { keyPath: 'qid' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); } catch (e) { no(e); } }));
   const tx = async (m, f) => { const d = await buka(); return new Promise((ok, no) => { const t = d.transaction('a', m), s = t.objectStore('a'), r = f(s); t.oncomplete = () => ok(r && r.result); t.onerror = () => no(t.error); }); };
   return { simpan: x => tx('readwrite', s => s.put(x)).catch(() => {}), hapus: id => tx('readwrite', s => s.delete(id)).catch(() => {}), semua: () => tx('readonly', s => s.getAll()).catch(() => []) }; })();
@@ -972,22 +1017,27 @@ function pilAntre() {
   if (!n) { if (el) el.remove(); return; }
   if (!el) { el = document.createElement('button'); el.id = 'antre'; el.className = 'antre'; document.body.appendChild(el); el.onclick = () => { ANTRE.forEach(x => { x.gagal = false; x.coba = 0; }); jalankanAntre(); }; }
   el.classList.toggle('gagal', !!gagal);
-  el.innerHTML = gagal ? `${svg('reload', 16)} ${gagal} gagal terkirim · ketuk untuk coba lagi` : `<span class="spin" style="width:14px;height:14px;border-width:2px"></span> Mengirim ${n} file…`;
+  el.innerHTML = gagal ? `${svg('reload', 16)} ${gagal} gagal terkirim · ketuk untuk coba lagi` : `<span class="spin" style="width:14px;height:14px;border-width:2px"></span> Mengirim ${RB.total > 1 ? Math.min(RB.total, RB.sudah + 1) + ' dari ' + RB.total : n} file…`;
 }
 function tampilkanTitipan(x) { // supaya Agenda langsung menunjukkan "Diperiksa" walau masih mengirim
   if (!D || D.unggahan.some(u => u.id === x.qid)) return;
   D.unggahan.push({ id: x.qid, waktu: x.waktu, email: D.me.email, nama: D.me.nama, role: x.role, key: x.p.key, pekerjaan: x.nama, grup: x.grup, url: '#', namaFile: x.namaFile, catatan: x.p.catatan, status: D.me.role === 'ka' ? 'Disetujui' : 'Menunggu', kode: x.p.kode, untuk: x.p.untuk || '', titipan: true });
 }
 async function jalankanAntre() {
-  if (antreJalan) return; antreJalan = true; pilAntre();
+  if (antreJalan) return; antreJalan = true; let nyala = false; pilAntre();
   try {
     while (true) {
-      const x = ANTRE.find(a => !a.gagal); if (!x) break;
+      const x = ANTRE.find(a => !a.gagal);
+      if (!x) { if (RB.siap) { await new Promise(ok => setTimeout(ok, 150)); continue; } break; } // file berikutnya masih disiapkan
+      if (!nyala) { nyala = true; PB.awal('Mengunggah file'); }
+      RB.total = Math.max(RB.total, RB.sudah + ANTRE.filter(a => !a.gagal).length);
+      PB.tahap(RB.sudah, RB.total, RB.total > 1 ? 'Mengunggah ' + (RB.sudah + 1) + ' dari ' + RB.total : 'Mengunggah file'); pilAntre();
       try {
-        const r = await call('unggah', x.p);
+        const r = await call0('unggah', x.p); RB.sudah++;
         ANTRE.splice(ANTRE.indexOf(x), 1); IDB.hapus(x.qid);
+        try { const fid = (String(r.url).match(/\/d\/([\w-]{10,})/) || [])[1]; if (fid && x.p.data && x.p.mime && D && D.me.role !== 'ka') SIMPANAN.simpan(fid, r.nama, x.p.mime, b64Bita(x.p.data).buffer); } catch (e) {}
         if (D) { const u = D.unggahan.find(v => v.id === x.qid); const baru = { untuk: x.p.untuk || '', id: r.id, waktu: r.waktu, email: D.me.email, nama: D.me.nama, role: x.role, key: x.p.key, pekerjaan: x.nama, grup: x.grup, url: r.url, namaFile: r.nama, catatan: x.p.catatan, status: r.status, kode: r.kode || x.p.kode, sidik: r.sidik || '' }; if (u) Object.assign(u, baru, { titipan: false }); else D.unggahan.push(baru); simpanData(); }
-        toast('✓ Terkirim: ' + x.nama + ' · kode ' + (r.kode || x.p.kode) + (r.status === 'Menunggu' ? ' · menunggu ACC' : ''));
+        if (RB.total < 2) toast('✓ Terkirim: ' + x.nama + ' · kode ' + (r.kode || x.p.kode) + (r.status === 'Menunggu' ? ' · menunggu ACC' : ''));
         if (!$('#sheet').innerHTML) render();
       } catch (e) {
         x.coba = (x.coba || 0) + 1;
@@ -996,15 +1046,16 @@ async function jalankanAntre() {
       }
       pilAntre();
     }
-  } finally { antreJalan = false; pilAntre(); }
+  } finally { antreJalan = false; if (nyala) PB.akhir(); if (RB.total > 1 && RB.sudah) toast('✓ ' + RB.sudah + (RB.sudah < RB.total ? ' dari ' + RB.total : '') + ' file terkirim' + (D && D.me && D.me.role !== 'ka' ? ' · menunggu ACC' : '') + (RB.sudah < RB.total ? '. Sisanya belum, ketuk tombol di bawah untuk coba lagi.' : '')); RB.sudah = RB.total = 0; pilAntre(); }
 }
 window.addEventListener('online', () => { ANTRE.forEach(x => { if (x.gagal && !/AUTH|terdaftar|bukan milik|tidak ditemukan|Link harus/i.test(x.pesan || '')) { x.gagal = false; x.coba = 0; } }); jalankanAntre(); });
 async function pulihkanAntre() { const xs = await IDB.semua(); (xs || []).forEach(x => { if (!ANTRE.some(a => a.qid === x.qid)) { ANTRE.push(x); tampilkanTitipan(x); } }); if (ANTRE.length) jalankanAntre(); }
 /* banyak file: digabung jadi 1 PDF (foto/PDF) atau dikirim satu per satu lewat antrean */
 async function kirimBanyak(t, files, catatan, tg, gabung) {
+  const untuk = ($('#ut') || {}).value || ''; // v132: dibaca sebelum isi lembar diganti, supaya tanggalnya tidak hilang
   const box = $('#sheet .sh');
   box.innerHTML = `<div class="grab"></div><h2 style="margin:4px 0 14px;font-size:20px">Menyiapkan ${files.length} file…</h2><div class="row"><div class="spin"></div><div id="ps">Membaca file</div></div>`;
-  if (!gabung) { const n = files.length; for (let i = 0; i < n; i++) { $('#ps') && ($('#ps').textContent = 'File ' + (i + 1) + ' dari ' + n); await kirim(t, files[i], catatan + (n > 1 ? (catatan ? ' · ' : '') + 'bagian ' + (i + 1) + '/' + n : ''), tg, '', i < n - 1); } tutup(); render(); toast(n + ' file dikirim di latar belakang. Kamu bisa lanjut kerja.'); return; }
+  if (!gabung) { const n = files.length; if (!antreJalan) RB.sudah = RB.total = 0; RB.total += n; RB.siap++; const rusak = []; try { for (let i = 0; i < n; i++) { $('#ps') && ($('#ps').textContent = 'File ' + (i + 1) + ' dari ' + n); await kirim(t, files[i], catatan + (n > 1 ? (catatan ? ' · ' : '') + 'bagian ' + (i + 1) + '/' + n : ''), tg, '', true, untuk) || (RB.total--, rusak.push(files[i].name)); } } finally { RB.siap--; } tutup(); render(); toast(rusak.length ? 'Tidak bisa dibaca, belum dikirim: ' + rusak.join(', ') : n + ' file dikirim di latar belakang.'); return; }
   try {
     await muatSkrip('https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js');
     const { PDFDocument } = window.PDFLib, out = await PDFDocument.create();
@@ -1019,15 +1070,15 @@ async function kirimBanyak(t, files, catatan, tg, gabung) {
     const bytes = await out.save(), nm = String(t.nama).replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '_') + '_' + files.length + 'file.pdf';
     const gab = new File([bytes], nm, { type: 'application/pdf' });
     if (gab.size > 25 * 1024 * 1024) throw new Error('Hasil gabungan lebih dari 25 MB. Kirim terpisah atau kurangi file.');
-    return kirim(t, gab, catatan + (catatan ? ' · ' : '') + 'gabungan ' + files.length + ' file', tg, '');
+    return kirim(t, gab, catatan + (catatan ? ' · ' : '') + 'gabungan ' + files.length + ' file', tg, '', false, untuk);
   } catch (e) {
     box.innerHTML = `<div class="grab"></div><h2 style="margin:4px 0 8px;font-size:20px;color:var(--late)">Gagal menggabungkan file</h2><p style="color:var(--mut)">${esc(e.message)}</p><button class="btn" id="ok">Tutup</button>`;
     $('#ok').onclick = tutup;
   }
 }
 function keJpg(f) { return new Promise((ok, no) => { const u = URL.createObjectURL(f), im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0); URL.revokeObjectURL(u); c.toBlob(b => b ? b.arrayBuffer().then(buf => ok({ buf })) : no(new Error('Foto tidak terbaca')), 'image/jpeg', 0.85); }; im.onerror = () => { URL.revokeObjectURL(u); no(new Error('Foto tidak terbaca: ' + f.name)); }; im.src = u; }); }
-async function kirim(t, file, catatan, tg, link, lanjut) {
-  const untuk = ($('#ut') || {}).value || '';
+async function kirim(t, file, catatan, tg, link, lanjut, untuk) {
+  if (untuk === undefined) untuk = ($('#ut') || {}).value || '';
   const box = $('#sheet .sh');
   box.innerHTML = `<div class="grab"></div><h2 style="margin:4px 0 14px;font-size:20px">Menyiapkan…</h2><div class="row"><div class="spin"></div><div id="ps">Memberi cap verifikasi</div></div>`;
   try {
@@ -1041,7 +1092,7 @@ async function kirim(t, file, catatan, tg, link, lanjut) {
     }
     const x = { qid: 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), p, nama: t.nama, role: t.role, grup: t.grup, namaFile, waktu: new Date().toISOString() };
     ANTRE.push(x); IDB.simpan(x); tampilkanTitipan(x);
-    jalankanAntre(); if (lanjut) return;
+    jalankanAntre(); if (lanjut) return true;
     tutup(); render();
     toast('Dikirim di latar belakang · kode ' + kode + '. Kamu bisa lanjut kerja.');
   } catch (e) {
@@ -1074,9 +1125,8 @@ function barAp() {
   bar.querySelector('#apb-no').onclick = kembalikanBanyak;
   bar.querySelector('#apb-x').onclick = () => { PILAP.clear(); render(); };
   bar.querySelector('#apb-ok').onclick = async () => {
-    const ids = [...PILAP], bt = bar.querySelector('#apb-ok'); bar.querySelectorAll('button').forEach(x => x.disabled = true); let ok = 0; const gagal = [];
-    for (let i = 0; i < ids.length; i++) { bt.textContent = (i + 1) + '/' + ids.length; const u = D.unggahan.find(y => String(y.id) === String(ids[i]));
-      try { await call('putuskan', ids[i], true, ''); if (u) { u.status = 'Disetujui'; u.waktuPutus = new Date().toISOString(); u.catatanPutus = ''; } ok++; PILAP.delete(ids[i]); } catch (e) { gagal.push((u && u.pekerjaan) || ids[i]); } }
+    const ids = [...PILAP], bt = bar.querySelector('#apb-ok'); bar.querySelectorAll('button').forEach(x => x.disabled = true); bt.textContent = 'Memproses…';
+    const { ok, gagal } = await putuskanBanyak(ids, true, ''); if (!adaSesi()) return;
     ATR.clear && ATR.clear(); render(); toast(ok + ' dokumen disetujui.' + (gagal.length ? ' Gagal: ' + gagal.join(', ') : ''));
   };
 }
@@ -1094,11 +1144,10 @@ function kembalikanBanyak() {
   sh.querySelectorAll('[data-al]').forEach(x => x.onclick = () => { const a = ALASAN_CEPAT[+x.dataset.al]; if (t.value.includes(a)) return; t.value = (t.value.trim() ? t.value.trim().replace(/[.;]?$/, '; ') : '') + a; x.classList.add('on'); });
   sh.querySelector('#kbn-x').onclick = tutup;
   bt.onclick = async () => {
-    const alasan = t.value.trim(); let ok = 0; const gagal = [];
-    $('#ov').onclick = null; sh.querySelectorAll('button,textarea').forEach(x => x.disabled = true);
-    for (let i = 0; i < ids.length; i++) { bt.textContent = (i + 1) + '/' + ids.length;
-      try { await call('putuskan', ids[i], false, alasan); const u = cari(ids[i]); if (u) { u.status = 'Dikembalikan'; u.waktuPutus = new Date().toISOString(); u.catatanPutus = alasan; } ok++; PILAP.delete(ids[i]); }
-      catch (e) { if (!adaSesi()) { tutup(); return toast(ok + ' dokumen dikembalikan, lalu sesi berakhir. Masuk lagi untuk melanjutkan sisanya.'); } gagal.push((cari(ids[i]) || {}).pekerjaan || ids[i]); } }
+    const alasan = t.value.trim();
+    $('#ov').onclick = null; sh.querySelectorAll('button,textarea').forEach(x => x.disabled = true); bt.textContent = 'Memproses…';
+    const { ok, gagal } = await putuskanBanyak(ids, false, alasan);
+    if (!adaSesi()) { tutup(); return toast(ok + ' dokumen dikembalikan, lalu sesi berakhir. Masuk lagi untuk melanjutkan sisanya.'); }
     tutup(); ATR.clear(); render(); toast(ok + ' dokumen dikembalikan.' + (gagal.length ? ' Gagal: ' + gagal.join(', ') : ''));
   };
 }
