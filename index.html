@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="ka-versi" content="133">
+<meta name="ka-versi" content="135">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Kartu Approval (pratinjau)</title>
 <meta name="claude:search" content="Aplikasi HP Kartu Approval untuk mengunggah dokumen kerja dapur ke folder Google Drive, menyetujuinya, dan merekap per peran. Masuk dengan akun Google, lalu geser kartu folder atau pakai tabel pintar.">
@@ -331,6 +331,11 @@ table.tbap col:first-child{width:44px!important}table.tbap th.ck-h,table.tbap td
 .apz .deck .ac{background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:1px solid rgba(255,255,255,.7);box-shadow:0 10px 30px rgba(7,30,73,.22),inset 0 1px 1px rgba(255,255,255,.9)}
 .apz .deck .ac .card{background:rgba(255,255,255,.55)!important}
 .apz .deck{height:auto}.apz .deck #ac{position:relative;inset:auto;min-height:min(420px,calc(100dvh - 330px))}
+.cap{display:inline-flex;align-items:center;justify-content:center;width:var(--b);height:var(--b);border-radius:50%;animation:capm .3s cubic-bezier(.2,1.4,.4,1) both}.cap svg{width:72%;height:72%}.cap path{stroke-dasharray:1;stroke-dashoffset:1;animation:capg .26s .1s ease-out forwards}.cap-y{background:#1E8E3E}.cap-n{background:#C5362B}
+.cap-l{position:absolute;inset:0;z-index:2;border-radius:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:17px;animation:fd .16s}.cap-ly{background:rgba(236,248,239,.94);color:#14692C}.cap-ln{background:rgba(253,240,238,.94);color:#9B261D}
+.apz .deck .ac-ka,.apz .deck .ac-ki{transition:transform .24s cubic-bezier(.5,0,.9,.5),opacity .24s;opacity:0;transform:translateX(110%) rotate(6deg)}.apz .deck .ac-ki{transform:translateX(-110%) rotate(-6deg)}.ac-naik{transition:transform .24s cubic-bezier(.2,.8,.2,1),opacity .24s;transform:none!important;opacity:1!important}.ac-in{animation:acin .2s ease-out}.apz{overflow-x:clip}
+tr.brs-y td,.apt.brs-y{background:#E9F7ED!important}tr.brs-n td,.apt.brs-n{background:#FDEEEC!important}tr.brs-y td,tr.brs-n td{transition:background .15s}.brs-ka,.brs-ki{transition:transform .19s cubic-bezier(.5,0,.9,.5),opacity .19s;opacity:0;transform:translateX(40%)}.brs-ki{transform:translateX(-40%)}
+@keyframes capm{from{transform:scale(.4);opacity:0}}@keyframes capg{to{stroke-dashoffset:0}}@keyframes acin{from{opacity:.4;transform:scale(.97)}}
 .stp{position:absolute;top:22px;font-size:20px;font-weight:900;border:3px solid;border-radius:10px;padding:1px 10px;opacity:0}
 .av{width:40px;height:40px;border-radius:50%;background:var(--green);color:var(--navy);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex:none}
 .li{display:flex;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid #EEF1F6;background:#fff}
@@ -403,6 +408,8 @@ details[open] summary.sumr svg{transform:rotate(180deg)}
 .ux-dz b{display:block;font-size:15.5px}.ux-dz small{display:block;font-size:12px;color:var(--mut)}
 .ux-ic{width:44px;height:44px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none}
 .ux-ct{margin-top:10px;min-height:48px;border-radius:14px;border-color:var(--line);background:#F7F9FC}
+body:has(.tkb) .antre,body:has(.tkb) #pbar .pb-t{display:none!important}.tkb .tk-g{height:8px;border-radius:8px;background:#E7EBF3;overflow:hidden;margin:14px 0 8px}.tkb .tk-g i{display:block;height:100%;width:3%;background:#1E8E3E;border-radius:8px;transition:width .2s}.tkb .btn{width:100%;margin-top:10px}
+.pdv{height:70vh;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior:contain;border:1px solid var(--line);border-radius:8px;background:#E7EBF3}.pdh{width:100%}.sh .pdh.besar{width:220%;max-width:none}.pdh canvas,.pdh .pdk{display:block;width:100%;background:#fff;margin-bottom:8px}.pdm{display:flex;align-items:center;justify-content:center;gap:10px;min-height:140px;padding:16px;font-size:13px;color:var(--mut);text-align:center}
 .cth{margin:0 0 12px;border:1px solid #F3D9A6;border-radius:16px;background:#FFF9EC;overflow:hidden}.cth>b{display:block;padding:10px 14px 0;font-size:13px}.cth p{margin:4px 14px 10px;font-size:13px;white-space:pre-line;overflow-wrap:anywhere}.cth .ux-row{background:none;border-bottom:0;border-top:1px solid #F3E4C4}.cth .ux-row b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.cth .sp,.ux-list .sp{min-width:0}
 .ux-list{margin-top:14px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
 .ux-row{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 14px;border:0;border-bottom:1px solid #EEF1F6;background:#fff;color:var(--ink);text-decoration:none;text-align:left;font-size:15px}
@@ -506,9 +513,47 @@ async function putuskanBanyak(ids, setuju, catatan) {
       i += b.length;
     }
   } finally { PB.akhir(); }
-  let ok = 0; const gagal = [];
+  let ok = 0; const gagal = [], rinci = hasil.filter(h => !h.ok);
   hasil.forEach(h => { const u = D && D.unggahan.find(y => String(y.id) === String(h.id)); if (!h.ok) return gagal.push((u && u.pekerjaan) || h.id); ok++; PILAP.delete(h.id); if (u) { u.status = setuju ? 'Disetujui' : 'Dikembalikan'; u.waktuPutus = new Date().toISOString(); u.catatanPutus = catatan; } });
-  return { ok, gagal };
+  return { ok, gagal, rinci };
+}
+/** v135: keputusan langsung tampil di layar, lalu disimpan ke server di belakang (digabung). Tidak disimpan ke server = dokumen balik ke Menunggu. */
+const PUTUS = new Map(); let putusJalan = false, putusJam = 0;
+function pasangPutusan() { // dipanggil tiap data baru datang: jawaban server yang sudah usang tidak menimpa keputusan barusan
+  PUTUS.forEach((p, id) => { if (p.beres && Date.now() - p.beres > 60000) return PUTUS.delete(id); const u = D.unggahan.find(x => String(x.id) === id); if (u && u.status === 'Menunggu') Object.assign(u, p.isi); });
+}
+const putusBelum = () => [...PUTUS.values()].filter(p => !p.beres).length;
+function putusCepat(ids, setuju, catatan) {
+  ids.map(String).forEach(id => { PILAP.delete(id); PUTUS.set(id, { id, banyak: ids.length > 1, setuju, catatan: catatan || '', isi: { status: setuju ? 'Disetujui' : 'Dikembalikan', waktuPutus: new Date().toISOString(), catatanPutus: catatan || '' } }); });
+  pasangPutusan(); ATR.clear(); clearTimeout(putusJam); putusJam = setTimeout(simpanPutusan, 250);
+}
+async function simpanPutusan() {
+  if (putusJalan) return; putusJalan = true; let ok = 0; const gagal = []; PB.awal('Menyimpan keputusan');
+  try {
+    for (let p; (p = [...PUTUS.values()].find(x => !x.beres));) {
+      const sama = [...PUTUS.values()].filter(x => !x.beres && x.setuju === p.setuju && x.catatan === p.catatan).map(x => x.id);
+      let r; try { r = await putuskanBanyak(sama, p.setuju, p.catatan); } catch (e) { r = { ok: 0, rinci: sama.map(id => ({ id, error: e.message })) }; }
+      const salah = new Map((r.rinci || []).map(h => [String(h.id), h.error])); if (!adaSesi() || !D) { PUTUS.clear(); return; }
+      sama.forEach(id => {
+        if (!salah.has(id)) { ok++; const x = PUTUS.get(id); if (x) x.beres = Date.now(); return; }
+        if ((PUTUS.get(id) || {}).banyak) PILAP.add(id); /* tetap tercentang, tinggal tekan lagi */
+        PUTUS.delete(id); const u = D.unggahan.find(y => String(y.id) === id); if (u) { Object.assign(u, { status: 'Menunggu', waktuPutus: '', catatanPutus: '' }); gagal.push([u.pekerjaan, salah.get(id)]); }
+      });
+    }
+  } finally { putusJalan = false; PB.akhir(); }
+  simpanData();
+  if (gagal.length) { ATR.clear(); if (!$('#sheet').innerHTML && !(S.tab === 'approval' && S.ap)) render(); toast(gagal.length + ' dokumen gagal disimpan dan kembali ke Menunggu: ' + gagal.map(x => x[0]).join(', ') + '. ' + (gagal[0][1] || '')); if (gagal.some(x => /Muat ulang/.test(x[1] || ''))) setTimeout(segarDiam, 1500); }
+  else if (ok) toast('✓ ' + ok + ' keputusan tersimpan.');
+}
+window.addEventListener('beforeunload', e => { if (putusBelum()) { e.preventDefault(); e.returnValue = ''; } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && putusBelum() && !putusJalan) { clearTimeout(putusJam); simpanPutusan(); } });
+const diamGerak = () => matchMedia('(prefers-reduced-motion:reduce)').matches, jeda = ms => new Promise(ok => setTimeout(ok, ms));
+const CAP = (ok, b) => `<span class="cap ${ok ? 'cap-y' : 'cap-n'}" style="--b:${b || 84}px" aria-hidden="true"><svg viewBox="0 0 52 52" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="${ok ? 'M15 27l8 8 15-17' : 'M20 17l-8 8 8 8M13 25h15a9 9 0 0 1 0 18h-5'}"/></svg></span>`;
+/** Daftar: baris yang diputuskan mendapat centang berurutan lalu menyingkir (total < 0,7 detik). */
+async function animasiBaris(ids, ok) {
+  if (diamGerak()) return; const rs = ids.map(id => document.querySelector('#bd [data-ap="' + CSS.escape(String(id)) + '"]')).filter(Boolean), jarak = Math.min(45, 260 / Math.max(1, rs.length)); if (!rs.length) return;
+  rs.forEach((r, i) => setTimeout(() => { r.classList.add(ok ? 'brs-y' : 'brs-n'); const c = r.querySelector('.ck,.chip'); if (c) c.innerHTML = CAP(ok, 22); }, i * jarak));
+  await jeda(rs.length * jarak + 260); rs.forEach(r => r.classList.add(ok ? 'brs-ka' : 'brs-ki')); await jeda(190);
 }
 const call0 = async (aksi, ...args) => {
   const sesi = sesiSimpan(), idToken = tokenSimpan();
@@ -872,13 +917,40 @@ async function ambilFile(fid) {
 function isiFile(r, url, idx) {
   const img = /^image\//.test(r.mime), pdf = /pdf/.test(r.mime);
   return `<div class="igb"><button class="igx" id="${idx}" type="button">Tutup</button><h2 style="max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.nama)}</h2><a class="igs" href="${url}" download="${esc(r.nama)}" style="text-decoration:none">Unduh</a></div>
-      <div style="margin-top:10px">${img ? `<img src="${url}" alt="${esc(r.nama)}" style="width:100%;border-radius:8px;border:1px solid var(--line)">` : pdf ? `<iframe src="${url}" title="${esc(r.nama)}" style="width:100%;height:70vh;border:1px solid var(--line);border-radius:8px;background:#fff"></iframe>` : `<div class="pvw">File ini (${esc(r.mime)}) tidak bisa ditampilkan langsung. Tekan <b>Unduh</b> untuk membukanya di HP.</div>`}</div>
-      <p class="mut" style="font-size:12px;margin:8px 2px 0">${svg('lock', 12)} Hanya-baca. File asli tetap aman di Drive.</p>`;
+      <div style="margin-top:10px">${img ? `<img src="${url}" alt="${esc(r.nama)}" style="width:100%;border-radius:8px;border:1px solid var(--line)">` : pdf ? `<div class="pdv" role="document" aria-label="${esc(r.nama)}"><div class="pdh"><div class="pdm"><span class="spin"></span> Membuka PDF…</div></div></div>` : `<div class="pvw">File ini (${esc(r.mime)}) tidak bisa ditampilkan langsung. Tekan <b>Unduh</b> untuk membukanya di HP.</div>`}</div>
+      <p class="mut" style="font-size:12px;margin:8px 2px 0">${svg('lock', 12)} Read only</p>`;
+}
+/* v134: PDF digambar sendiri per halaman (pdf.js). Bingkai bawaan iPhone hanya menampilkan halaman 1 dan terpotong di kanan.
+ * Halaman digambar saat mendekati layar dan dilepas saat jauh (hemat memori). Ketuk = perbesar/kecilkan. */
+const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+async function pasangPdf(el, r, url) {
+  const v = el.querySelector('.pdv'); if (!v) return; const h = v.querySelector('.pdh');
+  try {
+    if (!window.pdfjsLib) await muatSkrip(PDFJS + 'pdf.min.js');
+    pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js';
+    const doc = await pdfjsLib.getDocument({ data: new Uint8Array(r.data.slice(0)), isEvalSupported: false }).promise;
+    if (!v.isConnected) return doc.destroy();
+    const p1 = await doc.getPage(1), u1 = p1.getViewport({ scale: 1 });
+    h.innerHTML = [...Array(doc.numPages)].map((_, i) => `<div class="pdk" data-hal="${i + 1}" style="aspect-ratio:${u1.width}/${u1.height}"></div>`).join('');
+    const gambar = async k => {
+      if (k.dataset.isi) return; k.dataset.isi = 1;
+      try {
+        const p = await doc.getPage(+k.dataset.hal), u = p.getViewport({ scale: 1 }), W = Math.min(2000, Math.round(v.clientWidth * Math.min(3, window.devicePixelRatio || 1) * 1.4)), vp = p.getViewport({ scale: W / u.width }), c = document.createElement('canvas');
+        c.width = Math.round(vp.width); c.height = Math.round(vp.height); c.style.marginBottom = 0; k.style.aspectRatio = u.width + '/' + u.height;
+        await p.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise; if (k.dataset.isi) k.replaceChildren(c);
+      } catch (e) { delete k.dataset.isi; }
+    };
+    const io = new IntersectionObserver(xs => { if (!v.isConnected) { io.disconnect(); return doc.destroy(); } xs.forEach(x => { if (x.isIntersecting) gambar(x.target); else if (x.target.dataset.isi) { delete x.target.dataset.isi; const c = x.target.firstChild; if (c && c.width) c.width = c.height = 0; x.target.replaceChildren(); } }); }, { root: v, rootMargin: '900px 2000px' });
+    h.querySelectorAll('.pdk').forEach(k => io.observe(k));
+    v.onclick = e => { const b = v.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, w0 = h.offsetWidth, fx = (v.scrollLeft + x) / w0, fy = v.scrollTop + y; h.classList.toggle('besar'); const s = h.offsetWidth / w0; v.scrollLeft = fx * h.offsetWidth - x; v.scrollTop = fy * s - y; };
+  } catch (e) {
+    if (v.isConnected) h.innerHTML = `<div class="pdm"><span>${/password/i.test((e && e.name) || '') ? 'PDF ini terkunci sandi.' : 'PDF belum bisa ditampilkan di sini.'} <a href="${url}" target="_blank" rel="noopener">Buka PDF</a></span></div>`;
+  }
 }
 async function bukaFile(fid) {
   try {
     const r = await ambilFile(fid), url = URL.createObjectURL(new Blob([r.data], { type: r.mime }));
-    bukaSheet(isiFile(r, url, 'fv-x'), 'Lihat file');
+    pasangPdf(bukaSheet(isiFile(r, url, 'fv-x'), 'Lihat file'), r, url);
     $('#fv-x').onclick = () => { tutup(); setTimeout(() => URL.revokeObjectURL(url), 60000); };
   } catch (e) { toast(e.message); }
 }
@@ -914,7 +986,7 @@ async function lihatContoh(id) {
   const url = URL.createObjectURL(new Blob([r.data], { type: r.mime })), el = document.createElement('div'); el.className = 'ov'; el.style.zIndex = 60;
   el.innerHTML = `<div class="sh" role="dialog" aria-modal="true" aria-label="Contoh dokumen"><div class="grab"></div>${isiFile(r, url, 'cv-x')}</div>`;
   const tutupC = () => { el.remove(); document.removeEventListener('keydown', esk); setTimeout(() => URL.revokeObjectURL(url), 60000); }, esk = e => { if (e.key === 'Escape') tutupC(); };
-  $('#sheet').appendChild(el); el.querySelector('#cv-x').onclick = tutupC; el.onclick = e => { if (e.target === el) tutupC(); }; document.addEventListener('keydown', esk);
+  $('#sheet').appendChild(el); pasangPdf(el, r, url); el.querySelector('#cv-x').onclick = tutupC; el.onclick = e => { if (e.target === el) tutupC(); }; document.addEventListener('keydown', esk);
 }
 function sheetContoh(key, kembali) {
   const ambil = () => D.tugas.find(x => x.key === key), t = ambil(); if (!t) return; const MAKS = 5;
@@ -1117,9 +1189,9 @@ async function pulihkanAntre() { const xs = await IDB.semua(); (xs || []).forEac
 /* banyak file: digabung jadi 1 PDF (foto/PDF) atau dikirim satu per satu lewat antrean */
 async function kirimBanyak(t, files, catatan, tg, gabung) {
   const untuk = ($('#ut') || {}).value || ''; // v132: dibaca sebelum isi lembar diganti, supaya tanggalnya tidak hilang
-  const box = $('#sheet .sh');
+  const box = $('#sheet .sh'); if (!box) return; $('#ov').onclick = null;
   box.innerHTML = `<div class="grab"></div><h2 style="margin:4px 0 14px;font-size:20px">Menyiapkan ${files.length} file…</h2><div class="row"><div class="spin"></div><div id="ps">Membaca file</div></div>`;
-  if (!gabung) { const n = files.length; if (!antreJalan) RB.sudah = RB.total = 0; RB.total += n; RB.siap++; const rusak = []; try { for (let i = 0; i < n; i++) { $('#ps') && ($('#ps').textContent = 'File ' + (i + 1) + ' dari ' + n); await kirim(t, files[i], catatan + (n > 1 ? (catatan ? ' · ' : '') + 'bagian ' + (i + 1) + '/' + n : ''), tg, '', true, untuk) || (RB.total--, rusak.push(files[i].name)); } } finally { RB.siap--; } tutup(); render(); toast(rusak.length ? 'Tidak bisa dibaca, belum dikirim: ' + rusak.join(', ') : n + ' file dikirim di latar belakang.'); return; }
+  if (!gabung) { const n = files.length; if (!antreJalan) RB.sudah = RB.total = 0; RB.total += n; RB.siap++; const rusak = [], ids = []; try { for (let i = 0; i < n; i++) { $('#ps') && ($('#ps').textContent = 'File ' + (i + 1) + ' dari ' + n); const q = await kirim(t, files[i], catatan + (n > 1 ? (catatan ? ' · ' : '') + 'bagian ' + (i + 1) + '/' + n : ''), tg, '', true, untuk); if (q) ids.push(q); else { RB.total--; rusak.push(files[i].name); } } } finally { RB.siap--; } if (ids.length) await tungguKirim(t, ids, rusak.length ? 'Tidak bisa dibaca, belum dikirim: ' + rusak.join(', ') : ''); return; }
   try {
     await muatSkrip('https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js');
     const { PDFDocument } = window.PDFLib, out = await PDFDocument.create();
@@ -1141,9 +1213,33 @@ async function kirimBanyak(t, files, catatan, tg, gabung) {
   }
 }
 function keJpg(f) { return new Promise((ok, no) => { const u = URL.createObjectURL(f), im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0); URL.revokeObjectURL(u); c.toBlob(b => b ? b.arrayBuffer().then(buf => ok({ buf })) : no(new Error('Foto tidak terbaca')), 'image/jpeg', 0.85); }; im.onerror = () => { URL.revokeObjectURL(u); no(new Error('Foto tidak terbaca: ' + f.name)); }; im.src = u; }); }
+/** v135: lembar tetap terbuka sampai semua kiriman (ids) selesai; pindah ke latar belakang hanya kalau petugas memilihnya. */
+async function tungguKirim(t, ids, catatan) {
+  const box = $('#sheet .sh'); if (!box) return; const n = ids.length; $('#ov').onclick = null;
+  const milik = () => ANTRE.filter(x => ids.includes(x.qid));
+  const awal = () => { box.innerHTML = `<div class="tkb" role="status"><div class="grab"></div><h2 id="tk-j" style="margin:4px 0 4px;font-size:20px">Mengunggah…</h2><div class="mut">${esc(t.nama)}</div><div class="tk-g"><i id="tk-i"></i></div><div class="row" style="font-size:13px"><span class="sp" id="tk-t">Jangan tutup aplikasi dulu.</span><b id="tk-p"></b></div>${catatan ? `<p style="margin:10px 0 0;font-size:13px;color:var(--late)">${esc(catatan)}</p>` : ''}<button class="btn ghost" id="tk-l" type="button">Lanjut di latar belakang</button></div>`;
+    $('#tk-l').onclick = () => { tutup(); render(); toast('Dikirim di latar belakang. Jangan tutup aplikasi sampai selesai.'); }; };
+  awal();
+  while (box.isConnected && box.querySelector('.tkb')) {
+    const sisa = milik(), jalan = sisa.filter(x => !x.gagal), sudah = n - sisa.length;
+    if (!sisa.length) {
+      box.querySelector('#tk-j').textContent = '✓ Terkirim'; box.querySelector('#tk-i').style.width = '100%'; box.querySelector('#tk-p').textContent = '100%'; box.querySelector('#tk-t').textContent = n > 1 ? n + ' file sudah masuk.' : 'File sudah masuk.'; box.querySelector('#tk-l').remove();
+      await new Promise(ok => setTimeout(ok, catatan ? 3500 : 900)); if (box.isConnected && box.querySelector('.tkb')) { tutup(); render(); } return;
+    }
+    if (!jalan.length) {
+      box.innerHTML = `<div class="tkb" role="alert"><div class="grab"></div><h2 style="margin:4px 0 8px;font-size:20px;color:var(--late)">${sudah ? sisa.length + ' dari ' + n + ' file belum terkirim' : 'Belum terkirim'}</h2><p style="margin:0;color:var(--mut)">${esc(sisa[0].pesan || 'Periksa internet, lalu coba lagi.')}</p><p class="mut" style="font-size:12.5px;margin:8px 0 0">File masih tersimpan di HP ini, tidak perlu dipilih ulang.</p><button class="btn" id="tk-u" type="button">Coba lagi</button><button class="btn ghost" id="tk-n" type="button">Nanti saja</button></div>`;
+      const lagi = await new Promise(ok => { $('#tk-u').onclick = () => ok(true); $('#tk-n').onclick = () => ok(false); });
+      if (!lagi) { tutup(); return render(); }
+      milik().forEach(x => { x.gagal = false; x.coba = 0; }); awal(); jalankanAntre(); continue;
+    }
+    const pb = document.getElementById('pbar'), v = pb ? Math.min(99, +pb.getAttribute('aria-valuenow') || 3) : 3; box.querySelector('#tk-i').style.width = v + '%'; box.querySelector('#tk-p').textContent = v + '%';
+    box.querySelector('#tk-t').textContent = jalan.some(x => x.coba) ? 'Sinyal terputus, mencoba lagi…' : n > 1 ? 'File ' + Math.min(n, sudah + 1) + ' dari ' + n + ' · jangan tutup aplikasi dulu.' : 'Jangan tutup aplikasi dulu.';
+    await new Promise(ok => setTimeout(ok, 150));
+  }
+}
 async function kirim(t, file, catatan, tg, link, lanjut, untuk) {
   if (untuk === undefined) untuk = ($('#ut') || {}).value || '';
-  const box = $('#sheet .sh');
+  const box = $('#sheet .sh'); if (!box) return; $('#ov').onclick = null;
   box.innerHTML = `<div class="grab"></div><h2 style="margin:4px 0 14px;font-size:20px">Menyiapkan…</h2><div class="row"><div class="spin"></div><div id="ps">Memberi cap verifikasi</div></div>`;
   try {
     const kode = buatKode(), stp = cap(t, kode);
@@ -1156,9 +1252,8 @@ async function kirim(t, file, catatan, tg, link, lanjut, untuk) {
     }
     const x = { qid: 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), p, nama: t.nama, role: t.role, grup: t.grup, namaFile, waktu: new Date().toISOString() };
     ANTRE.push(x); IDB.simpan(x); tampilkanTitipan(x);
-    jalankanAntre(); if (lanjut) return true;
-    tutup(); render();
-    toast('Dikirim di latar belakang · kode ' + kode + '. Kamu bisa lanjut kerja.');
+    jalankanAntre(); if (lanjut) return x.qid;
+    await tungguKirim(t, [x.qid]);
   } catch (e) {
     box.innerHTML = `<div class="grab"></div><h2 style="margin:4px 0 8px;font-size:20px;color:var(--late)">Gagal menyiapkan file</h2><p style="color:var(--mut)">${esc(e.message)}</p><button class="btn" id="ok">Tutup</button>`;
     $('#ok').onclick = tutup;
@@ -1189,9 +1284,8 @@ function barAp() {
   bar.querySelector('#apb-no').onclick = kembalikanBanyak;
   bar.querySelector('#apb-x').onclick = () => { PILAP.clear(); render(); };
   bar.querySelector('#apb-ok').onclick = async () => {
-    const ids = [...PILAP], bt = bar.querySelector('#apb-ok'); bar.querySelectorAll('button').forEach(x => x.disabled = true); bt.textContent = 'Memproses…';
-    const { ok, gagal } = await putuskanBanyak(ids, true, ''); if (!adaSesi()) return;
-    ATR.clear && ATR.clear(); render(); toast(ok + ' dokumen disetujui.' + (gagal.length ? ' Gagal: ' + gagal.join(', ') : ''));
+    const ids = [...PILAP]; bar.remove(); if (navigator.vibrate) navigator.vibrate(12);
+    await animasiBaris(ids, true); putusCepat(ids, true, ''); render();
   };
 }
 
@@ -1209,10 +1303,8 @@ function kembalikanBanyak() {
   sh.querySelector('#kbn-x').onclick = tutup;
   bt.onclick = async () => {
     const alasan = t.value.trim();
-    $('#ov').onclick = null; sh.querySelectorAll('button,textarea').forEach(x => x.disabled = true); bt.textContent = 'Memproses…';
-    const { ok, gagal } = await putuskanBanyak(ids, false, alasan);
-    if (!adaSesi()) { tutup(); return toast(ok + ' dokumen dikembalikan, lalu sesi berakhir. Masuk lagi untuk melanjutkan sisanya.'); }
-    tutup(); ATR.clear(); render(); toast(ok + ' dokumen dikembalikan.' + (gagal.length ? ' Gagal: ' + gagal.join(', ') : ''));
+    tutup(); const bar = document.getElementById('apbar'); if (bar) bar.remove();
+    await animasiBaris(ids, false); putusCepat(ids, false, alasan); render();
   };
 }
 
@@ -2056,7 +2148,8 @@ function vApproval(h, b) {
     b.querySelectorAll('[data-url]').forEach(x => x.onclick = () => window.open(x.dataset.url, '_blank', 'noopener'));
     b.querySelectorAll('[data-tarik]').forEach(x => x.onclick = async e => { e.stopPropagation(); e.preventDefault(); const u = D.unggahan.find(y => y.id === x.dataset.tarik); if (!u) return;
       if (!x.classList.contains('yk')) { x.classList.add('yk'); x.textContent = 'Ketuk lagi untuk menarik'; setTimeout(() => { if (x.isConnected) { x.classList.remove('yk'); x.textContent = '↩︎ Tarik ACC'; } }, 4000); return; }
-      x.disabled = true; try { await call('tarikAcc', u.id); u.status = 'Menunggu'; u.waktuPutus = ''; u.catatanPutus = ''; F.st = 'Menunggu'; render(); toast('ACC ditarik. ' + u.pekerjaan + ' kembali menunggu diperiksa.'); } catch (er) { toast(er.message); x.disabled = false; } });
+      if (PUTUS.has(String(u.id)) && !PUTUS.get(String(u.id)).beres) return toast('Keputusan ini masih disimpan. Coba beberapa detik lagi.');
+      x.disabled = true; try { await call('tarikAcc', u.id); PUTUS.delete(String(u.id)); u.status = 'Menunggu'; u.waktuPutus = ''; u.catatanPutus = ''; F.st = 'Menunggu'; render(); toast('ACC ditarik. ' + u.pekerjaan + ' kembali menunggu diperiksa.'); } catch (er) { toast(er.message); x.disabled = false; } });
     b.querySelectorAll('[data-av]').forEach(x => x.onclick = () => { S.av = x.dataset.av; try { localStorage.setItem('ka-av2', S.av); } catch (e) {} render(); });
     const apfb = b.querySelector('#apfb'); if (apfb) apfb.onclick = () => { const sh = bukaSheet(`<h2 style="margin:4px 0 12px;font-size:20px">Saring</h2><div class="lbl" style="margin-top:0">Status dan peran</div>${ff.replace(/ rf"/g, '"')}`, 'Saring'); sh.querySelector('#ov').classList.add('mid'); const tandai = x => x.parentElement.querySelectorAll('button').forEach(y => { y.classList.toggle('on', y === x); y.setAttribute('aria-pressed', y === x); }); sh.querySelectorAll('[data-apf]').forEach(x => x.onclick = () => { F.st = x.dataset.apf; tandai(x); render(); }); sh.querySelectorAll('[data-apr]').forEach(x => x.onclick = () => { F.r = x.dataset.apr; tandai(x); render(); }); };
     b.querySelectorAll('[data-apilih]').forEach(x => x.onclick = () => { W.tgl = x.dataset.apilih; render(); });
@@ -2066,20 +2159,22 @@ function vApproval(h, b) {
   $('#apx').onclick = () => { S.ap = null; render(); };
   const u = sel, ini = inis(u.nama);
   b.innerHTML = `<div class="apz"><div style="text-align:center;font-size:13px;color:var(--mut);padding-top:12px">${q.indexOf(u) + 1} dari ${q.length}</div>
-    <div class="deck">${q[1] ? '<div class="ac" style="transform:scale(.95) translateY(12px);opacity:.55"></div>' : ''}<div class="ac" id="ac">
-      <span class="stp" id="sy" style="left:18px;color:var(--ok);transform:rotate(-12deg)">SETUJU</span><span class="stp" id="sn" style="right:18px;color:var(--late);transform:rotate(12deg)">KEMBALI</span>
+    <div class="deck">${q[1] ? '<div class="ac ac-bl" style="transform:scale(.95) translateY(12px);opacity:.55"></div>' : ''}<div class="ac${S.apMasuk ? ' ac-in' : ''}" id="ac">
       <div class="row"><span class="av">${esc(ini)}</span><div><b>${esc(u.nama)}</b><div style="font-size:13px;color:var(--mut)">${esc({ ag: 'Ahli Gizi', ak: 'Akuntan', al: 'Asisten Lapangan', ka: 'Kepala SPPG' }[u.role] || u.role)} · ${esc(kapan(u.waktu))}${u.untuk ? ` · <b style="color:var(--ink)">untuk ${esc(labelUntuk(u))}</b>` : ''}${''}</div></div></div>
       <h2 style="font-size:22px;line-height:1.2;margin:18px 0 4px">${esc(u.pekerjaan)}</h2><div style="font-size:13px;color:var(--mut)">${esc(u.grup)}</div>
       <div class="card" style="margin-top:14px;background:#F7F9FC;font-size:14px;word-break:break-all"><b>${esc(u.namaFile)}</b>${u.kode ? `<div style="margin-top:6px;font-size:12.5px;color:var(--ok);word-break:normal">${svg('lock', 13)} ${esc(u.kode)} · dinyatakan benar oleh ${esc(u.nama)}</div>` : ''}${u.catatan ? `<div style="margin-top:6px;word-break:normal">Catatan: ${esc(u.catatan)}</div>` : ''}</div>
       <span class="sp"></span><a class="btn ghost" href="${esc(u.url)}" target="_blank" rel="noopener">${svg('ext', 18)} Buka file di Drive</a></div></div>
     <div class="ios-act"><button class="ios-b ios-r" id="no">Kembalikan</button><button class="ios-b ios-p" id="ya">Setujui</button><button class="ios-t" id="nt">Nanti dulu</button></div></div>`;
   $('#nt').onclick = () => { S.ap = null; render(); toast('Belum diputuskan. Dokumen tetap menunggu.'); };
-  const c = $('#ac'); let x0 = null, dx = 0;
-  const reset = () => { c.style.transform = ''; $('#sy').style.opacity = 0; $('#sn').style.opacity = 0; };
+  S.apMasuk = false; const c = $('#ac');
+  const reset = () => {};
+  /* berikutnya: dokumen menunggu setelah ini di rentang yang sama, lalu yang tersisa di rentang itu */
+  const lanjutan = () => { const a = qr.filter(x => x.status === 'Menunggu' || x.id === u.id).sort((x, y) => x.waktu < y.waktu ? -1 : 1), k = a.findIndex(x => x.id === u.id), r = a.slice(k + 1).concat(a.slice(0, Math.max(0, k))); return r.length ? r[0].id : null; };
+  let sudahPutus = false;
   const putus = async (ok, cat) => {
-    c.style.transform = `translateX(${ok ? 600 : -600}px) rotate(${ok ? 16 : -16}deg)`;
-    try { await call('putuskan', u.id, ok, cat || ''); u.status = ok ? 'Disetujui' : 'Dikembalikan'; u.catatanPutus = cat || ''; u.waktuPutus = new Date().toISOString(); S.ap = null; toast(ok ? 'Disetujui.' : 'Dikembalikan ke ' + u.nama + '.'); render(); }
-    catch (e) { reset(); toast(e.message); }
+    if (sudahPutus) return; sudahPutus = true; const lanjut = lanjutan(); b.querySelectorAll('.ios-act button').forEach(x => x.disabled = true); if (navigator.vibrate) navigator.vibrate(12);
+    if (!diamGerak()) { c.insertAdjacentHTML('beforeend', `<span class="cap-l ${ok ? 'cap-ly' : 'cap-ln'}">${CAP(ok)}<b>${ok ? 'Disetujui' : 'Dikembalikan'}</b></span>`); await jeda(430); if (c.isConnected) { c.classList.add(ok ? 'ac-ka' : 'ac-ki'); const bl = b.querySelector('.ac-bl'); if (bl) bl.classList.add('ac-naik'); await jeda(230); } }
+    putusCepat([u.id], ok, cat); if (S.tab !== 'approval') return; S.ap = lanjut; S.apMasuk = !!lanjut; render(); if (!lanjut && !q.some(x => x.status === 'Menunggu')) toast('Semua dokumen sudah diperiksa.');
   };
   const kembali = () => { setTimeout(() => document.querySelectorAll('[data-al]').forEach(x => x.onclick = () => { const t = $('#alasan'), a = ALASAN_CEPAT[+x.dataset.al]; if (t.value.includes(a)) return; t.value = (t.value.trim() ? t.value.trim().replace(/[.;]?$/, '; ') : '') + a; x.classList.add('on'); t.focus(); }), 0); const sh = bukaSheet(`<h2 style="margin:4px 0 6px;font-size:20px">Kembalikan dokumen</h2><p style="margin:0;color:var(--mut);font-size:14px">${esc(u.pekerjaan)} dari ${esc(u.nama)}</p><label for="alasan" class="lbl" style="display:block">Apa yang perlu diperbaiki?</label><div class="qk" style="margin:6px 0 8px">${ALASAN_CEPAT.map((a, i) => `<button type="button" data-al="${i}">${esc(a)}</button>`).join('')}</div><textarea id="alasan" class="inp" rows="3" placeholder="cth. tanda tangan pemasok belum ada"></textarea><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px"><button class="btn ghost" id="bt">Batal</button><button class="btn red" id="kb">Kembalikan</button></div>`, 'Kembalikan dokumen');
     $('#bt').onclick = () => { tutup(); reset(); }; $('#kb').onclick = () => { const a = $('#alasan').value.trim(); tutup(); putus(false, a); }; };
@@ -2301,10 +2396,10 @@ function pasangSwipe(b) {
 /* ---------- segarkan otomatis: perubahan di spreadsheet muncul tanpa muat ulang ---------- */
 let segarJalan = false;
 async function segarDiam() {
-  if (segarJalan || !D || document.visibilityState !== 'visible' || $('#sheet').innerHTML || S.ap || document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  if (segarJalan || putusBelum() || !D || document.visibilityState !== 'visible' || $('#sheet').innerHTML || S.ap || document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
   segarJalan = true;
   segarDiam.t = Date.now();
-  try { const baru = await call0('muatData'); if (JSON.stringify(baru.tugas) + JSON.stringify(baru.jadwal) + JSON.stringify(baru.unggahan) !== JSON.stringify(D.tugas) + JSON.stringify(D.jadwal) + JSON.stringify(D.unggahan)) { const y = ($('#bd') || {}).scrollTop || 0; D = baru; ANTRE.forEach(tampilkanTitipan); simpanData(); ATR.clear(); render(); const bd = $('#bd'); if (bd) bd.scrollTop = y; } }
+  try { const baru = await call0('muatData'); if (JSON.stringify(baru.tugas) + JSON.stringify(baru.jadwal) + JSON.stringify(baru.unggahan) !== JSON.stringify(D.tugas) + JSON.stringify(D.jadwal) + JSON.stringify(D.unggahan)) { const y = ($('#bd') || {}).scrollTop || 0; D = baru; pasangPutusan(); ANTRE.forEach(tampilkanTitipan); simpanData(); ATR.clear(); render(); const bd = $('#bd'); if (bd) bd.scrollTop = y; } }
   catch (e) {} finally { segarJalan = false; }
 }
 setInterval(segarDiam, 120000);
@@ -2313,7 +2408,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 /* ---------- mulai ---------- */
 function setelahMuat() {
   try { tulis(BK, (D.setelanLengkap && D.setelanLengkap.namaSppg) || D.setelan.namaSppg || 'SPPG Dapur Kesambi'); if (D.me && D.me.ok) { const a = baca(AK) || {}; tulis(AK, { email: D.me.email, nama: a.nama || String(D.me.nama).split(/[\s,]+/)[0], foto: a.foto || '' }); } } catch (er) {}
-  ANTRE.forEach(tampilkanTitipan); simpanData();
+  pasangPutusan(); ANTRE.forEach(tampilkanTitipan); simpanData();
 }
 async function muat() {
   const salah = tangkapRedirect(); if (salah) return vMasuk(salah);
