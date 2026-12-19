@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="ka-versi" content="123">
+<meta name="ka-versi" content="126">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Kartu Approval (pratinjau)</title>
 <meta name="claude:search" content="Aplikasi HP Kartu Approval untuk mengunggah dokumen kerja dapur ke folder Google Drive, menyetujuinya, dan merekap per peran. Masuk dengan akun Google, lalu geser kartu folder atau pakai tabel pintar.">
@@ -259,6 +259,15 @@ header.hd>.rkm.inh{margin:0 0 3px!important;padding-top:0!important}
 
 /* tabel: ukuran nama dokumen sama dengan daftar Riwayat */
 table.tbc tbody td:nth-child(3){font-size:12px;line-height:1.3;overflow-wrap:normal;word-break:keep-all}table.tbc col:nth-child(3){width:68px!important}table.tbc col:nth-child(4){width:82px!important}table.tbc tbody td b{font-size:14.5px!important;line-height:1.3}table.tbc tbody td small,table.tbc tbody td .mut{font-size:12.5px!important;line-height:1.35}
+
+/* daftar banyak file di lembar unggah */
+.ux-fl{margin:8px 0 0;border:1px solid var(--line);border-radius:10px;background:#fff;padding:6px 10px}.ux-fi{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #EEF1F6;font-size:13px}.ux-fi span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ux-fi button{flex:none;width:28px;height:28px;border:0;border-radius:6px;background:#F2F4F8;font-size:18px;line-height:1;color:var(--ink)}
+.ux-gb{display:flex;gap:8px;align-items:flex-start;padding:8px 0 4px;font-size:12.5px;line-height:1.4}.ux-gb input{width:20px;height:20px;flex:none;margin-top:1px}
+
+/* ceklis approval */
+.tbc td.ck{touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none;text-align:center}.tbc td.ck small{display:block;font-size:10px!important;color:var(--mut);margin-top:2px}.ckb{display:inline-block;width:20px;height:20px;border:2px solid #94A3B8;border-radius:5px;background:#fff;vertical-align:middle}
+tr.ck-on>td{background:#EAF2FF}tr.ck-on .ckb{background:var(--navy);border-color:var(--navy);box-shadow:inset 0 0 0 3px #fff}.ck-h input{width:18px;height:18px}
+.apbar{position:absolute;left:12px;right:12px;bottom:calc(var(--sb) + 76px);z-index:30;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:#fff;border:1px solid var(--line);box-shadow:0 10px 26px rgba(7,30,73,.25)}.apbar span{flex:1;font-size:14px}.apbar .btn{width:auto;height:40px;padding:0 14px;margin:0;font-size:14px}
 </style>
 </head>
 <body>
@@ -843,8 +852,8 @@ function sheetTugas(key) {
     <div class="igb"><button class="igx" id="ux-x" type="button">Tutup</button><h2>${boleh ? 'Unggah' : 'Detail'}</h2>${boleh ? '<button class="igs" id="go" type="button" disabled>Kirim</button>' : '<span></span>'}</div>
     <div class="ux-top"><div class="sp"><div class="mut">${esc(String(t.grup).replace(/^[A-Z]\.\s*/, ''))}</div><h2>${esc(t.nama)}</h2><div class="mut">${esc(t.frek || '-')} · batas ${esc(t.tenggat || '-')}</div></div><span class="chip ${s[1]}">${s[0]}</span></div>
     ${pilU}
-    ${boleh ? `<label for="fi" id="dz" class="ux-dz"><span class="ux-ic">${svg('up', 24)}</span><span class="sp"><b id="fn">Pilih file atau ambil foto</b><small>PDF, foto, Excel, Word · maks. 25 MB</small></span></label>
-    <input id="fi" type="file" accept="application/pdf,image/*,.xlsx,.xls,.csv,.docx,.doc" style="position:absolute;left:-9999px">
+    ${boleh ? `<label for="fi" id="dz" class="ux-dz"><span class="ux-ic">${svg('up', 24)}</span><span class="sp"><b id="fn">Pilih file atau ambil foto</b><small>Bisa pilih banyak sekaligus · PDF, foto, Excel, Word · maks. 25 MB per file</small></span></label>
+    <input id="fi" type="file" multiple accept="application/pdf,image/*,.xlsx,.xls,.csv,.docx,.doc" style="position:absolute;left:-9999px"><div id="fl" class="ux-fl" hidden></div>
     <input id="lk" class="inp ux-ct" type="url" inputmode="url" aria-label="Link video Google Drive" placeholder="Atau tempel link Google Drive (folder, file, video, foto)" autocomplete="off">
     <input id="ct" class="inp ux-ct" aria-label="Catatan (opsional)" placeholder="Tambah catatan (opsional)" autocomplete="off"><div class="mut" style="font-size:11.5px;margin:6px 4px 0">Nama file otomatis: <b>${esc(String(t.nama).normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s-]+/g, '_'))}_${(() => { const d = new Date(), z = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + '_' + z(d.getHours()) + z(d.getMinutes()); })()}</b></div>` : ''}
     ${ups.length ? `<div class="lbl" style="margin:16px 4px 6px">Unggahan terakhir</div><div class="ux-list" style="margin-top:0">${ups.map(u => `<a class="ux-row" href="${esc(u.url)}" target="_blank" rel="noopener"><span class="sp"><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(u.namaFile)}</b><small>${u.untuk ? '<b>Untuk ' + esc(labelUntuk(u)) + '</b> · ' : ''}${esc(kapan(u.waktu))} · ${esc(u.nama)}${u.catatanPutus ? ' · ' + esc(u.catatanPutus) : ''}</small></span><span class="chip ${u.status === 'Disetujui' ? 'c-ok' : u.status === 'Dikembalikan' ? 'c-late' : 'c-wait'}">${esc(u.status)}</span>${u.status === 'Menunggu' && (u.email === D.me.email || D.me.role === 'ka') ? `<button class="ux-bt" data-bu="${esc(u.id)}" aria-label="Batalkan unggahan ${esc(u.namaFile)}">✕</button>` : ''}</a>`).join('')}</div>` : ''}
@@ -854,12 +863,26 @@ function sheetTugas(key) {
   if (!boleh) return;
   let file = null, tg = false;
   const fi = $('#fi');
-  const pilih = f => {
-    if (f.size > 25 * 1024 * 1024) { toast('File lebih dari 25 MB. Kecilkan dulu.'); return; }
-    file = f; $('#fn').textContent = f.name + ' · ' + (f.size / 1048576).toFixed(2) + ' MB'; cekGo();
+  let files = [];
+  const bisaGabung = () => files.length > 1 && files.every(f => /^image\/|pdf/.test(f.type));
+  const gambarFile = () => {
+    const fl = $('#fl'); if (!files.length) { fl.hidden = true; $('#fn').textContent = 'Pilih file atau ambil foto'; file = null; cekGo(); return; }
+    file = files[0]; const tot = files.reduce((a, f) => a + f.size, 0);
+    $('#fn').textContent = files.length === 1 ? files[0].name + ' · ' + (files[0].size / 1048576).toFixed(2) + ' MB' : files.length + ' file dipilih · ' + (tot / 1048576).toFixed(1) + ' MB · ketuk untuk tambah';
+    fl.hidden = files.length < 2;
+    fl.innerHTML = files.length < 2 ? '' : files.map((f, i) => `<div class="ux-fi"><span>${i + 1}. ${esc(f.name)}</span><button type="button" data-fx="${i}" aria-label="Hapus ${esc(f.name)}">×</button></div>`).join('')
+      + (bisaGabung() ? `<label class="ux-gb"><input type="checkbox" id="gb" ${gabung ? 'checked' : ''}><span><b>Gabungkan jadi 1 PDF</b> (urutan sesuai daftar). Matikan kalau mau dikirim sebagai ${files.length} unggahan terpisah.</span></label>` : `<div class="mut" style="font-size:12px;padding:4px 2px">Dikirim sebagai ${files.length} unggahan terpisah.</div>`);
+    fl.querySelectorAll('[data-fx]').forEach(x => x.onclick = e => { e.preventDefault(); files.splice(+x.dataset.fx, 1); gambarFile(); });
+    const gb = $('#gb'); if (gb) gb.onchange = () => { gabung = gb.checked; };
+    cekGo();
   };
-  fi.onchange = () => fi.files[0] && pilih(fi.files[0]);
-  const dz = $('#dz'); dz.ondragover = e => e.preventDefault(); dz.ondrop = e => { e.preventDefault(); e.dataTransfer.files[0] && pilih(e.dataTransfer.files[0]); };
+  let gabung = true;
+  const pilih = fs => {
+    const besar = [...fs].filter(f => f.size > 25 * 1024 * 1024); if (besar.length) toast(besar.length + ' file lebih dari 25 MB dilewati.');
+    files = files.concat([...fs].filter(f => f.size <= 25 * 1024 * 1024)).slice(0, 30); gambarFile();
+  };
+  fi.onchange = () => { fi.files.length && pilih(fi.files); fi.value = ''; };
+  const dz = $('#dz'); dz.ondragover = e => e.preventDefault(); dz.ondrop = e => { e.preventDefault(); e.dataTransfer.files.length && pilih(e.dataTransfer.files); };
   
   const lk = $('#lk'), linkOk = v => /^https:\/\/(drive|docs)\.google\.com\//.test(v.trim());
   function cekGo() { if (!$('#go')) return; const v = lk.value.trim(); $('#go').disabled = !((file || linkOk(v)) && $('#pj').checked); }
@@ -869,7 +892,7 @@ function sheetTugas(key) {
   sh.querySelectorAll('[data-bu]').forEach(x => x.onclick = async e => { e.preventDefault(); e.stopPropagation();
     if (!x.classList.contains('yk')) { x.classList.add('yk'); x.textContent = 'Batalkan?'; return; }
     x.disabled = true; try { await call('batalUnggah', x.dataset.bu); const u = D.unggahan.find(y => String(y.id) === x.dataset.bu); if (u) u.status = 'Dibatalkan'; ATR.clear(); render(); sheetTugas(key); toast('Unggahan dibatalkan. Silakan unggah file yang baru.'); } catch (er) { toast(er.message); x.disabled = false; } });
-  if ($('#go')) $('#go').onclick = () => { const v = lk.value.trim(); if (!file && v && !linkOk(v)) return toast('Tempel link dari Google Drive (drive.google.com).'); kirim(t, file, $('#ct').value.trim(), tg, file ? '' : v); };
+  if ($('#go')) $('#go').onclick = () => { const v = lk.value.trim(); if (!file && v && !linkOk(v)) return toast('Tempel link dari Google Drive (drive.google.com).'); const ct = $('#ct').value.trim(); if (files.length > 1) return kirimBanyak(t, files, ct, tg, bisaGabung() && gabung); kirim(t, file, ct, tg, file ? '' : v); };
 }
 function kecilkan(f) { // foto besar dikecilkan supaya cepat terkirim
   return new Promise(ok => {
@@ -964,7 +987,33 @@ async function jalankanAntre() {
 }
 window.addEventListener('online', () => { ANTRE.forEach(x => { if (x.gagal && !/AUTH|terdaftar|bukan milik|tidak ditemukan|Link harus/i.test(x.pesan || '')) { x.gagal = false; x.coba = 0; } }); jalankanAntre(); });
 async function pulihkanAntre() { const xs = await IDB.semua(); (xs || []).forEach(x => { if (!ANTRE.some(a => a.qid === x.qid)) { ANTRE.push(x); tampilkanTitipan(x); } }); if (ANTRE.length) jalankanAntre(); }
-async function kirim(t, file, catatan, tg, link) {
+/* banyak file: digabung jadi 1 PDF (foto/PDF) atau dikirim satu per satu lewat antrean */
+async function kirimBanyak(t, files, catatan, tg, gabung) {
+  const box = $('#sheet .sh');
+  box.innerHTML = `<div class="grab"></div><h2 style="margin:4px 0 14px;font-size:20px">Menyiapkan ${files.length} file…</h2><div class="row"><div class="spin"></div><div id="ps">Membaca file</div></div>`;
+  if (!gabung) { const n = files.length; for (let i = 0; i < n; i++) { $('#ps') && ($('#ps').textContent = 'File ' + (i + 1) + ' dari ' + n); await kirim(t, files[i], catatan + (n > 1 ? (catatan ? ' · ' : '') + 'bagian ' + (i + 1) + '/' + n : ''), tg, '', i < n - 1); } tutup(); render(); toast(n + ' file dikirim di latar belakang. Kamu bisa lanjut kerja.'); return; }
+  try {
+    await muatSkrip('https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js');
+    const { PDFDocument } = window.PDFLib, out = await PDFDocument.create();
+    for (let i = 0; i < files.length; i++) {
+      $('#ps') && ($('#ps').textContent = 'Menggabungkan ' + (i + 1) + ' dari ' + files.length);
+      const f = files[i];
+      if (/pdf/.test(f.type)) { const src = await PDFDocument.load(await f.arrayBuffer(), { ignoreEncryption: true }); (await out.copyPages(src, src.getPageIndices())).forEach(pg => out.addPage(pg)); continue; }
+      const k = await kecilkan(f), jpg = await keJpg(k), img = await out.embedJpg(jpg.buf);
+      const W = 595.28, H = 841.89, m = 24, sc = Math.min((W - 2 * m) / img.width, (H - 2 * m) / img.height, 1.5), w = img.width * sc, h = img.height * sc;
+      const pg = out.addPage([W, H]); pg.drawImage(img, { x: (W - w) / 2, y: (H - h) / 2, width: w, height: h });
+    }
+    const bytes = await out.save(), nm = String(t.nama).replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '_') + '_' + files.length + 'file.pdf';
+    const gab = new File([bytes], nm, { type: 'application/pdf' });
+    if (gab.size > 25 * 1024 * 1024) throw new Error('Hasil gabungan lebih dari 25 MB. Kirim terpisah atau kurangi file.');
+    return kirim(t, gab, catatan + (catatan ? ' · ' : '') + 'gabungan ' + files.length + ' file', tg, '');
+  } catch (e) {
+    box.innerHTML = `<div class="grab"></div><h2 style="margin:4px 0 8px;font-size:20px;color:var(--late)">Gagal menggabungkan file</h2><p style="color:var(--mut)">${esc(e.message)}</p><button class="btn" id="ok">Tutup</button>`;
+    $('#ok').onclick = tutup;
+  }
+}
+function keJpg(f) { return new Promise((ok, no) => { const u = URL.createObjectURL(f), im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0); URL.revokeObjectURL(u); c.toBlob(b => b ? b.arrayBuffer().then(buf => ok({ buf })) : no(new Error('Foto tidak terbaca')), 'image/jpeg', 0.85); }; im.onerror = () => { URL.revokeObjectURL(u); no(new Error('Foto tidak terbaca: ' + f.name)); }; im.src = u; }); }
+async function kirim(t, file, catatan, tg, link, lanjut) {
   const untuk = ($('#ut') || {}).value || '';
   const box = $('#sheet .sh');
   box.innerHTML = `<div class="grab"></div><h2 style="margin:4px 0 14px;font-size:20px">Menyiapkan…</h2><div class="row"><div class="spin"></div><div id="ps">Memberi cap verifikasi</div></div>`;
@@ -979,15 +1028,44 @@ async function kirim(t, file, catatan, tg, link) {
     }
     const x = { qid: 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), p, nama: t.nama, role: t.role, grup: t.grup, namaFile, waktu: new Date().toISOString() };
     ANTRE.push(x); IDB.simpan(x); tampilkanTitipan(x);
+    jalankanAntre(); if (lanjut) return;
     tutup(); render();
     toast('Dikirim di latar belakang · kode ' + kode + '. Kamu bisa lanjut kerja.');
-    jalankanAntre();
   } catch (e) {
     box.innerHTML = `<div class="grab"></div><h2 style="margin:4px 0 8px;font-size:20px;color:var(--late)">Gagal menyiapkan file</h2><p style="color:var(--mut)">${esc(e.message)}</p><button class="btn" id="ok">Tutup</button>`;
     $('#ok').onclick = tutup;
   }
 }
 
+
+/* ===== Ceklis + seret untuk ACC banyak sekaligus (Approval, mode tabel) ===== */
+const PILAP = new Set();
+function pasangCeklisAp(b, qr) {
+  const ada = new Set(qr.filter(x => x.status === 'Menunggu').map(x => x.id)); [...PILAP].forEach(id => ada.has(id) || PILAP.delete(id));
+  const segar = () => { b.querySelectorAll('tr[data-ap]').forEach(tr => tr.classList.toggle('ck-on', PILAP.has(tr.dataset.ap))); const a = b.querySelector('#ck-all'); if (a) a.checked = ada.size && [...ada].every(id => PILAP.has(id)); barAp(); };
+  const all = b.querySelector('#ck-all'); if (all) all.onchange = () => { [...ada].forEach(id => all.checked ? PILAP.add(id) : PILAP.delete(id)); segar(); };
+  let seret = null;
+  b.querySelectorAll('td.ck').forEach(td => {
+    td.onpointerdown = e => { e.preventDefault(); const id = td.dataset.ck, nyala = !PILAP.has(id); seret = { nyala }; nyala ? PILAP.add(id) : PILAP.delete(id); segar(); try { td.releasePointerCapture(e.pointerId); } catch (er) {} };
+    td.onclick = e => { e.stopPropagation(); };
+  });
+  b.onpointermove = e => { if (!seret) return; const el = document.elementFromPoint(e.clientX, e.clientY), tr = el && el.closest('tr[data-ap]'); if (!tr) return; const id = tr.dataset.ap; if (seret.nyala ? !PILAP.has(id) : PILAP.has(id)) { seret.nyala ? PILAP.add(id) : PILAP.delete(id); segar(); } };
+  const lepas = () => { seret = null; }; window.addEventListener('pointerup', lepas); window.addEventListener('pointercancel', lepas);
+  barAp();
+}
+function barAp() {
+  let bar = document.getElementById('apbar'); const n = PILAP.size;
+  if (!n || S.tab !== 'approval') { if (bar) bar.remove(); return; }
+  if (!bar) { bar = document.createElement('div'); bar.id = 'apbar'; bar.className = 'apbar'; app.appendChild(bar); }
+  bar.innerHTML = `<span><b>${n}</b> dipilih</span><button class="btn ghost" id="apb-x" type="button">Batal</button><button class="btn" id="apb-ok" type="button">Setujui ${n}</button>`;
+  bar.querySelector('#apb-x').onclick = () => { PILAP.clear(); render(); };
+  bar.querySelector('#apb-ok').onclick = async () => {
+    const ids = [...PILAP], bt = bar.querySelector('#apb-ok'); bt.disabled = true; let ok = 0; const gagal = [];
+    for (let i = 0; i < ids.length; i++) { bt.textContent = (i + 1) + '/' + ids.length; const u = D.unggahan.find(y => String(y.id) === String(ids[i]));
+      try { await call('putuskan', ids[i], true, ''); if (u) { u.status = 'Disetujui'; u.waktuPutus = new Date().toISOString(); u.catatanPutus = ''; } ok++; PILAP.delete(ids[i]); } catch (e) { gagal.push((u && u.pekerjaan) || ids[i]); } }
+    ATR.clear && ATR.clear(); render(); toast(ok + ' dokumen disetujui.' + (gagal.length ? ' Gagal: ' + gagal.join(', ') : ''));
+  };
+}
 
 /* ---------- Agenda: tampilan Kartu atau Tabel cerdas (muat selebar layar) ---------- */
 S.av = 'tabel'; // selalu mulai dari Tabel
@@ -1438,7 +1516,8 @@ function sheetTugasan(key) {
       <tr id="tg-sr" hidden><th><label for="tg-st">Sampai</label></th><td><input type="date" id="tg-st" min="${h}"></td></tr>
     </tbody></table>
     <div class="pvw" id="tg-pv" style="margin-top:8px"></div>
-    <button class="addr" id="tg-add" type="button" style="margin-top:10px">${svg('plus', 18)} Tambahkan periode</button>`, 'Penugasan');
+    <button class="addr" id="tg-add" type="button" style="margin-top:10px">${svg('plus', 18)} Tambahkan periode</button>
+    ${(() => { const sek = D.tugas.filter(x => x.key !== key && x.role === t.role && x.grup === t.grup && !x.arsip); return sek.length ? `<label class="card row" style="margin-top:12px;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="tg-all" style="width:22px;height:22px;flex:none;margin-top:2px"><span class="sp"><b style="display:block;font-size:14.5px">Terapkan ke semua dokumen di kelompok ini</b><span class="mut" style="font-size:12.5px">${sek.length} dokumen lain di "${esc(String(t.grup).replace(/^[A-Z]\.\s*/, ''))}" ikut memakai penugasan yang sama. Penugasan lama di dokumen-dokumen itu diganti.</span></span></label>` : ''; })()}`, 'Penugasan');
   ['#tg-m', '#tg-dt', '#tg-j', '#tg-st'].forEach(q => $(q).onchange = gambar);
   $('#tg-r').onchange = () => { gambarOrang(); gambar(); }; gambarOrang();
   $('#tg-x').onclick = tutup;
@@ -1454,7 +1533,11 @@ function sheetTugasan(key) {
     { const o = dicentang(), r = $('#tg-r').value, sama = x => x.r === r && JSON.stringify((x.o || []).slice().sort()) === JSON.stringify(o.slice().sort());
       if ((r !== t.role || o.length) && !L.some(sama)) { const n0 = L.length; $('#tg-add').onclick(); if (L.length === n0) return; } }
     b.disabled = true; b.textContent = '…';
-    try { const r = await call('adminSimpanTugasan', key, L); D.tugas = r.tugas; D.pilihan = r.pilihan; ATR.clear(); tutup(); render(); toast('Penugasan disimpan.'); } catch (er) { toast(er.message); b.disabled = false; b.textContent = 'Simpan'; } };
+    try { const semua = ($('#tg-all') || {}).checked, keys = [key].concat(semua ? D.tugas.filter(x => x.key !== key && x.role === t.role && x.grup === t.grup && !x.arsip).map(x => x.key) : []);
+      let r, gagal = [];
+      for (let i = 0; i < keys.length; i++) { if (keys.length > 1) b.textContent = (i + 1) + '/' + keys.length; try { r = await call('adminSimpanTugasan', keys[i], L.map(x => Object.assign({}, x))); } catch (e2) { if (i === 0) throw e2; gagal.push((D.tugas.find(x => x.key === keys[i]) || {}).nama || keys[i]); } }
+      D.tugas = r.tugas; D.pilihan = r.pilihan; ATR.clear(); tutup(); render();
+      toast(gagal.length ? 'Disimpan, kecuali: ' + gagal.join(', ') : keys.length > 1 ? 'Penugasan disimpan untuk ' + keys.length + ' dokumen.' : 'Penugasan disimpan.'); } catch (er) { toast(er.message); b.disabled = false; b.textContent = 'Simpan'; } };
   gambar();
 }
 
@@ -1795,10 +1878,11 @@ function vApproval(h, b) {
     const ff = `<div class="opt rf" role="group" aria-label="Saring status" style="margin:0 0 6px">${[['Menunggu', 'Menunggu'], ['Disetujui', 'Disetujui'], ['Dikembalikan', 'Dikembalikan'], ['semua', 'Semua']].map(([k, l]) => `<button data-apf="${k}" class="${F.st === k ? 'on' : ''}" aria-pressed="${F.st === k}">${l}</button>`).join('')}</div><div class="opt rf" role="group" aria-label="Saring peran" style="margin:0 0 10px">${['semua', ...KODE_PERAN()].map(k => `<button data-apr="${k}" class="${F.r === k ? 'on' : ''}" aria-pressed="${F.r === k}">${PERAN_PENDEK[k]}</button>`).join('')}</div>`;
     const fb = `<div class="row" style="margin:0 0 10px"><button class="chip c-free" id="apfb" aria-haspopup="dialog" style="border:0;display:flex;align-items:center;gap:5px;min-height:30px">${svg('filter', 14)}${F.st === 'semua' ? 'Semua status' : esc(F.st)} · ${esc(PERAN_PENDEK[F.r])}${svg('chev', 14)}</button></div>`;
     const nmS = F.st === 'semua' ? '' : ' ' + F.st.toLowerCase();
-    b.innerHTML = `<div style="padding:12px 16px">${stripA}${fb}<div class="card" style="margin-bottom:12px"><b style="font-size:16px">${qr.length} dokumen${nmS} · ${esc(wrel.toLowerCase())}</b><div class="mut">${qr.length ? (F.st === 'Menunggu' ? 'Ketuk dokumen untuk memeriksa dan memutuskan.' : 'Ketuk dokumen untuk membuka file.') : 'Tidak ada di rentang ini.'}${base.length - qr.length ? ' ' + (base.length - qr.length) + ' lainnya di waktu lain.' : ''}</div></div>${pilihTampil()}${S.av === 'tabel' ? (qr.length ? `<div class="card" style="padding:0;overflow:hidden"><table class="tbc"><colgroup><col style="width:8%"><col><col style="width:22%"><col style="width:26%"></colgroup><thead><tr><th>#</th><th>Dokumen</th><th>Waktu</th><th>Status</th></tr></thead><tbody>${qr.map((x, i) => `<tr ${x.status === 'Menunggu' ? `data-ap="${esc(x.id)}"` : `data-url="${esc(x.url)}"`} tabindex="0"><td class="n">${i + 1}</td><td><b>${esc(x.pekerjaan)}</b><small>${esc(x.nama)}${x.catatanPutus ? ' · ' + esc(x.catatanPutus) : ''}</small></td><td><small style="color:var(--ink)">${esc(kapan(x.waktu) + (x.untuk ? ' · untuk ' + labelUntuk(x) : ''))}</small></td><td><span class="chip ${cs(x.status)}">${esc(x.status)}</span>${btT(x)}</td></tr>`).join('')}</tbody></table></div>` : '') : `<div class="apg">${qr.map(x => { const isi = `<span class="apc"><span class="av">${esc(inis(x.nama))}</span><span class="chip ${cs(x.status)}">${esc(x.status)}</span></span><b>${esc(x.pekerjaan)}</b><small>${esc(x.nama)}</small><small>${esc(kapan(x.waktu) + (x.untuk ? ' · untuk ' + labelUntuk(x) : ''))}</small>${x.catatanPutus ? `<small style="color:var(--late)">${esc(x.catatanPutus)}</small>` : ''}`; return x.status === 'Menunggu' ? `<button class="apt" data-ap="${esc(x.id)}">${isi}</button>` : bisaTarik(x) ? `<div class="apt" data-url="${esc(x.url)}" tabindex="0" role="link">${isi}${btT(x)}</div>` : `<a class="apt" href="${esc(x.url)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">${isi}</a>`; }).join('')}</div>`}</div>`;
+    b.innerHTML = `<div style="padding:12px 16px">${stripA}${fb}<div class="card" style="margin-bottom:12px"><b style="font-size:16px">${qr.length} dokumen${nmS} · ${esc(wrel.toLowerCase())}</b><div class="mut">${qr.length ? (F.st === 'Menunggu' ? 'Ketuk dokumen untuk memeriksa dan memutuskan.' : 'Ketuk dokumen untuk membuka file.') : 'Tidak ada di rentang ini.'}${base.length - qr.length ? ' ' + (base.length - qr.length) + ' lainnya di waktu lain.' : ''}</div></div>${pilihTampil()}${S.av === 'tabel' ? (qr.length ? `<div class="card" style="padding:0;overflow:hidden"><table class="tbc"><colgroup><col style="width:8%"><col><col style="width:22%"><col style="width:26%"></colgroup><thead><tr><th class="ck-h">${qr.some(x => x.status === 'Menunggu') ? `<input type="checkbox" id="ck-all" aria-label="Pilih semua yang menunggu" ${qr.filter(x => x.status === 'Menunggu').every(x => PILAP.has(x.id)) ? 'checked' : ''}>` : '#'}</th><th>Dokumen</th><th>Waktu</th><th>Status</th></tr></thead><tbody>${qr.map((x, i) => `<tr ${x.status === 'Menunggu' ? `data-ap="${esc(x.id)}"` : `data-url="${esc(x.url)}"`} tabindex="0" class="${PILAP.has(x.id) ? 'ck-on' : ''}">${x.status === 'Menunggu' ? `<td class="n ck" data-ck="${esc(x.id)}"><span class="ckb" aria-hidden="true"></span><small>${i + 1}</small></td>` : `<td class="n">${i + 1}</td>`}<td><b>${esc(x.pekerjaan)}</b><small>${esc(x.nama)}${x.catatanPutus ? ' · ' + esc(x.catatanPutus) : ''}</small></td><td><small style="color:var(--ink)">${esc(kapan(x.waktu) + (x.untuk ? ' · untuk ' + labelUntuk(x) : ''))}</small></td><td><span class="chip ${cs(x.status)}">${esc(x.status)}</span>${btT(x)}</td></tr>`).join('')}</tbody></table></div>` : '') : `<div class="apg">${qr.map(x => { const isi = `<span class="apc"><span class="av">${esc(inis(x.nama))}</span><span class="chip ${cs(x.status)}">${esc(x.status)}</span></span><b>${esc(x.pekerjaan)}</b><small>${esc(x.nama)}</small><small>${esc(kapan(x.waktu) + (x.untuk ? ' · untuk ' + labelUntuk(x) : ''))}</small>${x.catatanPutus ? `<small style="color:var(--late)">${esc(x.catatanPutus)}</small>` : ''}`; return x.status === 'Menunggu' ? `<button class="apt" data-ap="${esc(x.id)}">${isi}</button>` : bisaTarik(x) ? `<div class="apt" data-url="${esc(x.url)}" tabindex="0" role="link">${isi}${btT(x)}</div>` : `<a class="apt" href="${esc(x.url)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">${isi}</a>`; }).join('')}</div>`}</div>`;
     b.querySelectorAll('[data-apf]').forEach(x => x.onclick = () => { F.st = x.dataset.apf; render(); });
     b.querySelectorAll('[data-apr]').forEach(x => x.onclick = () => { F.r = x.dataset.apr; render(); });
-    b.querySelectorAll('[data-ap]').forEach(x => x.onclick = () => { S.ap = x.dataset.ap; render(); });
+    b.querySelectorAll('[data-ap]').forEach(x => x.onclick = e => { if (e.target.closest('.ck')) return; S.ap = x.dataset.ap; render(); });
+    pasangCeklisAp(b, qr);
     b.querySelectorAll('[data-url]').forEach(x => x.onclick = () => window.open(x.dataset.url, '_blank', 'noopener'));
     b.querySelectorAll('[data-tarik]').forEach(x => x.onclick = async e => { e.stopPropagation(); e.preventDefault(); const u = D.unggahan.find(y => y.id === x.dataset.tarik); if (!u) return;
       if (!x.classList.contains('yk')) { x.classList.add('yk'); x.textContent = 'Ketuk lagi untuk menarik'; setTimeout(() => { if (x.isConnected) { x.classList.remove('yk'); x.textContent = '↩︎ Tarik ACC'; } }, 4000); return; }
