@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="ka-versi" content="132">
+<meta name="ka-versi" content="133">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Kartu Approval (pratinjau)</title>
 <meta name="claude:search" content="Aplikasi HP Kartu Approval untuk mengunggah dokumen kerja dapur ke folder Google Drive, menyetujuinya, dan merekap per peran. Masuk dengan akun Google, lalu geser kartu folder atau pakai tabel pintar.">
@@ -403,6 +403,7 @@ details[open] summary.sumr svg{transform:rotate(180deg)}
 .ux-dz b{display:block;font-size:15.5px}.ux-dz small{display:block;font-size:12px;color:var(--mut)}
 .ux-ic{width:44px;height:44px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none}
 .ux-ct{margin-top:10px;min-height:48px;border-radius:14px;border-color:var(--line);background:#F7F9FC}
+.cth{margin:0 0 12px;border:1px solid #F3D9A6;border-radius:16px;background:#FFF9EC;overflow:hidden}.cth>b{display:block;padding:10px 14px 0;font-size:13px}.cth p{margin:4px 14px 10px;font-size:13px;white-space:pre-line;overflow-wrap:anywhere}.cth .ux-row{background:none;border-bottom:0;border-top:1px solid #F3E4C4}.cth .ux-row b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.cth .sp,.ux-list .sp{min-width:0}
 .ux-list{margin-top:14px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
 .ux-row{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 14px;border:0;border-bottom:1px solid #EEF1F6;background:#fff;color:var(--ink);text-decoration:none;text-align:left;font-size:15px}
 .ux-list>.ux-row:last-child,.ux-list>details:last-child{border-bottom:0}
@@ -450,6 +451,7 @@ const IC = {
   kiri:'<path d="M15 5l-7 7 7 7"/>',
   kanan:'<path d="M9 5l7 7-7 7"/>',
   kartu:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16"/>',
+  img:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 3.5 3 3-2.5 4.5 3.5"/>',
   tabel:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M10 4.5v15"/>',
   pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
   off:'<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>',
@@ -471,7 +473,7 @@ const adaSesi = () => !!(sesiSimpan() || tokenSimpan());
 const tokenSet = v => { try { const p = JSON.parse(decodeURIComponent(escape(atob(v.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))))); tulis(TK, { v, exp: p.exp, email: p.email }); tulis(AK, { email: p.email, nama: p.given_name || p.name || '', foto: p.picture || '' }); } catch (e) {} };
 const tokenHapus = () => { tulis(TK, null); tulis(SK, null); SIMPANAN.kosongkan(); };
 /* ---------- Bar progres (semua proses ke server & PDF) ---------- */
-const LABEL_PROSES = { muatData: 'Memuat data', unggah: 'Mengunggah file', putuskan: 'Menyimpan keputusan', tarikAcc: 'Menarik ACC', batalUnggah: 'Membatalkan', riwayatUnggahan: 'Mengambil riwayat', adminTambahKelompok: 'Membuat folder', adminTambahTugas: 'Menambah dokumen', adminTambahPeran: 'Membuat peran', adminArsipPeran: 'Memproses peran', adminSimpanTugasan: 'Menyimpan penugasan', adminSimpanPengguna: 'Menyimpan pengguna', adminCekDrive: 'Memeriksa Drive', adminPerbaikiDrive: 'Memperbaiki Drive', adminCekAkses: 'Memeriksa akses', adminGantiKelompok: 'Mengganti nama', adminEditTugas: 'Menyimpan dokumen' };
+const LABEL_PROSES = { muatData: 'Memuat data', unggah: 'Mengunggah file', putuskan: 'Menyimpan keputusan', tarikAcc: 'Menarik ACC', batalUnggah: 'Membatalkan', riwayatUnggahan: 'Mengambil riwayat', adminTambahKelompok: 'Membuat folder', adminTambahTugas: 'Menambah dokumen', adminTambahPeran: 'Membuat peran', adminArsipPeran: 'Memproses peran', adminSimpanTugasan: 'Menyimpan penugasan', adminTambahContoh: 'Menempel contoh', adminHapusContoh: 'Melepas contoh', adminPetunjukContoh: 'Menyimpan petunjuk', adminSimpanPengguna: 'Menyimpan pengguna', adminCekDrive: 'Memeriksa Drive', adminPerbaikiDrive: 'Memperbaiki Drive', adminCekAkses: 'Memeriksa akses', adminGantiKelompok: 'Mengganti nama', adminEditTugas: 'Menyimpan dokumen' };
 const PB = (() => {
   let n = 0, p = 0, t0 = 0, tm = null, lbl = '', atas = 93, beruntun = 0;
   const el = () => document.getElementById('pbar') || (() => { const d = document.createElement('div'); d.id = 'pbar'; d.setAttribute('role', 'progressbar'); d.setAttribute('aria-valuemin', '0'); d.setAttribute('aria-valuemax', '100'); d.innerHTML = '<div class="pb-l"></div><div class="pb-t"></div>'; document.body.appendChild(d); return d; })();
@@ -862,14 +864,21 @@ var SIMPANAN = (() => {
 })();
 const b64Bita = b => { const bin = atob(b), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8; };
 /** Buka file unggahan di dalam aplikasi (hanya-baca). Dipakai petugas: folder Drive tidak perlu dibagikan. */
+async function ambilFile(fid) {
+  let r = await SIMPANAN.ambil(fid);
+  if (!r) { const x = await call('lihatFile', fid); r = { nama: x.nama, mime: x.mime, data: b64Bita(x.b64).buffer }; SIMPANAN.simpan(fid, r.nama, r.mime, r.data); }
+  return r;
+}
+function isiFile(r, url, idx) {
+  const img = /^image\//.test(r.mime), pdf = /pdf/.test(r.mime);
+  return `<div class="igb"><button class="igx" id="${idx}" type="button">Tutup</button><h2 style="max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.nama)}</h2><a class="igs" href="${url}" download="${esc(r.nama)}" style="text-decoration:none">Unduh</a></div>
+      <div style="margin-top:10px">${img ? `<img src="${url}" alt="${esc(r.nama)}" style="width:100%;border-radius:8px;border:1px solid var(--line)">` : pdf ? `<iframe src="${url}" title="${esc(r.nama)}" style="width:100%;height:70vh;border:1px solid var(--line);border-radius:8px;background:#fff"></iframe>` : `<div class="pvw">File ini (${esc(r.mime)}) tidak bisa ditampilkan langsung. Tekan <b>Unduh</b> untuk membukanya di HP.</div>`}</div>
+      <p class="mut" style="font-size:12px;margin:8px 2px 0">${svg('lock', 12)} Hanya-baca. File asli tetap aman di Drive.</p>`;
+}
 async function bukaFile(fid) {
   try {
-    let r = await SIMPANAN.ambil(fid);
-    if (!r) { const x = await call('lihatFile', fid); r = { nama: x.nama, mime: x.mime, data: b64Bita(x.b64).buffer }; SIMPANAN.simpan(fid, r.nama, r.mime, r.data); }
-    const url = URL.createObjectURL(new Blob([r.data], { type: r.mime })), img = /^image\//.test(r.mime), pdf = /pdf/.test(r.mime);
-    bukaSheet(`<div class="igb"><button class="igx" id="fv-x" type="button">Tutup</button><h2 style="max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.nama)}</h2><a class="igs" href="${url}" download="${esc(r.nama)}" style="text-decoration:none">Unduh</a></div>
-      <div style="margin-top:10px">${img ? `<img src="${url}" alt="${esc(r.nama)}" style="width:100%;border-radius:8px;border:1px solid var(--line)">` : pdf ? `<iframe src="${url}" title="${esc(r.nama)}" style="width:100%;height:70vh;border:1px solid var(--line);border-radius:8px;background:#fff"></iframe>` : `<div class="pvw">File ini (${esc(r.mime)}) tidak bisa ditampilkan langsung. Tekan <b>Unduh</b> untuk membukanya di HP.</div>`}</div>
-      <p class="mut" style="font-size:12px;margin:8px 2px 0">${svg('lock', 12)} Hanya-baca. File asli tetap aman di Drive.</p>`, 'Lihat file');
+    const r = await ambilFile(fid), url = URL.createObjectURL(new Blob([r.data], { type: r.mime }));
+    bukaSheet(isiFile(r, url, 'fv-x'), 'Lihat file');
     $('#fv-x').onclick = () => { tutup(); setTimeout(() => URL.revokeObjectURL(url), 60000); };
   } catch (e) { toast(e.message); }
 }
@@ -891,6 +900,58 @@ function bukaSheet(html, label) {
 }
 function tutup() { $('#sheet').innerHTML = ''; }
 
+/* ---------- v133: contoh dokumen (ditempel admin, dilihat petugas sebelum mengunggah) ---------- */
+const ikonContoh = c => svg(/^image\//.test(c.mime) ? 'img' : 'tabel', 20);
+const jenisContoh = c => /^image\//.test(c.mime) ? 'Foto' : /pdf/.test(c.mime) ? 'PDF' : /sheet|excel|csv/.test(c.mime) ? 'Excel' : /word/.test(c.mime) ? 'Word' : 'File';
+function kotakContoh(t) {
+  const xs = t.contoh || []; if (!xs.length && !t.petunjuk) return '';
+  return `<div class="cth"><b>${xs.length ? 'Contoh yang benar' : 'Petunjuk'}</b><p>${t.petunjuk ? esc(t.petunjuk) : 'Buat dokumenmu seperti contoh ini.'}</p>${xs.map((c, i) => `<button class="ux-row" type="button" data-cth="${esc(c.id)}">${ikonContoh(c)}<span class="sp"><b>${xs.length > 1 ? 'Contoh ' + (i + 1) : 'Lihat contoh'}</b><small>${jenisContoh(c)} · ${esc(c.nama)}</small></span>${svg('kanan', 18)}</button>`).join('')}</div>`;
+}
+function pasangContoh(sh) { sh.querySelectorAll('[data-cth]').forEach(x => x.onclick = () => lihatContoh(x.dataset.cth)); }
+/** Dibuka di lapisan sendiri, supaya file & catatan yang sudah dipilih petugas tidak hilang. */
+async function lihatContoh(id) {
+  let r; try { r = await ambilFile(id); } catch (e) { return toast(e.message); }
+  const url = URL.createObjectURL(new Blob([r.data], { type: r.mime })), el = document.createElement('div'); el.className = 'ov'; el.style.zIndex = 60;
+  el.innerHTML = `<div class="sh" role="dialog" aria-modal="true" aria-label="Contoh dokumen"><div class="grab"></div>${isiFile(r, url, 'cv-x')}</div>`;
+  const tutupC = () => { el.remove(); document.removeEventListener('keydown', esk); setTimeout(() => URL.revokeObjectURL(url), 60000); }, esk = e => { if (e.key === 'Escape') tutupC(); };
+  $('#sheet').appendChild(el); el.querySelector('#cv-x').onclick = tutupC; el.onclick = e => { if (e.target === el) tutupC(); }; document.addEventListener('keydown', esk);
+}
+function sheetContoh(key, kembali) {
+  const ambil = () => D.tugas.find(x => x.key === key), t = ambil(); if (!t) return; const MAKS = 5;
+  const sh = bukaSheet(`<div class="ux"><div class="igb"><button class="igx" id="ct-x" type="button">Kembali</button><h2>Contoh</h2><button class="igs" id="ct-ok" type="button" disabled>Simpan</button></div>
+    <div class="ux-top"><div class="sp"><h2>${esc(t.nama)}</h2><div class="mut">Muncul di halaman unggah ${esc(PERAN[t.role] || 'petugas')}, sebelum mereka mengirim file.</div></div></div>
+    <label class="lbl" for="ct-p" style="display:block;margin-top:0">Petunjuk singkat (opsional)</label>
+    <textarea id="ct-p" class="inp" rows="3" maxlength="500" placeholder="cth. Foto nota dari atas, seluruh kertas terlihat, ada cap dan tanda tangan pemasok"></textarea>
+    <div class="lbl">File contoh</div><div id="ct-l"></div>
+    <label for="ct-f" id="ct-d" class="ux-dz"><span class="ux-ic">${svg('up', 24)}</span><span class="sp"><b>Tempel file contoh</b><small>Foto, PDF, Excel, atau Word · maks. ${MAKS} file, 10 MB per file</small></span></label>
+    <input id="ct-f" type="file" multiple accept="application/pdf,image/*,.xlsx,.xls,.csv,.docx,.doc" style="position:absolute;left:-9999px">
+    <p class="mut" style="font-size:12px;margin:10px 4px 0">File tersimpan di Drive, folder _CONTOH DOKUMEN. Tutupi dulu data pribadi atau nomor rekening yang tidak perlu dilihat petugas.</p></div>`, 'Contoh dokumen');
+  const p = $('#ct-p'); p.value = t.petunjuk || ''; let sibuk = false;
+  const terima = r => { const x = ambil(); if (x) { x.contoh = r.contoh; x.petunjuk = r.petunjuk; } simpanData(); };
+  const gambar = () => { const xs = (ambil() || {}).contoh || [];
+    $('#ct-l').innerHTML = xs.length ? `<div class="ux-list" style="margin:0 0 10px">${xs.map(c => `<div class="ux-row"><button type="button" class="tgb" data-cth="${esc(c.id)}">${ikonContoh(c)}<span class="sp"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.nama)}</b><small>${jenisContoh(c)} · ketuk untuk melihat</small></span></button><button type="button" class="ux-bt" data-cx="${esc(c.id)}" aria-label="Lepas contoh ${esc(c.nama)}">✕</button></div>`).join('')}</div>` : '';
+    $('#ct-d').hidden = xs.length >= MAKS; $('#ct-d').style.display = xs.length >= MAKS ? 'none' : ''; pasangContoh(sh);
+    sh.querySelectorAll('[data-cx]').forEach(b => b.onclick = async () => { if (sibuk) return; if (!b.classList.contains('yk')) { b.classList.add('yk'); b.textContent = 'Lepas?'; return; }
+      sibuk = true; b.disabled = true; try { terima(await call('adminHapusContoh', key, b.dataset.cx)); toast('Contoh dilepas.'); } catch (e) { toast(e.message); } sibuk = false; if ($('#ct-l')) gambar(); }); };
+  const berubah = () => p.value.trim() !== ((ambil() || {}).petunjuk || '');
+  const simpanP = async () => { terima(await call('adminPetunjukContoh', key, p.value.trim())); };
+  p.oninput = () => { $('#ct-ok').disabled = !berubah(); };
+  $('#ct-ok').onclick = async () => { const b = $('#ct-ok'); b.disabled = true; try { await simpanP(); toast('Petunjuk disimpan.'); } catch (e) { toast(e.message); b.disabled = false; } };
+  $('#ct-x').onclick = async () => { if (sibuk) return toast('Tunggu sampai file selesai ditempel.'); if (berubah()) { try { await simpanP(); toast('Petunjuk disimpan.'); } catch (e) { return toast(e.message); } } kembali ? kembali() : tutup(); };
+  $('#ov').onclick = null;
+  $('#ct-f').onchange = async () => {
+    const semua = [...$('#ct-f').files]; $('#ct-f').value = ''; if (!semua.length || sibuk) return;
+    const fs = semua.slice(0, MAKS - ((ambil() || {}).contoh || []).length), gagal = semua.slice(fs.length).map(f => f.name + ' (maksimal ' + MAKS + ' contoh)'); let ok = 0;
+    sibuk = true; $('#ct-d').style.opacity = .5; PB.awal('Menempel contoh');
+    try { for (let i = 0; i < fs.length; i++) { PB.tahap(i, fs.length, fs.length > 1 ? 'Menempel ' + (i + 1) + ' dari ' + fs.length : 'Menempel contoh');
+      try { const f = await kecilkan(fs[i]); if (f.size > 10 * 1048576) throw new Error('lebih dari 10 MB'); terima(await call0('adminTambahContoh', key, { data: await b64(f), mime: f.type, nama: f.name })); ok++; if ($('#ct-l')) gambar(); }
+      catch (e) { if (!adaSesi()) return; gagal.push(fs[i].name + ' (' + e.message + ')'); } } }
+    finally { PB.akhir(); sibuk = false; if ($('#ct-d')) $('#ct-d').style.opacity = ''; }
+    toast((ok ? ok + ' contoh ditempel.' : '') + (gagal.length ? ' Gagal: ' + gagal.join(', ') : ''));
+  };
+  gambar();
+}
+
 /* ---------- detail tugas + unggah ---------- */
 function sheetTugas(key) {
   const t = D.tugas.find(x => x.key === key); if (!t) return;
@@ -910,14 +971,17 @@ function sheetTugas(key) {
     <div class="igb"><button class="igx" id="ux-x" type="button">Tutup</button><h2>${boleh ? 'Unggah' : 'Detail'}</h2>${boleh ? '<button class="igs" id="go" type="button" disabled>Kirim</button>' : '<span></span>'}</div>
     <div class="ux-top"><div class="sp"><div class="mut">${esc(String(t.grup).replace(/^[A-Z]\.\s*/, ''))}</div><h2>${esc(t.nama)}</h2><div class="mut">${esc(t.frek || '-')} · batas ${esc(t.tenggat || '-')}</div></div><span class="chip ${s[1]}">${s[0]}</span></div>
     ${pilU}
+    ${kotakContoh(t)}
     ${boleh ? `<label for="fi" id="dz" class="ux-dz"><span class="ux-ic">${svg('up', 24)}</span><span class="sp"><b id="fn">Pilih file atau ambil foto</b><small>Bisa pilih banyak sekaligus · PDF, foto, Excel, Word · maks. 25 MB per file</small></span></label>
     <input id="fi" type="file" multiple accept="application/pdf,image/*,.xlsx,.xls,.csv,.docx,.doc" style="position:absolute;left:-9999px"><div id="fl" class="ux-fl" hidden></div>
     <input id="lk" class="inp ux-ct" type="url" inputmode="url" aria-label="Link video Google Drive" placeholder="Atau tempel link Google Drive (folder, file, video, foto)" autocomplete="off">
     <input id="ct" class="inp ux-ct" aria-label="Catatan (opsional)" placeholder="Tambah catatan (opsional)" autocomplete="off"><div class="mut" style="font-size:11.5px;margin:6px 4px 0">Nama file otomatis: <b>${esc(String(t.nama).normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s-]+/g, '_'))}_${(() => { const d = new Date(), z = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + '_' + z(d.getHours()) + z(d.getMinutes()); })()}</b></div>` : ''}
     ${ups.length ? `<div class="lbl" style="margin:16px 4px 6px">Unggahan terakhir</div><div class="ux-list" style="margin-top:0">${ups.map(u => `<a class="ux-row" href="${esc(u.url)}" target="_blank" rel="noopener"><span class="sp"><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(u.namaFile)}</b><small>${u.untuk ? '<b>Untuk ' + esc(labelUntuk(u)) + '</b> · ' : ''}${esc(kapan(u.waktu))} · ${esc(u.nama)}${u.catatanPutus ? ' · ' + esc(u.catatanPutus) : ''}</small></span><span class="chip ${u.status === 'Disetujui' ? 'c-ok' : u.status === 'Dikembalikan' ? 'c-late' : 'c-wait'}">${esc(u.status)}</span>${u.status === 'Menunggu' && (u.email === D.me.email || D.me.role === 'ka') ? `<button class="ux-bt" data-bu="${esc(u.id)}" aria-label="Batalkan unggahan ${esc(u.namaFile)}">✕</button>` : ''}</a>`).join('')}</div>` : ''}
-    <div class="ux-list ux-sm">${info}${t.folderUrl ? `<a class="ux-row" href="${esc(t.folderUrl)}" target="_blank" rel="noopener">${svg('ext', 20)}<span class="sp"><b>Buka folder di Drive</b></span>${svg('kanan', 18)}</a>` : ''}${D.me.admin ? `<button class="ux-row" id="ubh">${svg('pen', 20)}<span class="sp"><b>Ubah dokumen</b></span>${svg('kanan', 18)}</button>` : ''}</div>
+    <div class="ux-list ux-sm">${info}${t.folderUrl ? `<a class="ux-row" href="${esc(t.folderUrl)}" target="_blank" rel="noopener">${svg('ext', 20)}<span class="sp"><b>Buka folder di Drive</b></span>${svg('kanan', 18)}</a>` : ''}${D.me.admin && t.contoh ? `<button class="ux-row" id="uct" type="button">${svg('plus', 20)}<span class="sp"><b>${t.contoh.length || t.petunjuk ? 'Atur contoh & petunjuk' : 'Tempel contoh untuk petugas'}</b></span>${svg('kanan', 18)}</button>` : ''}${D.me.admin ? `<button class="ux-row" id="ubh">${svg('pen', 20)}<span class="sp"><b>Ubah dokumen</b></span>${svg('kanan', 18)}</button>` : ''}</div>
     ${boleh ? `<div class="ux-bar"><label class="ux-pj"><input type="checkbox" id="pj"><span>Saya, <b>${esc(D.me.nama)}</b>, menyatakan isi dokumen ini benar dan saya bertanggung jawab atas isinya.</span></label></div>` : ''}</div>`, t.nama);
   if (D.me.admin) $('#ubh').onclick = () => sheetEdit(key);
+  if ($('#uct')) $('#uct').onclick = () => sheetContoh(key, () => sheetTugas(key));
+  pasangContoh(sh);
   if (!boleh) return;
   let file = null, tg = false;
   const fi = $('#fi');
@@ -1694,6 +1758,7 @@ function sheetEdit(key, baru) {
     <tr id="kal" hidden class="tf-x"><td colspan="2"><div class="kl-m">${[['m', 'Tiap minggu'], ['b', 'Tiap bulan'], ['t', 'Tiap tahun']].map(([k, l]) => `<button type="button" data-km="${k}">${l}</button>`).join('')}</div><div id="klb"></div></td></tr>
     <tr id="qkl"><th><label for="e-jatuh">Tulis jadwal</label></th><td><input id="e-jatuh" value="${esc(t.jatuh || '')}" placeholder="cth. Senin & Kamis" autocomplete="off"></td></tr>
     <tr class="tf-x"><td colspan="2"><div class="pvw" id="pvw"></div></td></tr>
+    ${lama && t.contoh ? `<tr><th><label for="e-ct">Contoh</label><small class="tf-h">untuk petugas</small></th><td><button type="button" id="e-ct" class="tgb">${t.contoh.length ? t.contoh.length + ' file' : t.petunjuk ? 'Petunjuk saja' : 'Belum ada'}<span class="sp"></span><span class="atur">Atur ›</span></button></td></tr>` : ''}
     ${pilihBentuk('bentuk', 'Bentuk file')}
     ${pilihBentuk('bentukKirim', 'Dikirim sbg')}
     ${row('tujuan', 'Dikirim ke', 'cth. Korwil · Telegram')}
@@ -1735,7 +1800,7 @@ function sheetEdit(key, baru) {
   ['petugas', 'pemeriksa', 'bentuk', 'bentukKirim'].forEach(f => { const el = $('#e-' + f); if (el) el.addEventListener('change', () => { if (el.value !== '__t') return;
     const i = document.createElement('input'); i.id = el.id; i.placeholder = 'Ketik sendiri…'; i.autocomplete = 'off'; el.replaceWith(i); i.focus(); }); });
   $('#qk').onchange = e => { const x = e.target.value; $('#kal').hidden = x !== '__k'; if (x === '__k') { $('#qkl').hidden = false; gambarK(); return; } if (x === '__l') { $('#qkl').hidden = false; $('#e-jatuh').focus(); } else { $('#e-jatuh').value = x; $('#qk').blur(); pratinjau(); } };
-  $('#e-x').onclick = tutup; { const tg = $('#e-tg'); if (tg) tg.onclick = () => sheetTugasan(t.key); }
+  $('#e-x').onclick = tutup; { const tg = $('#e-tg'); if (tg) tg.onclick = () => sheetTugasan(t.key); const ec = $('#e-ct'); if (ec) ec.onclick = () => sheetContoh(t.key, () => sheetEdit(t.key)); }
   const terima = (r, namaBaru) => {
     D.tugas = r.tugas; D.pilihan = r.pilihan; if (r.jadwal) D.jadwal = r.jadwal; ATR.clear();
     if (lama && namaBaru !== lama.nama) D.unggahan.forEach(u => { if (u.key === lama.key) { u.key = lama.role + '|' + namaBaru; u.pekerjaan = namaBaru; } });
