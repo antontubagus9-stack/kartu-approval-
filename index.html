@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="ka-versi" content="127">
+<meta name="ka-versi" content="129">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Kartu Approval (pratinjau)</title>
 <meta name="claude:search" content="Aplikasi HP Kartu Approval untuk mengunggah dokumen kerja dapur ke folder Google Drive, menyetujuinya, dan merekap per peran. Masuk dengan akun Google, lalu geser kartu folder atau pakai tabel pintar.">
@@ -267,7 +267,7 @@ table.tbc tbody td:nth-child(3){font-size:12px;line-height:1.3;overflow-wrap:nor
 /* ceklis approval */
 .tbc td.ck{touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none;text-align:center}.tbc td.ck small{display:block;font-size:10px!important;color:var(--mut);margin-top:2px}.ckb{display:inline-block;width:20px;height:20px;border:2px solid #94A3B8;border-radius:5px;background:#fff;vertical-align:middle}
 tr.ck-on>td{background:#EAF2FF}tr.ck-on .ckb{background:var(--navy);border-color:var(--navy);box-shadow:inset 0 0 0 3px #fff}.ck-h input{width:18px;height:18px}
-.apbar{position:absolute;left:12px;right:12px;bottom:calc(var(--sb) + 76px);z-index:30;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:#fff;border:1px solid var(--line);box-shadow:0 10px 26px rgba(7,30,73,.25)}.apbar span{flex:1;font-size:14px}.apbar .btn{width:auto;height:40px;padding:0 14px;margin:0;font-size:14px}
+.apbar{position:absolute;left:12px;right:12px;bottom:calc(var(--sb) + 76px);z-index:30;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:#fff;border:1px solid var(--line);box-shadow:0 10px 26px rgba(7,30,73,.25)}.apbar span{flex:1;font-size:14px}.apbar .btn{width:auto;height:40px;padding:0 12px;margin:0;font-size:14px;white-space:nowrap;flex:none}.apbar #apb-x{width:40px;padding:0}.apbar span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-width:359px){.apbar{gap:6px}.apbar .btn{padding:0 9px;font-size:13px}.apbar #apb-x{width:34px}}
 
 /* ceklis approval: rapi & presisi */
 .tbap th.ck-h,.tbap td.n{padding:0!important;text-align:center!important;vertical-align:middle!important;width:40px}
@@ -1069,13 +1069,36 @@ function barAp() {
   let bar = document.getElementById('apbar'); const n = PILAP.size;
   if (!n || S.tab !== 'approval') { if (bar) bar.remove(); return; }
   if (!bar) { bar = document.createElement('div'); bar.id = 'apbar'; bar.className = 'apbar'; app.appendChild(bar); }
-  bar.innerHTML = `<span><b>${n}</b> dipilih</span><button class="btn ghost" id="apb-x" type="button">Batal</button><button class="btn" id="apb-ok" type="button">Setujui ${n}</button>`;
+  bar.innerHTML = `<button class="btn ghost" id="apb-x" type="button" aria-label="Batalkan pilihan">${svg('x', 18)}</button><span><b>${n}</b> dipilih</span><button class="btn red" id="apb-no" type="button">Kembalikan ${n}</button><button class="btn" id="apb-ok" type="button">Setujui ${n}</button>`;
+  bar.querySelector('#apb-no').onclick = kembalikanBanyak;
   bar.querySelector('#apb-x').onclick = () => { PILAP.clear(); render(); };
   bar.querySelector('#apb-ok').onclick = async () => {
-    const ids = [...PILAP], bt = bar.querySelector('#apb-ok'); bt.disabled = true; let ok = 0; const gagal = [];
+    const ids = [...PILAP], bt = bar.querySelector('#apb-ok'); bar.querySelectorAll('button').forEach(x => x.disabled = true); let ok = 0; const gagal = [];
     for (let i = 0; i < ids.length; i++) { bt.textContent = (i + 1) + '/' + ids.length; const u = D.unggahan.find(y => String(y.id) === String(ids[i]));
       try { await call('putuskan', ids[i], true, ''); if (u) { u.status = 'Disetujui'; u.waktuPutus = new Date().toISOString(); u.catatanPutus = ''; } ok++; PILAP.delete(ids[i]); } catch (e) { gagal.push((u && u.pekerjaan) || ids[i]); } }
     ATR.clear && ATR.clear(); render(); toast(ok + ' dokumen disetujui.' + (gagal.length ? ' Gagal: ' + gagal.join(', ') : ''));
+  };
+}
+
+/** Kembalikan semua dokumen yang dicentang dengan satu alasan. Lembar tetap terbuka selama proses; yang gagal tetap tercentang. */
+function kembalikanBanyak() {
+  const ids = [...PILAP], cari = id => D.unggahan.find(y => String(y.id) === String(id)); if (!ids.length) return;
+  const sh = bukaSheet(`<h2 style="margin:4px 0 6px;font-size:20px">Kembalikan ${ids.length} dokumen</h2>
+    <div class="card lst" style="max-height:170px;overflow-y:auto;margin-top:10px">${ids.map(id => { const u = cari(id) || {}; return `<div class="li" style="padding:8px 12px"><span class="sp"><b style="font-size:13.5px">${esc(u.pekerjaan || id)}</b><small>${esc(u.nama || '')}${u.untuk ? ' · untuk ' + esc(labelUntuk(u)) : ''}</small></span></div>`; }).join('')}</div>
+    <label for="alasan" class="lbl" style="display:block">Apa yang perlu diperbaiki? <span style="font-weight:400">(satu alasan untuk semua)</span></label>
+    <div class="qk" style="margin:6px 0 8px">${ALASAN_CEPAT.map((a, i) => `<button type="button" data-al="${i}">${esc(a)}</button>`).join('')}</div>
+    <textarea id="alasan" class="inp" rows="3" placeholder="cth. tanda tangan pemasok belum ada"></textarea>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px"><button class="btn ghost" id="kbn-x" type="button">Batal</button><button class="btn red" id="kbn-ok" type="button">Kembalikan ${ids.length}</button></div>`, 'Kembalikan ' + ids.length + ' dokumen');
+  const t = sh.querySelector('#alasan'), bt = sh.querySelector('#kbn-ok');
+  sh.querySelectorAll('[data-al]').forEach(x => x.onclick = () => { const a = ALASAN_CEPAT[+x.dataset.al]; if (t.value.includes(a)) return; t.value = (t.value.trim() ? t.value.trim().replace(/[.;]?$/, '; ') : '') + a; x.classList.add('on'); });
+  sh.querySelector('#kbn-x').onclick = tutup;
+  bt.onclick = async () => {
+    const alasan = t.value.trim(); let ok = 0; const gagal = [];
+    $('#ov').onclick = null; sh.querySelectorAll('button,textarea').forEach(x => x.disabled = true);
+    for (let i = 0; i < ids.length; i++) { bt.textContent = (i + 1) + '/' + ids.length;
+      try { await call('putuskan', ids[i], false, alasan); const u = cari(ids[i]); if (u) { u.status = 'Dikembalikan'; u.waktuPutus = new Date().toISOString(); u.catatanPutus = alasan; } ok++; PILAP.delete(ids[i]); }
+      catch (e) { if (!adaSesi()) { tutup(); return toast(ok + ' dokumen dikembalikan, lalu sesi berakhir. Masuk lagi untuk melanjutkan sisanya.'); } gagal.push((cari(ids[i]) || {}).pekerjaan || ids[i]); } }
+    tutup(); ATR.clear(); render(); toast(ok + ' dokumen dikembalikan.' + (gagal.length ? ' Gagal: ' + gagal.join(', ') : ''));
   };
 }
 
@@ -1177,6 +1200,7 @@ function statusAgenda(t, d) {
 function skala(t) {
   const f = normT(t.frek), R = aturan(t);
   if (R.jenis === 'bebas') return '';
+  if (R.jenis === 'satu') return 'hari'; // Sekali: muncul di Harian pada tanggalnya
   if (/harian|setiap hari|tiap hari/.test(f)) return 'hari';
   if (/minggu/.test(f)) return 'minggu';
   if (/bulan|tahun|semester/.test(f)) return 'bulan';
@@ -1581,6 +1605,23 @@ function pilihArsip(o) {
     try { const r = await o.jalan(s); D.tugas = r.tugas; D.pilihan = r.pilihan; ATR.clear(); tutup(); render(); toast(o.pesan + (s ? ' s.d. ' + s : '')); } catch (er) { toast(er.message); b.disabled = false; b.textContent = o.aktif ? 'Aktifkan' : 'Simpan'; } };
   return sh;
 }
+/** Setelah disimpan: kalau dokumen tidak ada di halaman yang sedang dibuka, pindah ke tab & tanggal tempat ia muncul, lalu sorot barisnya. Hasil: teks tempatnya. */
+function tujuTugas(key) {
+  const t = D.tugas.find(x => x.key === key); if (!t) return '';
+  const k = skala(t), R = aturan(t); let teks = '';
+  if (!k) { if (S.mode !== 'hari') { S.mode = 'hari'; render(); } teks = 'Ada di Harian, bagian "Bila ada kejadian" paling bawah.'; }
+  else {
+    const [a, z] = rentang(jangkar(), S.mode); let d = null;
+    if (k === S.mode) for (let x = new Date(a); x <= z && !d; x = geserHari(x, 1)) if (jatuhPada(R, x)) d = x;
+    if (!d) {
+      if (R.jenis === 'satu') d = new Date(R.d1); else for (let i = 0; i < 400 && !d; i++) { const x = hari0(i); if (jatuhPada(R, x)) d = x; }
+      if (d) { S.mode = k; S.tgl = tglIso(d); render(); }
+    }
+    if (d) teks = 'Muncul di ' + { hari: 'Harian', minggu: 'Mingguan', bulan: 'Bulanan' }[k] + ', ' + d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }) + '.';
+  }
+  setTimeout(() => { const e = document.querySelector('#bd [data-k="' + CSS.escape(key) + '"]'); if (e) { e.scrollIntoView({ block: 'center' }); e.classList.add('flash'); } }, 80);
+  return teks;
+}
 function sheetEdit(key, baru) {
   const lama = key ? D.tugas.find(x => x.key === key) : null; if (key && !lama) return;
   const t = lama || Object.assign({ nama: '', petugas: PERAN[baru.role] || '', bentuk: 'PDF', frek: 'Harian', jatuh: '', tenggat: '', pemeriksa: 'Kepala SPPG', tujuan: '', bentukKirim: '', dasar: '' }, baru);
@@ -1623,7 +1664,7 @@ function sheetEdit(key, baru) {
   };
   pratinjau();
   $('#e-jatuh').oninput = pratinjau; const modeSatu = () => { const sk = v('frek') === 'Sekali'; $('#r1').hidden = !sk; $('#rjt').hidden = sk; if (sk) { $('#qkl').hidden = true; $('#kal').hidden = true; $('#e-jatuh').value = v('tgl1') ? 'sekali ' + v('tgl1') : 'sekali'; } else if (/sekali/.test(v('jatuh'))) $('#e-jatuh').value = ''; pratinjau(); };
-  $('#e-frek').oninput = $('#e-frek').onchange = modeSatu; $('#e-tgl1').onchange = modeSatu; if (v('frek') === 'Sekali') modeSatu();
+  $('#e-frek').oninput = $('#e-frek').onchange = () => { if (v('frek') === 'Sekali' && !v('tgl1')) $('#e-tgl1').value = tglIso(S.mode === 'hari' && jangkar() > hari0() ? jangkar() : hari0()); modeSatu(); }; $('#e-tgl1').onchange = modeSatu; if (v('frek') === 'Sekali') modeSatu();
   const NH = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'], NB = ['jan', 'feb', 'mar', 'apr', 'mei', 'jun', 'jul', 'agu', 'sep', 'okt', 'nov', 'des'];
   const K = { m: 'm', h: new Set(), d: new Set(), b: new Set() };
   const gabung = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' dan ' + a[a.length - 1] : a[0] || '';
@@ -1651,10 +1692,11 @@ function sheetEdit(key, baru) {
   $('#e-sv').onclick = async () => {
     const p = { nama: v('nama') }; ['frek', 'tenggat', 'jatuh', 'petugas', 'bentuk', 'bentukKirim', 'pemeriksa', 'tujuan', 'dasar'].forEach(f => p[f] = v(f)); p.tenggat = p.tenggat.replace(':', '.'); if ($('#e-grup') && $('#e-grup').value !== t.grup) p.grup = $('#e-grup').value;
     if (!p.nama) return toast('Nama dokumen wajib diisi.');
+    if (p.frek === 'Sekali' && !v('tgl1') && !(lama && lama.frek === 'Sekali' && !/\d{4}-/.test(lama.jatuh || ''))) return toast('Pilih tanggalnya dulu, supaya dokumen muncul di Agenda.');
     const btn = $('#e-sv'); btn.disabled = true; btn.textContent = '…';
     try {
       const r = lama ? await call('adminEditTugas', key, p) : await call('adminTambahTugas', Object.assign({ role: t.role, grup: t.grup }, p));
-      terima(r, p.nama); tutup(); render(); toast(lama ? 'Tersimpan ke sheet Hasil Kerja.' : 'Dokumen baru ditambahkan ke Hasil Kerja.');
+      terima(r, p.nama); tutup(); render(); const di = tujuTugas(t.role + '|' + p.nama); toast((lama ? 'Tersimpan. ' : 'Dokumen baru ditambahkan. ') + di);
     } catch (e) { toast(e.message); btn.disabled = false; btn.textContent = 'Simpan'; }
   };
   if (!lama) return;
