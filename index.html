@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="ka-versi" content="114">
+<meta name="ka-versi" content="119">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Kartu Approval (pratinjau)</title>
 <meta name="claude:search" content="Aplikasi HP Kartu Approval untuk mengunggah dokumen kerja dapur ke folder Google Drive, menyetujuinya, dan merekap per peran. Masuk dengan akun Google, lalu geser kartu folder atau pakai tabel pintar.">
@@ -246,6 +246,20 @@ table.g2s td{vertical-align:top!important;padding:10px 4px 8px!important}table.g
 
 /* garis ringkasan selebar header, di bawah baris judul */
 header.hd>.rkm.inh{margin:2px 0 6px;width:100%}.hd .row:has(#as){align-items:center}
+
+/* Riwayat: nama file panjang dipotong ke baris baru, tidak tertimpa status */
+.lst .li{display:flex;align-items:center;gap:10px}.lst .li>.sp{flex:1 1 auto;min-width:0}.lst .li>.sp small{overflow-wrap:anywhere;word-break:break-word}.lst .li>.chip,.lst .li>span:last-child:not(.sp){flex:none}
+
+/* header lebih ringkas, konten dapat ruang lebih banyak */
+.hd{padding:calc(var(--st) + 1px) 12px 4px!important}
+.hd .row .ib,.hd .row .pv{height:28px!important;min-height:28px!important}
+header.hd>.rkm.inh{margin:0 0 3px!important;padding-top:0!important}
+.hd .seg{margin-top:2px!important}.hd .seg button{padding-top:2px!important;padding-bottom:2px!important}
+.hd .dnav{margin-top:2px!important}.hd .dnav .ar{height:24px!important;min-height:24px!important}
+.hd .dnav .dl{display:flex;align-items:baseline;justify-content:center;gap:6px;line-height:1.1}.hd .dnav .dl small{font-size:11px}
+
+/* tabel: ukuran nama dokumen sama dengan daftar Riwayat */
+table.tbc tbody td:nth-child(3){font-size:12px;line-height:1.3;overflow-wrap:normal;word-break:keep-all}table.tbc col:nth-child(3){width:68px!important}table.tbc col:nth-child(4){width:82px!important}table.tbc tbody td b{font-size:14.5px!important;line-height:1.3}table.tbc tbody td small,table.tbc tbody td .mut{font-size:12.5px!important;line-height:1.35}
 </style>
 </head>
 <body>
@@ -1689,9 +1703,9 @@ function vRekap(h, b) {
   const atas = peran.length > 1 ? `<div class="card" style="margin-bottom:12px"><div class="row"><div class="sp"><b style="font-size:16px">Semua peran</b><div class="mut">${semua.tot} jatuh tempo · ${semua.c(2) + semua.c(3)} sudah masuk</div></div><b style="font-size:22px">${semua.p}%</b></div><div class="bar" style="margin:10px 0"><i style="width:${semua.p}%"></i></div>${kotak(semua.c, 'semua')}</div>` : '';
   const grafik = (() => {
     if (!L.length) return '';
-    const fp = S.rkp && peran.includes(S.rkp) ? S.rkp : 'semua', LA = L; { const L = fp === 'semua' ? LA : LA.filter(x => x.t.role === fp);
+    const petugas = D.me.role !== 'ka' && !D.me.admin, fp = petugas ? (peran.includes(D.me.role) ? D.me.role : (peran[0] || 'semua')) : (S.rkp && peran.includes(S.rkp) ? S.rkp : 'semua'), LA = L; { const L = fp === 'semua' ? LA : LA.filter(x => x.t.role === fp);
     const WR = { al: '#1C4E9C', ag: '#0F9F6E', ak: '#9333EA', ka: '#DB2777' };
-    const chips = `<div class="grc">${[['semua', 'Global'], ...peran.filter(r => LA.some(x => x.t.role === r)).map(r => [r, PERAN_PENDEK[r] || r])].map(([k, l]) => `<button data-rkp="${k}" class="${fp === k ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>`;
+    const chips = petugas ? '' : `<div class="grc">${[['semua', 'Global'], ...peran.filter(r => LA.some(x => x.t.role === r)).map(r => [r, PERAN_PENDEK[r] || r])].map(([k, l]) => `<button data-rkp="${k}" class="${fp === k ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>`;
     const tot = hitung(L), cS = tot.c(3), cD = tot.c(2), cT = tot.c(0), cB = tot.c(1), pct = n => tot.tot ? Math.round(n / tot.tot * 100) : 0;
     const hari = new Map(); L.forEach(x => { const k = tglIso(x.d); if (!hari.has(k)) hari.set(k, { d: x.d, xs: [] }); hari.get(k).xs.push(x); });
     const hs = [...hari.values()].sort((p, q) => p.d - q.d).slice(-31).map(x => Object.assign(x, { p: hitung(x.xs).p }));
@@ -1739,7 +1753,7 @@ function vRekap(h, b) {
     }
   })();
   const pasangGrafik = () => { b.querySelectorAll('.g2r[data-k]').forEach(x => x.onclick = () => sheetTugas(x.dataset.k)); b.querySelectorAll('[data-rkp]').forEach(x => x.onclick = () => { S.rkp = x.dataset.rkp; render(); }); const d = $('#ghd'); if (!d) return; b.querySelectorAll('[data-gh]').forEach(r => r.onclick = () => {
-    const fp = S.rkp && peran.includes(S.rkp) ? S.rkp : 'semua', hari = new Map(); L.filter(x => fp === 'semua' || x.t.role === fp).forEach(x => { const k = tglIso(x.d); if (!hari.has(k)) hari.set(k, { d: x.d, xs: [] }); hari.get(k).xs.push(x); });
+    const fp = (D.me.role !== 'ka' && !D.me.admin) ? (peran.includes(D.me.role) ? D.me.role : (peran[0] || 'semua')) : (S.rkp && peran.includes(S.rkp) ? S.rkp : 'semua'), hari = new Map(); L.filter(x => fp === 'semua' || x.t.role === fp).forEach(x => { const k = tglIso(x.d); if (!hari.has(k)) hari.set(k, { d: x.d, xs: [] }); hari.get(k).xs.push(x); });
     const x = [...hari.values()].sort((p, q) => p.d - q.d).slice(-31)[+r.dataset.gh], k = hitung(x.xs);
     d.innerHTML = `<b>${x.d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })}</b> · ${k.p}% · ${k.c(3)} disetujui, ${k.c(2)} menunggu, ${k.c(0)} telat, ${k.c(1)} belum (dari ${k.tot})`; }); };
   const fpR = S.rkp && peran.includes(S.rkp) ? S.rkp : 'semua';
@@ -2030,11 +2044,12 @@ let segarJalan = false;
 async function segarDiam() {
   if (segarJalan || !D || document.visibilityState !== 'visible' || $('#sheet').innerHTML || S.ap || document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
   segarJalan = true;
-  try { const baru = await call('muatData'); if (JSON.stringify(baru.tugas) + JSON.stringify(baru.jadwal) + JSON.stringify(baru.unggahan) !== JSON.stringify(D.tugas) + JSON.stringify(D.jadwal) + JSON.stringify(D.unggahan)) { const y = ($('#bd') || {}).scrollTop || 0; D = baru; ANTRE.forEach(tampilkanTitipan); simpanData(); ATR.clear(); render(); const bd = $('#bd'); if (bd) bd.scrollTop = y; } }
+  segarDiam.t = Date.now();
+  try { const baru = await call0('muatData'); if (JSON.stringify(baru.tugas) + JSON.stringify(baru.jadwal) + JSON.stringify(baru.unggahan) !== JSON.stringify(D.tugas) + JSON.stringify(D.jadwal) + JSON.stringify(D.unggahan)) { const y = ($('#bd') || {}).scrollTop || 0; D = baru; ANTRE.forEach(tampilkanTitipan); simpanData(); ATR.clear(); render(); const bd = $('#bd'); if (bd) bd.scrollTop = y; } }
   catch (e) {} finally { segarJalan = false; }
 }
 setInterval(segarDiam, 120000);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') segarDiam(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - (segarDiam.t || 0) > 60000) segarDiam(); });
 
 /* ---------- mulai ---------- */
 function setelahMuat() {
