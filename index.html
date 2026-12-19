@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="ka-versi" content="129">
+<meta name="ka-versi" content="130">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Kartu Approval (pratinjau)</title>
 <meta name="claude:search" content="Aplikasi HP Kartu Approval untuk mengunggah dokumen kerja dapur ke folder Google Drive, menyetujuinya, dan merekap per peran. Masuk dengan akun Google, lalu geser kartu folder atau pakai tabel pintar.">
@@ -850,13 +850,14 @@ function tutup() { $('#sheet').innerHTML = ''; }
 function sheetTugas(key) {
   const t = D.tugas.find(x => x.key === key); if (!t) return;
   if (t.nonaktif) return toast(t.nama + ' sedang nonaktif, tidak perlu diisi.');
-  const s = statusTugas(t), ups = unggahanTugas(key).filter(u => u.status !== 'Dibatalkan').slice(0, 3);
+  let s = statusTugas(t); const ups = unggahanTugas(key).filter(u => u.status !== 'Dibatalkan').slice(0, 3);
   const boleh = D.me.role === 'ka' || D.me.role === peranPada(t, new Date());
   /* Dokumen ini untuk tanggal berapa: pilihan jatuh tempo 14 hari ke belakang s.d. 14 hari ke depan */
   const hU = hari0(), R0 = aturan(t), opsiU = [];
   if (skala(t)) for (let i = -14; i <= 14; i++) { const d = geserHari(hU, i); if (jatuhPada(R0, d) && !diArsip(t, d)) opsiU.push(d); }
   const konteks = S.tab === 'agenda' && S.mode === 'hari' ? jangkar() : hU;
   const defU = opsiU.find(d => +d === +konteks) || opsiU.filter(d => d <= hU).pop() || opsiU[0];
+  if (defU) s = statusAgenda(t, defU); // status sama dengan yang tampil di Agenda untuk tanggal itu
   /* tanggal dokumen otomatis = tanggal yang sedang dibuka di Agenda (tanpa pilihan) */
   const pilU = defU ? `<input type="hidden" id="ut" value="${tglIso(defU)}">` : '';
   const info = `<details class="ux-row"><summary>${svg('folder', 20)}<span class="sp"><b>Info dokumen</b><small>${esc(t.petugas || '-')} · diperiksa ${esc(t.pemeriksa || '-')}</small></span>${svg('chev', 18)}</summary><div class="ux-info"><div><b>Dikirim ke</b> ${esc(t.tujuan || '-')} · ${esc(t.bentukKirim || t.bentuk || '-')}</div>${t.dasar ? `<div><b>Dasar aturan</b><div style="white-space:pre-line">${esc(t.dasar)}</div></div>` : ''}</div></details>`;
@@ -1122,7 +1123,7 @@ function tabelJadwal(js) {
   const baris = []; js.forEach(j => j.items.length ? j.items.forEach(x => baris.push({ j, x })) : baris.push({ j, x: null }));
   return `<table class="tbc" style="margin-bottom:10px"><colgroup><col style="width:7%"><col><col style="width:17%"><col style="width:23%"></colgroup>
     <thead><tr><th>#</th><th>Tugas tambahan</th><th>Batas</th><th>Status</th></tr></thead><tbody>${baris.map(({ j, x }, i) => {
-      const st = x ? (x.done ? (x.telat ? ['Telat', 'c-late'] : ['Sudah', 'c-ok']) : ['Belum', 'c-no']) : [j.status, chipJ(j.status)];
+      const st = x ? (x.done ? (x.telat ? ['Telat', 'c-late'] : ['Sudah', 'c-ok']) : x.status === 'Dikembalikan' ? ['Perbaiki', 'c-late'] : ['Belum', 'c-no']) : [j.status, chipJ(j.status)];
       const sub = [D.me.role === 'ka' ? j.peran : '', x && x.nama !== j.judul ? j.judul.replace(/^[A-Z]\.\s*/, '') : '', j.catatan].filter(Boolean).join(' · ');
       return `<tr ${x ? `data-k="${esc(x.key)}"` : ''} tabindex="0"><td class="n">${i + 1}</td><td><b>${esc(x ? x.nama : j.judul.replace(/^[A-Z]\.\s*/, ''))}</b><small>${esc(sub)}</small></td><td>${esc(j.batas)}</td><td>${S.edit && j.id ? `<button class="ib" data-hj="${esc(j.id)}" aria-label="Hapus jadwal ini" style="color:var(--late);width:32px;height:32px">${svg('trash', 16)}</button>` : `<span class="chip ${st[1]}">${esc(st[0])}</span>`}</td></tr>`; }).join('')}</tbody></table>`;
 }
@@ -1324,7 +1325,7 @@ function kartuJadwal(j) {
   return `<div class="card lst" style="margin-bottom:10px"><div style="padding:12px 14px;border-bottom:1px solid #EEF1F6"><div class="row" style="align-items:flex-start"><div class="sp"><b style="font-size:15px;line-height:1.3;display:block">${esc(j.judul.replace(/^[A-Z]\.\s*/, ''))}</b><div class="mut" style="margin-top:2px">${D.me.role === 'ka' ? esc(j.peran) + ' · ' : ''}batas ${esc(j.batas)}${j.catatan ? ' · ' + esc(j.catatan) : ''}</div></div>
     ${S.edit && j.id ? `<button class="ib" data-hj="${esc(j.id)}" aria-label="Hapus jadwal ini" style="color:var(--late);width:38px;height:38px;margin:-6px -6px 0 0">${svg('trash', 20)}</button>` : `<span class="chip ${chipJ(j.status)}">${esc(j.status)}</span>`}</div>
     <div class="bar" style="margin-top:10px"><i style="width:${j.total ? Math.round(j.selesai / j.total * 100) : 0}%"></i></div></div>
-    ${j.items.map(x => `<button class="ti" data-k="${esc(x.key)}"><span class="sp"><b style="font-weight:600">${esc(x.nama)}</b><small></small></span><span class="chip ${x.done ? (x.telat ? 'c-late' : 'c-ok') : 'c-no'}">${x.done ? (x.telat ? 'Telat' : 'Sudah') : 'Belum'}</span></button>`).join('')}</div>`;
+    ${j.items.map(x => `<button class="ti" data-k="${esc(x.key)}"><span class="sp"><b style="font-weight:600">${esc(x.nama)}</b><small></small></span><span class="chip ${x.done ? (x.telat ? 'c-late' : 'c-ok') : x.status === 'Dikembalikan' ? 'c-late' : 'c-no'}">${x.done ? (x.telat ? 'Telat' : 'Sudah') : x.status === 'Dikembalikan' ? 'Perbaiki' : 'Belum'}</span></button>`).join('')}</div>`;
 }
 function agendaSatu(d) {
   const iso = tglIso(d), it = agendaHari(d), js = jadwalHari(iso), libur = !hariKerja().includes(d.getDay());
@@ -1652,7 +1653,8 @@ function sheetEdit(key, baru) {
     <datalist id="dl-frek">${FREK.map(x => `<option value="${x}">`).join('')}</datalist><datalist id="dl-bentuk">${['PDF', 'Doc', 'Spreadsheet', 'Foto'].map(x => `<option value="${x}">`).join('')}</datalist>
     
     ${lama ? `<div class="igl"><button id="e-up" type="button">Buka sebagai petugas (unggah)</button><button id="e-hp" class="igr" type="button"><span></span> Hapus dari daftar</button></div>` : ''}
-    <p class="mut" style="margin:12px 2px 0">Tersimpan langsung ke sheet Hasil Kerja, kartu ${esc(PERAN[t.role])}.</p>`, lama ? 'Ubah dokumen' : 'Dokumen baru');
+    <p class="mut" style="margin:12px 2px 0">${t.khusus ? 'Tugas khusus: tersimpan ke tab Jadwal, perubahan berlaku untuk semua tanggalnya.' : 'Tersimpan langsung ke sheet Hasil Kerja, kartu ' + esc(PERAN[t.role]) + '.'}</p>`, lama ? 'Ubah dokumen' : 'Dokumen baru');
+  if (t.khusus) { ['#e-frek', '#e-tgl1', '#qk', '#e-jatuh', '#e-bentuk', '#e-bentukKirim', '#e-tujuan', '#pvw'].forEach(q => { const e = $(q); if (e) e.closest('tr').style.display = 'none'; }); const hp = $('#e-hp'); if (hp) hp.style.display = 'none'; const jd = sh.querySelector('label[for="e-dasar"]'); if (jd) jd.textContent = 'Catatan'; }
   const v = f => $('#e-' + f) ? $('#e-' + f).value.trim() : (f === 'petugas' || f === 'pemeriksa' ? String(t[f] || '') : '');
   const fmt = d => d.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' });
   const pratinjau = () => {
@@ -1686,7 +1688,7 @@ function sheetEdit(key, baru) {
   $('#qk').onchange = e => { const x = e.target.value; $('#kal').hidden = x !== '__k'; if (x === '__k') { $('#qkl').hidden = false; gambarK(); return; } if (x === '__l') { $('#qkl').hidden = false; $('#e-jatuh').focus(); } else { $('#e-jatuh').value = x; $('#qk').blur(); pratinjau(); } };
   $('#e-x').onclick = tutup; { const tg = $('#e-tg'); if (tg) tg.onclick = () => sheetTugasan(t.key); }
   const terima = (r, namaBaru) => {
-    D.tugas = r.tugas; D.pilihan = r.pilihan; ATR.clear();
+    D.tugas = r.tugas; D.pilihan = r.pilihan; if (r.jadwal) D.jadwal = r.jadwal; ATR.clear();
     if (lama && namaBaru !== lama.nama) D.unggahan.forEach(u => { if (u.key === lama.key) { u.key = lama.role + '|' + namaBaru; u.pekerjaan = namaBaru; } });
   };
   $('#e-sv').onclick = async () => {
@@ -1713,7 +1715,7 @@ function sheetJadwal(tglAwal) {
   const pil = D.pilihan || { grup: [], dok: [] };
   const iso = tglAwal || tglIso(hari0(1));
   bukaSheet(`<div class="igb"><button class="igx" id="jx" type="button">Batal</button><h2>Tugas tambahan</h2><button class="igs" id="js" type="button">Simpan</button></div>
-    <p class="mut" style="margin:8px 0 0;font-size:12px">Di luar jadwal rutin. Tersimpan ke tab Jadwal, pengingat email dikirim otomatis.</p>
+    <p class="mut" style="margin:8px 0 0;font-size:12px">Di luar jadwal rutin. Tersimpan ke tab Jadwal. Pengingat email ${(D.setelan.ingat || {}).aktif ? 'aktif' : 'sedang dimatikan'}.</p>
     <table class="tf"><tbody>
     <tr><th><label for="jt">Tanggal</label></th><td><input id="jt" type="date" value="${iso}"></td></tr>
     <tr><th><label for="jp">Peran</label></th><td><select id="jp" class="tf-s">${Object.entries(P).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></td></tr>
@@ -1733,7 +1735,7 @@ function sheetJadwal(tglAwal) {
     const p = { tanggal: $('#jt').value, role: $('#jp').value, grup: $('#jg').value, dokumen: $('#jd').value, batas: $('#jb').value.replace(':', '.'), ingat: $('#ji').value, catatan: $('#jc').value.trim() };
     if (!p.tanggal) return toast('Isi tanggal dulu.'); if (!p.grup && !p.dokumen) return toast('Pilih kelompok atau dokumen.');
     $('#js').disabled = true; $('#js').textContent = '…';
-    try { D.jadwal = await call('adminTambahJadwal', p); tutup(); S.tab = 'agenda'; S.mode = 'hari'; S.tgl = p.tanggal; render(); toast('Tersimpan. Pengingat email aktif.'); }
+    try { D.jadwal = await call('adminTambahJadwal', p); tutup(); S.tab = 'agenda'; S.mode = 'hari'; S.tgl = p.tanggal; render(); toast('Tugas tambahan tersimpan.'); }
     catch (e) { toast(e.message); $('#js').disabled = false; $('#js').textContent = 'Simpan'; }
   };
 }
