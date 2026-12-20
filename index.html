@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="ka-versi" content="142">
+<meta name="ka-versi" content="144">
 <meta name="ka-tanggal" content="2026-12-20">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Kartu Approval (pratinjau)</title>
@@ -467,6 +467,7 @@ details.ux-row summary>svg{color:var(--mut);flex:none}details[open].ux-row summa
 .apbar #smb-hp{flex:none;color:#B42318;padding:0 11px}
 .sab{margin:10px 0 4px}.sab .smk{margin:8px 2px 0}.sab .smk[hidden]{display:none}.ag [hidden]{display:none!important}
 .sar{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:9px 14px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left}.sar:last-child{border-bottom:0}.sar>span:first-child{flex:1;min-width:0}.sar b{display:block;font-size:14px;font-weight:600;line-height:1.35}.sar small{display:block;font-size:12.5px;color:var(--mut)}.sar small em{font-style:normal;color:#B42318}.sar .chip{flex:none}
+.rkm.inh .rkp1{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;line-height:15px;font-weight:700;letter-spacing:.4px;color:#fff!important}.rkm.inh .rkt,.rkm.inh .rkt b,.rkm.inh .rkt span{color:#fff!important}#app .hd:has(.rkp1){padding-top:calc(var(--st,0px) + 6px)!important}
 .temx{margin:0;background:#EDF1F7;border-radius:12px;padding:3px;display:flex}.temx button{flex:1;height:38px;font-size:14px;border:0;border-radius:10px;background:none;color:#475569;font-weight:600}.temx button.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(7,30,73,.18)}
 html.malam{--mut:#1E2739;--line:#B4BAC7;--bg:#8C909B;--card:#D6DAE2;--no:#2C364B;--nob:#F0F2F5;--bF7F9FC:#C7CCD7;--bE8F0FE:#C7CCD7;--bFFF:#D6DAE2}
 html.malam,html.malam body{background-color:var(--navy)}
@@ -826,6 +827,8 @@ html.malam .sar{border:0;border-bottom:1px solid var(--line);background-color:tr
 html.malam .sar:last-child{border-bottom:0}
 html.malam .sar small{color:var(--mut)}
 html.malam .sar small em{color:#B42318}
+html.malam .rkm.inh .rkp1{color:#fff!important}
+html.malam .rkm.inh .rkt,html.malam .rkm.inh .rkt b,html.malam .rkm.inh .rkt span{color:#fff!important}
 html.malam .temx{background-color:#C7CCD7}
 html.malam .temx button{border:0;background-color:transparent;color:#1E2739}
 html.malam .temx button.on{background-color:#D6DAE2;color:var(--navy);box-shadow:0 1px 3px rgba(7,30,73,.18)}
@@ -1918,7 +1921,7 @@ function vAgenda(h, b) {
     mini.innerHTML = (rk.dataset.n ? `<b>${esc(rk.dataset.p)}%</b><span>${esc(rk.dataset.n)} · ${esc(rk.dataset.rk)}</span>` : `<span>${esc(rk.dataset.rk)}</span>`);
     mini.onclick = () => b.scrollTo({ top: 0, behavior: 'smooth' });
     const hs = app.querySelector('header.hd .sp');
-    if (hs) { mini.classList.add('inh'); const pr = Math.max(0, Math.min(100, +rk.dataset.p || 0)); mini.innerHTML = `${rk.dataset.n && h.querySelector('.sp.kos') ? `<span class="rkt rkb"><b>${esc(rk.dataset.p)}%</b><span>${esc(rk.dataset.n)} dokumen</span></span>` : `<span class="rkt">${rk.dataset.n ? `<b>${esc(rk.dataset.p)}%</b> ${esc(rk.dataset.n)} · ` : ''}${esc(rk.dataset.rk)}</span>`}<i class="rkg"><i style="width:${pr}%"></i></i>`; const ks = hs.closest('.row') && hs.closest('.row').querySelector('.sp.kos'); if (ks) ks.appendChild(mini); else (hs.closest('.row') || hs).after(mini); } else app.appendChild(mini);
+    if (hs) { mini.classList.add('inh'); const pr = Math.max(0, Math.min(100, +rk.dataset.p || 0)); const prN = h.querySelector('.sp.kos') ? `<span class="rkp1">${esc(String(PERAN[D.me.role === 'ka' && S.as !== 'semua' ? S.as : D.me.role] || '').toUpperCase())}</span>` : ''; mini.innerHTML = `${prN}${rk.dataset.n && h.querySelector('.sp.kos') ? `<span class="rkt rkb"><b>${esc(rk.dataset.p)}%</b><span>${esc(rk.dataset.n)} dokumen</span></span>` : `<span class="rkt">${rk.dataset.n ? `<b>${esc(rk.dataset.p)}%</b> ${esc(rk.dataset.n)} · ` : ''}${esc(rk.dataset.rk)}</span>`}<i class="rkg"><i style="width:${pr}%"></i></i>`; const ks = hs.closest('.row') && hs.closest('.row').querySelector('.sp.kos'); if (ks) ks.appendChild(mini); else (hs.closest('.row') || hs).after(mini); } else app.appendChild(mini);
     mini.classList.add('on');
   }
 }
@@ -2710,7 +2713,7 @@ function menuTugas(xs, fol) {
     ${fol ? B('mn-ed', svg('pen', 19), 'Ubah nama folder') : B('mn-ed', svg('pen', 19), 'Edit', 'Nama, jadwal, batas jam, petugas')}
     ${kunci ? '' : mati ? (!fol && t.naKelompok ? '' : B('mn-on', svg('on', 19), 'Aktifkan lagi', 'Muncul lagi di Agenda petugas')) : hidup.length ? B('mn-off', svg('off', 19), 'Nonaktifkan sementara', 'Aktif lagi sendiri sesuai tanggal') + B('mn-ar', svg('folder', 19), 'Arsipkan', fol ? 'Foldernya pindah ke _ARSIP di Drive' : 'Sampai kamu aktifkan lagi') : B('mn-on', svg('on', 19), 'Aktifkan lagi', 'Muncul lagi di Agenda petugas')}
     ${t.folderUrl ? B('mn-dr', svg('ext', 19), 'Buka folder di Drive') : ''}
-    ${B('mn-hp', svg('trash', 19), 'Hapus dari daftar', 'File dan riwayat lama tetap ada', true)}</div>
+    ${B('mn-hp', svg('trash', 19), 'Hapus dari daftar', 'Foldernya pindah ke TONG SAMPAH di Drive', true)}</div>
     ${kunci ? '<p class="mut" style="font-size:12.5px;margin:10px 2px 0">Perannya sedang diarsipkan. Aktifkan perannya dulu di Editor › Pengguna.</p>' : !fol && t.naKelompok ? '<p class="mut" style="font-size:12.5px;margin:10px 2px 0">Dokumen ini ikut diarsipkan bersama foldernya. Aktifkan lewat menu foldernya.</p>' : ''}`, 'Opsi ' + nm);
   const on = (id, f) => { const x = sh.querySelector('#' + id); if (x) x.onclick = f; };
   on('mn-ed', () => fol ? gantiKelompok(t.role, t.grup) : sheetEdit(t.key)); on('mn-on', () => arsipBanyak(xs.filter(x => x.nonaktif), true));
@@ -2720,13 +2723,13 @@ function menuTugas(xs, fol) {
 function hapusBanyak(semua) {
   const xs = semua.filter(t => !t.khusus), n = xs.length; if (!n) return toast('Tugas khusus dihapus lewat Per tanggal, bagian "Tambahan dari Ka SPPG".');
   const sh = bukaSheet(`<h2 style="margin:4px 0 6px;font-size:20px">Hapus ${n === 1 ? 'dokumen ini' : n + ' dokumen'}?</h2><div class="card lst" style="max-height:200px;overflow-y:auto;margin-top:10px">${xs.map(t => `<div class="li" style="padding:8px 12px"><span class="sp"><b style="font-size:14px">${esc(t.nama)}</b><small>${esc(t.grup.replace(/^[A-Z]\.\s*/, ''))} · ${esc(PERAN_PENDEK[t.role] || t.role)}</small></span></div>`).join('')}</div>
-    <p style="font-size:14px;margin:12px 2px 0">Tugas dan jadwalnya hilang dari aplikasi dan <b>tidak bisa dikembalikan</b> dengan satu ketukan. File di Drive dan riwayat kirimannya tetap ada; folder dokumennya diberi awalan _ARSIP.</p><p class="mut" style="font-size:12.5px;margin:6px 2px 0">Kalau mungkin dipakai lagi, pilih Arsipkan saja.</p>
+    <p style="font-size:14px;margin:12px 2px 0">Tugas dan jadwalnya hilang dari aplikasi dan <b>tidak bisa dikembalikan</b> dengan satu ketukan. File di Drive dan riwayat kirimannya tetap ada; foldernya pindah ke <b>_ARSIP › TONG SAMPAH</b>.</p><p class="mut" style="font-size:12.5px;margin:6px 2px 0">Kalau mungkin dipakai lagi, pilih Arsipkan saja.</p>
     ${semua.length > n ? `<p class="mut" style="font-size:12.5px;margin:6px 2px 0">${semua.length - n} tugas khusus tidak ikut dihapus.</p>` : ''}
     <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px"><button class="btn ghost" id="hp-x" type="button">Batal</button><button class="btn red" id="hp-ok" type="button">Hapus ${n === 1 ? '' : n}</button></div>`, 'Hapus dokumen');
   sh.querySelector('#hp-x').onclick = tutup;
-  sh.querySelector('#hp-ok').onclick = async e => { const bt = e.currentTarget, terima = r => { D.tugas = r.tugas; D.pilihan = r.pilihan; }, keys = xs.map(t => t.key); bt.disabled = true; bt.textContent = 'Menghapus…';
+  sh.querySelector('#hp-ok').onclick = async e => { let gl = ''; const bt = e.currentTarget, terima = r => { D.tugas = r.tugas; D.pilihan = r.pilihan; if (r.drive) gl = r.drive; }, keys = xs.map(t => t.key); bt.disabled = true; bt.textContent = 'Menghapus…';
     const selesai = () => { keys.forEach(k => { if (!D.tugas.some(t => t.key === k)) PILT.delete(k); }); ATR.clear(); tutup(); render(); };
-    try { try { terima(await call('adminHapusBanyak', keys)); } catch (er) { if (!/Aksi tidak dikenal/.test(er.message)) throw er; for (const k of keys) terima(await call('adminHapusTugas', k)); } selesai(); toast(n + ' dokumen dihapus dari daftar.'); }
+    try { try { terima(await call('adminHapusBanyak', keys)); } catch (er) { if (!/Aksi tidak dikenal/.test(er.message)) throw er; for (const k of keys) terima(await call('adminHapusTugas', k)); } selesai(); toast(gl ? 'Terhapus dari daftar, tapi foldernya belum pindah: ' + gl : n + ' dokumen dihapus. Foldernya ada di TONG SAMPAH.'); }
     catch (er) { selesai(); toast(er.message); } };
 }
 /* ---------- v142: Agenda: cari & saring menurut status (belum dikirim, menunggu periksa, dikembalikan, selesai) ---------- */
@@ -2949,7 +2952,7 @@ function vAdmin(h, b) {
         <div style="width:100%;margin-top:6px">${f.link ? `<div class="row" style="gap:8px;margin:4px 0"><span class="sp" style="font-size:14px">${svg('link', 13)} ${esc(f.link)}</span><button class="ux-bt" data-cb="${i}|*link">Cabut</button></div>` : ''}${f.orang.map(o => `<div class="row" style="gap:8px;margin:4px 0"><span class="sp" style="font-size:14px;word-break:break-all">${esc(o.email)} <span class="nab">${esc(o.akses)}</span>${o.tim ? '<span class="nab" style="background:#FFF1CC;color:#6B4A00">Petugas</span>' : ''}</span><button class="ux-bt" data-cb="${i}|${esc(o.email)}">Cabut</button></div>`).join('')}</div></div>`).join('')}</div>` : `<div class="pvw" style="margin-top:10px">${svg('ok', 14)} Aman. ${P.akses.dicek} folder hanya bisa dibuka akunmu.</div>`) : '';
     b.innerHTML = `<div style="padding:12px 16px">
       <div class="card" style="margin-bottom:12px;background:var(--bF7F9FC,#F7F9FC)"><b style="font-size:15px">Tiga aturan kelola</b>
-        <div style="font-size:14px;margin-top:8px;line-height:1.5">${svg('arsip', 14)} <b>Jangan hapus, arsipkan.</b> Hapus dokumen hanya memberi awalan "_ARSIP" di Drive. Unggahan yang dibatalkan dan file dikembalikan yang sudah lama dipindah ke folder sendiri, tidak dibuang.<br>${svg('pintu', 14)} <b>Satu pintu.</b> Tambah, ubah, dan arsipkan lewat aplikasi ini. Kalau ada yang diubah langsung di Drive, pemeriksaan di bawah akan menemukannya.<br>${svg('lock', 14)} <b>Drive hanya untuk Kepala.</b> Petugas cukup unggah lewat aplikasi, tidak perlu akses folder Drive.</div></div>
+        <div style="font-size:14px;margin-top:8px;line-height:1.5">${svg('arsip', 14)} <b>Jangan hapus, arsipkan.</b> Dokumen yang dihapus dan unggahan yang dibatalkan pindah ke folder <b>_ARSIP › TONG SAMPAH</b> di Drive, tidak benar-benar terhapus. File dikembalikan yang sudah lama dipindah ke folder sendiri, tidak dibuang.<br>${svg('pintu', 14)} <b>Satu pintu.</b> Tambah, ubah, dan arsipkan lewat aplikasi ini. Kalau ada yang diubah langsung di Drive, pemeriksaan di bawah akan menemukannya.<br>${svg('lock', 14)} <b>Drive hanya untuk Kepala.</b> Petugas cukup unggah lewat aplikasi, tidak perlu akses folder Drive.</div></div>
       ${kotak('Cocokkan aplikasi dengan Drive', 'Mencari folder yang namanya diubah di Drive, folder yang terhapus, subfolder yang belum ada, dan subfolder yang dibuat langsung di Drive.', 'pk-d', hD)}
       ${kotak('Siapa yang bisa membuka folder Drive', 'Menampilkan orang selain akunmu yang punya akses ke folder arsip, serta folder yang dibagikan lewat link.', 'pk-a', hA)}
       ${kotak('Rapikan folder _DIKEMBALIKAN', 'File yang dikembalikan lebih dari 30 hari dipindah ke subfolder "_LAMA". Berjalan otomatis tiap hari; tombol ini untuk menjalankannya sekarang.', 'pk-r', P.rapi != null ? `<div class="pvw" style="margin-top:10px">${P.rapi} file dipindah ke _LAMA.</div>` : '')}</div>`;
