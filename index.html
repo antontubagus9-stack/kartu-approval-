@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="ka-versi" content="141">
+<meta name="ka-versi" content="142">
 <meta name="ka-tanggal" content="2026-12-20">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Kartu Approval (pratinjau)</title>
@@ -465,6 +465,8 @@ details.ux-row summary>svg{color:var(--mut);flex:none}details[open].ux-row summa
 .smk{display:flex;justify-content:space-between;align-items:center;margin:8px 2px -8px;font-size:12.5px;font-weight:600;color:var(--ink)}.smk button{border:0;background:none;color:var(--navy);font:inherit;font-size:12.5px;font-weight:600;padding:6px 4px}
 .mnl{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}.mno{display:flex;align-items:center;gap:14px;width:100%;min-height:54px;padding:8px 14px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left}.mno:last-child{border-bottom:0}.mno svg{flex:none}.mno span{flex:1;min-width:0}.mno b{display:block;font-size:15px;font-weight:600}.mno small{display:block;font-size:12.5px;color:var(--mut)}.mno.mrh,.mno.mrh b{color:#B42318}
 .apbar #smb-hp{flex:none;color:#B42318;padding:0 11px}
+.sab{margin:10px 0 4px}.sab .smk{margin:8px 2px 0}.sab .smk[hidden]{display:none}.ag [hidden]{display:none!important}
+.sar{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:9px 14px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left}.sar:last-child{border-bottom:0}.sar>span:first-child{flex:1;min-width:0}.sar b{display:block;font-size:14px;font-weight:600;line-height:1.35}.sar small{display:block;font-size:12.5px;color:var(--mut)}.sar small em{font-style:normal;color:#B42318}.sar .chip{flex:none}
 .temx{margin:0;background:#EDF1F7;border-radius:12px;padding:3px;display:flex}.temx button{flex:1;height:38px;font-size:14px;border:0;border-radius:10px;background:none;color:#475569;font-weight:600}.temx button.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(7,30,73,.18)}
 html.malam{--mut:#1E2739;--line:#B4BAC7;--bg:#8C909B;--card:#D6DAE2;--no:#2C364B;--nob:#F0F2F5;--bF7F9FC:#C7CCD7;--bE8F0FE:#C7CCD7;--bFFF:#D6DAE2}
 html.malam,html.malam body{background-color:var(--navy)}
@@ -820,6 +822,10 @@ html.malam .mno:last-child{border-bottom:0}
 html.malam .mno small{color:var(--mut)}
 html.malam .mno.mrh,html.malam .mno.mrh b{color:#B42318}
 html.malam .apbar #smb-hp{color:#B42318}
+html.malam .sar{border:0;border-bottom:1px solid var(--line);background-color:transparent;color:var(--ink)}
+html.malam .sar:last-child{border-bottom:0}
+html.malam .sar small{color:var(--mut)}
+html.malam .sar small em{color:#B42318}
 html.malam .temx{background-color:#C7CCD7}
 html.malam .temx button{border:0;background-color:transparent;color:#1E2739}
 html.malam .temx button.on{background-color:#D6DAE2;color:var(--navy);box-shadow:0 1px 3px rgba(7,30,73,.18)}
@@ -1455,15 +1461,15 @@ function sheetContoh(key, kembali) {
 }
 
 /* ---------- detail tugas + unggah ---------- */
-function sheetTugas(key) {
+function sheetTugas(key, dTgl) {
   const t = D.tugas.find(x => x.key === key); if (!t) return;
   if (t.nonaktif) return toast(t.nama + ' sedang nonaktif, tidak perlu diisi.');
   let s = statusTugas(t); const ups = unggahanTugas(key).filter(u => u.status !== 'Dibatalkan').slice(0, 3);
   const boleh = D.me.role === 'ka' || D.me.role === peranPada(t, new Date());
   /* Dokumen ini untuk tanggal berapa: pilihan jatuh tempo 14 hari ke belakang s.d. 14 hari ke depan */
   const hU = hari0(), R0 = aturan(t), opsiU = [];
-  if (skala(t)) for (let i = -14; i <= 14; i++) { const d = geserHari(hU, i); if (jatuhPada(R0, d) && !diArsip(t, d)) opsiU.push(d); }
-  const konteks = S.tab === 'agenda' && S.mode === 'hari' ? jangkar() : hU;
+  if (skala(t)) for (let i = Math.min(-14, dTgl ? Math.round((dTgl - hU) / 864e5) : 0); i <= 14; i++) { const d = geserHari(hU, i); if (jatuhPada(R0, d) && !diArsip(t, d)) opsiU.push(d); }
+  const konteks = dTgl || (S.tab === 'agenda' && S.mode === 'hari' ? jangkar() : hU);
   const defU = opsiU.find(d => +d === +konteks) || opsiU.filter(d => d <= hU).pop() || opsiU[0];
   if (defU) s = statusAgenda(t, defU); // status sama dengan yang tampil di Agenda untuk tanggal itu
   /* tanggal dokumen otomatis = tanggal yang sedang dibuka di Agenda (tanpa pilihan) */
@@ -1759,7 +1765,7 @@ function tabelJadwal(js) {
     <thead><tr><th>#</th><th>Tugas tambahan</th><th>Batas</th><th>Status</th></tr></thead><tbody>${baris.map(({ j, x }, i) => {
       const st = x ? (x.done ? (x.telat ? ['Telat', 'c-late'] : ['Sudah', 'c-ok']) : x.status === 'Dikembalikan' ? ['Perbaiki', 'c-late'] : ['Belum', 'c-no']) : [j.status, chipJ(j.status)];
       const sub = [D.me.role === 'ka' ? j.peran : '', x && x.nama !== j.judul ? j.judul.replace(/^[A-Z]\.\s*/, '') : '', j.catatan].filter(Boolean).join(' · ');
-      return `<tr ${x ? `data-k="${esc(x.key)}"` : ''} tabindex="0"><td class="n">${i + 1}</td><td><b>${esc(x ? x.nama : j.judul.replace(/^[A-Z]\.\s*/, ''))}</b><small>${esc(sub)}</small></td><td>${esc(j.batas)}</td><td>${S.edit && j.id ? `<button class="ib" data-hj="${esc(j.id)}" aria-label="Hapus jadwal ini" style="color:var(--late);width:32px;height:32px">${svg('trash', 16)}</button>` : `<span class="chip ${st[1]}">${esc(st[0])}</span>`}</td></tr>`; }).join('')}</tbody></table>`;
+      return `<tr ${x ? `data-k="${esc(x.key)}" data-b="${x.done ? (x.status === 'Menunggu' ? 'tunggu' : 'ok') : x.status === 'Dikembalikan' ? 'balik' : 'belum'}"` : ''} tabindex="0"><td class="n">${i + 1}</td><td><b>${esc(x ? x.nama : j.judul.replace(/^[A-Z]\.\s*/, ''))}</b><small>${esc(sub)}</small></td><td>${esc(j.batas)}</td><td>${S.edit && j.id ? `<button class="ib" data-hj="${esc(j.id)}" aria-label="Hapus jadwal ini" style="color:var(--late);width:32px;height:32px">${svg('trash', 16)}</button>` : `<span class="chip ${st[1]}">${esc(st[0])}</span>`}</td></tr>`; }).join('')}</tbody></table>`;
 }
 
 /* ---------- AGENDA: dokumen apa yang jatuh tempo kapan ---------- */
@@ -1904,6 +1910,7 @@ function vAgenda(h, b) {
   b.querySelectorAll('[data-ts]').forEach(x => x.onclick = e => { e.stopPropagation(); const k = x.dataset.ts; S.ts = { k, d: S.ts.k === k ? -S.ts.d : 1 }; render(); });
   b.querySelectorAll('[data-hj]').forEach(x => x.onclick = () => hapusJadwal(x));
   const sa = $('#mt'); if (sa) sa.onclick = () => { S.edit = true; render(); };
+  if (!S.edit) pasangSaring(b);
   const rk = b.querySelector('.ag .card[data-rk]');
   if (rk) {
     const mini = document.createElement('button');
@@ -2612,13 +2619,13 @@ function vApproval(h, b) {
 
 /* ---------- v141: Editor › Tugas › Semua: seluruh folder & dokumen tanpa melihat tanggal, bisa dipilih banyak ---------- */
 const TITIK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
-const PILT = new Set(); S.tm = 'semua'; S.ts = { q: '', f: 'semua', buka: {} };
+const PILT = new Set(); S.tm = 'semua'; S.smt = { q: '', f: 'semua', buka: {} };
 const tombolTm = () => `<div class="temx tmx" role="group" aria-label="Cara menampilkan tugas">${[['semua', 'Semua dokumen'], ['tgl', 'Per tanggal']].map(([k, l]) => `<button type="button" data-tmx="${k}" class="${S.tm === k ? 'on' : ''}" aria-pressed="${S.tm === k}">${l}</button>`).join('')}</div>`;
 const bindTm = b => b.querySelectorAll('[data-tmx]').forEach(x => x.onclick = () => { S.tm = x.dataset.tmx; PILT.clear(); render(); });
 const peranMati = r => (D.peranArsip || []).includes(r);
 const akhirIsi = t => { const u = unggahanTugas(t.key).find(u => u.status !== 'Dibatalkan'); return u ? u.waktu : ''; };
 function vSemuaTugas(b) {
-  const F = S.ts, kunciG = t => t.role + '|' + t.grup, dari = LAMA.dari || D.unggahanDari;
+  const F = S.smt, kunciG = t => t.role + '|' + t.grup, dari = LAMA.dari || D.unggahanDari;
   const all = D.tugas.filter(t => S.tr === 'semua' || t.role === S.tr);
   const SF = [['semua', 'Semua'], ['aktif', 'Aktif'], ['mati', 'Nonaktif'], ['kosong', 'Belum ada kiriman']], nf = (F.f !== 'semua') + (S.tr !== 'semua');
   b.innerHTML = `<div class="smt" style="padding:12px 16px">${tombolTm()}
@@ -2721,6 +2728,59 @@ function hapusBanyak(semua) {
     const selesai = () => { keys.forEach(k => { if (!D.tugas.some(t => t.key === k)) PILT.delete(k); }); ATR.clear(); tutup(); render(); };
     try { try { terima(await call('adminHapusBanyak', keys)); } catch (er) { if (!/Aksi tidak dikenal/.test(er.message)) throw er; for (const k of keys) terima(await call('adminHapusTugas', k)); } selesai(); toast(n + ' dokumen dihapus dari daftar.'); }
     catch (er) { selesai(); toast(er.message); } };
+}
+/* ---------- v142: Agenda: cari & saring menurut status (belum dikirim, menunggu periksa, dikembalikan, selesai) ---------- */
+S.sa = { q: '', f: 'semua', r: 'tgl' };
+const SA_ST = [['semua', 'Semua'], ['belum', 'Belum dikirim'], ['tunggu', 'Menunggu periksa'], ['balik', 'Dikembalikan'], ['ok', 'Selesai']];
+const SA_RT = () => [['tgl', S.mode === 'hari' ? 'Tanggal ini' : S.mode === 'minggu' ? 'Minggu ini' : 'Bulan ini'], ['7', '7 hari terakhir'], ['30', '30 hari terakhir']];
+const keranjang = l => ({ Sudah: 'ok', Disetujui: 'ok', Diperiksa: 'tunggu', Menunggu: 'tunggu', Perbaiki: 'balik', Dikembalikan: 'balik', Belum: 'belum', Telat: 'belum', Nanti: 'belum' }[l] || 'lain');
+/** Semua dokumen yang jatuh tempo dalam n hari terakhir + kiriman di luar jadwal (tugas khusus, bila perlu, hari libur). */
+function dataSaring(n) {
+  const z = hari0(), a = geserHari(z, 1 - n), fp = D.me.role === 'ka' ? S.as : 'semua', L = dataLaporan(a, z, fp), ada = new Set(), perKunci = new Map(); L.forEach(x => perKunci.has(x.t.key) ? perKunci.get(x.t.key).push(x) : perKunci.set(x.t.key, [x]));
+  semuaUnggahan().forEach(u => { const t = D.tugas.find(x => x.key === u.key); if (!t || u.status === 'Dibatalkan') return; if (skala(t) && (perKunci.get(t.key) || []).some(x => masukPeriode(u, awalPeriode(aturan(x.t), x.d), geserHari(x.d, 1)))) return; // sudah terwakili jatuh temponya if (fp !== 'semua' && t.role !== fp) return; if (D.me.role !== 'ka' && t.role !== D.me.role) return;
+    const d = new Date((u.untuk || tglIso(new Date(u.waktu))) + 'T00:00'); if (d < a || d > z) return; const k = t.key + '|' + tglIso(d); if (ada.has(k)) return; ada.add(k);
+    const s = unggahanTugas(t.key).find(x => x.status !== 'Dibatalkan' && (x.untuk || tglIso(new Date(x.waktu))) === tglIso(d)) || u;
+    L.push({ t, d, u: s, s: s.status === 'Disetujui' ? ['Sudah', 'c-ok', 3] : s.status === 'Dikembalikan' ? ['Perbaiki', 'c-late', 0] : ['Diperiksa', 'c-wait', 2] }); });
+  return L.sort((x, y) => y.d - x.d || x.s[2] - y.s[2] || x.t.nama.localeCompare(y.t.nama));
+}
+function pasangSaring(b) {
+  const F = S.sa, ag = b.querySelector('.ag'); if (!ag) return;
+  const st = ag.querySelector('.strip'), bar = document.createElement('div'), hasil = document.createElement('div'); bar.className = 'sab'; hasil.className = 'sal';
+  if (st) st.after(bar); else ag.prepend(bar); bar.after(hasil);
+  const isi = []; for (let e = hasil.nextElementSibling; e; e = e.nextElementSibling) isi.push(e);
+  const baris = isi.flatMap(e => [...(e.matches('[data-k]') ? [e] : e.querySelectorAll('[data-k]'))]).map(e => ({ e, b: e.dataset.b || keranjang((e.querySelector('.chip') || {}).textContent), n: (D.tugas.find(t => t.key === e.dataset.k) || {}) }));
+  const cocokQ = t => !F.q.trim() || ((t.nama || '') + ' ' + (t.grup || '')).toLowerCase().includes(F.q.trim().toLowerCase()), memo = {};
+  const ambil = r => r === 'tgl' ? baris : memo[r] || (memo[r] = dataSaring(+r).map(x => ({ x, b: keranjang(x.s[0]), n: x.t })));
+  const gambar = () => {
+    const nf = (F.f !== 'semua') + (F.r !== 'tgl'), nmF = [F.f !== 'semua' ? SA_ST.find(x => x[0] === F.f)[1] : '', F.r !== 'tgl' ? SA_RT().find(x => x[0] === F.r)[1] : ''].filter(Boolean).join(' · ');
+    const tb = bar.querySelector('#sa-f'); tb.className = nf ? 'on' : ''; tb.innerHTML = `${svg('filter', 18)}Saring${nf ? `<em>${nf}</em>` : ''}`; tb.setAttribute('aria-label', 'Saring' + (nf ? ', aktif: ' + nmF : ''));
+    const k = bar.querySelector('.smk'); k.hidden = !nf; k.querySelector('span').textContent = nmF;
+    const cocok = o => (F.f === 'semua' || o.b === F.f) && cocokQ(o.n), kosong = `<div class="card" style="padding:18px 16px;text-align:center;color:var(--mut);margin-top:8px">${F.f === 'balik' ? 'Tidak ada dokumen yang dikembalikan.' : 'Tidak ada dokumen yang cocok.'}</div>`;
+    if (F.r === 'tgl') {
+      let n = 0; baris.forEach(o => { o.e.hidden = !cocok(o); if (!o.e.hidden) n++; });
+      const aktif = F.f !== 'semua' || F.q.trim();
+      isi.forEach((e, i) => { if (e.matches('.lbl')) { const nx = isi[i + 1]; e.hidden = !!(aktif && nx && !nx.matches('.lbl') && ![...nx.querySelectorAll('[data-k]')].some(x => !x.hidden)); } else if (e.matches('[data-k]')) return; else { const rs = e.querySelectorAll('[data-k]'); e.hidden = !!(aktif && ![...rs].some(x => !x.hidden)); let no = 0; e.querySelectorAll('tr[data-k]:not([hidden]) td.n').forEach(td => { td.textContent = ++no; }); } });
+      hasil.innerHTML = aktif && !n ? kosong : ''; return;
+    }
+    isi.forEach(e => { e.hidden = true; });
+    const xs = ambil(F.r).filter(cocok), G = new Map(); xs.forEach(o => { const t = tglIso(o.x.d); G.has(t) ? G.get(t).push(o.x) : G.set(t, [o.x]); });
+    hasil.innerHTML = `<div class="sms"><span>${xs.length} dokumen</span></div>` + (xs.length ? [...G].map(([iso, L]) => `<div class="lbl smr">${iso === hariIni() ? 'Hari ini' : esc(L[0].d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }))}</div><div class="card smg">${L.map(x => `<button type="button" class="sar" data-sk="${esc(x.t.key)}" data-sd="${iso}"><span><b>${esc(x.t.nama)}</b><small>${esc([D.me.role === 'ka' && S.as === 'semua' ? PERAN_PENDEK[x.t.role] : '', x.t.grup.replace(/^[A-Z]\.\s*/, '')].filter(Boolean).join(' · '))}${x.s[0] === 'Perbaiki' && x.u && x.u.catatanPutus ? `<br><em>${esc(x.u.catatanPutus)}</em>` : ''}</small></span><span class="chip ${x.s[1]}">${x.s[0]}</span></button>`).join('')}</div>`).join('') : kosong);
+    hasil.querySelectorAll('[data-sd]').forEach(x => x.onclick = () => sheetTugas(x.dataset.sk, new Date(x.dataset.sd + 'T00:00')));
+  };
+  bar.innerHTML = `<div class="smq"><input id="sa-q" class="inp" type="search" placeholder="Cari dokumen" aria-label="Cari dokumen" autocomplete="off" value="${esc(F.q)}"><button type="button" id="sa-f" aria-haspopup="dialog"></button></div><div class="smk" hidden><span></span><button type="button" id="sa-r">Hapus saringan</button></div>`;
+  bar.querySelector('#sa-q').oninput = e => { F.q = e.target.value; gambar(); };
+  bar.querySelector('#sa-r').onclick = () => { F.f = 'semua'; F.r = 'tgl'; render(); };
+  bar.querySelector('#sa-f').onclick = () => {
+    let f = F.f, r = F.r; const hit = k => ambil(r).filter(o => (k === 'semua' || o.b === k) && cocokQ(o.n)).length;
+    const sh = bukaSheet(`<h2 style="margin:4px 0 12px;font-size:20px">Saring</h2><div class="lbl" style="margin-top:0">Status</div><div class="opt" id="sa-st"></div><div class="lbl">Rentang</div><div class="opt" id="sa-rt"></div><button class="btn" id="sa-ok" type="button" style="width:100%;margin-top:18px"></button>`, 'Saring');
+    const segar = () => { const T = (xs, v, a) => xs.map(([k, l]) => `<button type="button" data-${a}="${k}" class="${v === k ? 'on' : ''}" aria-pressed="${v === k}">${esc(l)}</button>`).join('');
+      sh.querySelector('#sa-st').innerHTML = T(SA_ST.map(([k, l]) => [k, l + ' · ' + hit(k)]), f, 'x1'); sh.querySelector('#sa-rt').innerHTML = T(SA_RT(), r, 'x2'); sh.querySelector('#sa-ok').textContent = 'Tampilkan ' + hit(f) + ' dokumen';
+      sh.querySelectorAll('[data-x1]').forEach(x => x.onclick = () => { f = x.dataset.x1; segar(); });
+      sh.querySelectorAll('[data-x2]').forEach(x => x.onclick = () => { r = x.dataset.x2; segar(); }); };
+    segar(); sh.querySelector('#sa-ok').onclick = () => { F.f = f; F.r = r; tutup(); render(); };
+  };
+  gambar();
+  if (F.r !== 'tgl') { const a = geserHari(hari0(), 1 - F.r); if (perluRiwayat(a) && !LAMA.jalan) muatRiwayat(a).then(() => { if (S.tab === 'agenda' && S.sa.r !== 'tgl' && !$('#sheet').innerHTML) render(); }).catch(e => toast('Riwayat lama belum bisa diambil: ' + e.message)); }
 }
 /* ---------- ADMIN ---------- */
 function vAdmin(h, b) {
