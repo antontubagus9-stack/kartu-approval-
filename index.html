@@ -2,8 +2,8 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="ka-versi" content="151">
-<meta name="ka-tanggal" content="2026-12-20">
+<meta name="ka-versi" content="153">
+<meta name="ka-tanggal" content="2026-12-20T20:30">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Kartu Approval (pratinjau)</title>
 <meta name="claude:search" content="Aplikasi HP Kartu Approval untuk mengunggah dokumen kerja dapur ke folder Google Drive, menyetujuinya, dan merekap per peran. Masuk dengan akun Google, lalu geser kartu folder atau pakai tabel pintar.">
@@ -904,7 +904,7 @@ const svg = (k, w) => `<svg ${w ? `width="${w}" height="${w}"` : ''} viewBox="0 
 /* ---------- jembatan server: Apps Script API + login Google ---------- */
 const CFG = Object.assign({ API_URL: '', CLIENT_ID: '' }, window.KA_CONFIG || {});
 const VERSI_APP = (document.querySelector('meta[name="ka-versi"]') || {}).content || ''; // v138: tampil di menu Akun & halaman masuk; naikkan bersama ka-tanggal tiap perubahan
-const TGL_APP = (() => { const d = new Date(((document.querySelector('meta[name="ka-tanggal"]') || {}).content || '') + 'T00:00'); return isNaN(d) ? '-' : d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }); })();
+const TGL_APP = (() => { const x = (document.querySelector('meta[name="ka-tanggal"]') || {}).content || '', d = new Date(x.length > 10 ? x : x + 'T00:00'); return isNaN(d) ? '-' : d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) + (x.length > 10 ? ', ' + x.slice(11, 16).replace(':', '.') + ' WIB' : ''); })(); // v152: dengan jam
 const TK = 'ka-idtoken', SK = 'ka-sesi', AK = 'ka-akun', BK = 'ka-merek';
 const baca = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
 const tulis = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -1619,6 +1619,7 @@ async function jalankanAntre() {
         if (RB.total < 2) toast('✓ Terkirim: ' + x.nama + ' · kode ' + (r.kode || x.p.kode) + (r.status === 'Menunggu' ? ' · menunggu ACC' : ''));
         if (!$('#sheet').innerHTML) render();
       } catch (e) {
+        if (/Sedang pindah folder/.test(e.message)) { if (!x.tunggu) { x.tunggu = true; toast('Sedang pindah folder. File aman di HP, dikirim otomatis beberapa menit lagi.'); } await new Promise(ok => setTimeout(ok, 30000)); continue; }
         x.coba = (x.coba || 0) + 1;
         if (/AUTH|terdaftar|bukan milik|tidak ditemukan|Link harus/i.test(e.message) || x.coba >= 4) { x.gagal = true; x.pesan = e.message; toast('Gagal mengirim ' + x.nama + ': ' + e.message); }
         else await new Promise(ok => setTimeout(ok, 4000 * x.coba));
@@ -2634,12 +2635,32 @@ const peranMati = r => (D.peranArsip || []).includes(r);
 const akhirIsi = t => { const u = unggahanTugas(t.key).find(u => u.status !== 'Dibatalkan'); return u ? u.waktu : ''; };
 /* ---------- v146: Editor › Tahun (siapkan tahun baru / buat ulang) ---------- */
 const tungguMs = ms => new Promise(r => setTimeout(r, ms));
+/* v153: alasan, ketik tahun, dan kode email. Dipakai "mulai/buat ulang" dan "kembali ke folder lama". */
+const formSah = (F, B, mati) => `<label class="lbl" for="th-al" style="display:block;margin-top:14px">Alasan</label><textarea id="th-al" class="inp" rows="2" maxlength="300" placeholder="Minimal 10 huruf, tersimpan di Riwayat" ${mati ? 'disabled' : ''}>${esc(F.al || '')}</textarea>
+      <label class="lbl" for="th-k" style="display:block;margin-top:12px">Ketik ${esc(B)} untuk memastikan</label><input id="th-k" class="inp" inputmode="numeric" maxlength="4" autocomplete="off" value="${esc(F.k || '')}" ${mati ? 'disabled' : ''}>
+      <label class="lbl" for="th-kd" style="display:block;margin-top:12px">Kode dari email dapur</label><div style="display:flex;gap:8px;align-items:stretch"><input id="th-kd" class="inp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 angka" style="flex:1;min-width:0" ${mati ? 'disabled' : ''}><button class="ux-bt" id="th-kk" type="button" style="flex:none;min-height:46px;padding:0 16px;border-radius:12px" ${mati ? 'disabled' : ''}>${F.ke ? 'Kirim ulang' : 'Kirim kode'}</button></div><div class="mut" id="th-ks" role="status" style="font-size:12.5px;margin:6px 2px 0">${F.ke ? 'Dikirim ke ' + esc(F.ke) + '. Berlaku 10 menit.' : ''}</div>`;
+function pasangSah(F, B, mode, boleh, isiP) {
+  const al = $('#th-al'), k = $('#th-k'), kd = $('#th-kd'), kk = $('#th-kk'), go = $('#th-go'), ks = $('#th-ks');
+  const siap = () => { F.al = al.value; F.k = k.value; go.disabled = !(boleh() && al.value.trim().length >= 10 && k.value.trim() === B && /^\d{6}$/.test(kd.value.trim())); };
+  al.oninput = k.oninput = kd.oninput = siap; siap();
+  kk.onclick = async () => { kk.disabled = true; ks.textContent = 'Mengirim kode…';
+    try { const r = await call0('adminTahunKode', { mode, B }); F.ke = r.ke; ks.textContent = 'Dikirim ke ' + r.ke + '. Berlaku ' + r.menit + ' menit. Kalau tidak ada, cek folder Spam.'; kk.textContent = 'Kirim ulang'; kd.focus(); }
+    catch (e) { ks.textContent = /tidak dikenal/i.test(e.message) ? 'Pasang Code.gs V37 di Apps Script dulu.' : e.message; }
+    kk.disabled = false; };
+  go.onclick = async () => { const tulisan = go.textContent; go.disabled = true; go.textContent = 'Memulai…';
+    try { await call0('adminTahunJalan', Object.assign({ mode, ketik: k.value.trim(), alasan: al.value.trim(), kode: kd.value.trim() }, isiP())); }
+    catch (e) { let jalan = false; if (/Tidak tersambung/.test(e.message)) for (let i = 0; i < 4 && !jalan; i++) { await tungguMs(4000); try { jalan = !!(await call0('adminTahunCek')).berjalan; } catch (e2) {} }
+      if (!jalan) { if (!go.isConnected) return; go.textContent = tulisan; ks.textContent = e.message; toast(e.message); siap(); return; } }
+    jalankanTahun({ lanjut: true }, B, mode); };
+  return siap;
+}
 async function vTahun(b) {
   const T = S.th || (S.th = {}), isi = (h, drive) => { b.innerHTML = `<div style="padding:12px 16px">${h}${drive ? kartuDrive() : ''}</div>`; const x = $('#th-dr'); if (x) x.onclick = muatDrive; };
   const kartuDrive = () => `<div class="lbl" style="margin:18px 2px 6px">Google Drive sistem</div>` + (S.dr ? `<div class="ux-list">${S.dr.map(l => `<a class="ux-row" href="${esc(l.url)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">${svg({ folder: 'folder', sheet: 'tabel', kode: 'gear' }[l.jenis] || 'tabel', 20)}<span class="sp"><b style="white-space:normal">${esc(l.nama)}</b><small style="white-space:normal">${esc(l.ket)}</small></span>${svg('ext', 18)}</a>`).join('')}</div><p class="mut" style="font-size:12.5px;margin:8px 4px 0">Terbuka kalau Google di perangkat ini masuk dengan akun dapur. Jangan hapus atau pindahkan apa pun dari sana.</p>` : `<button class="btn ghost" id="th-dr" type="button">Tampilkan folder dan file sistem</button>`);
-  const muatDrive = async () => { const x = $('#th-dr'); x.disabled = true; x.textContent = 'Memuat…'; try { S.dr = await call('adminTautanDrive'); } catch (e) { toast(/tidak dikenal/i.test(e.message) ? 'Pasang Code.gs V35 di Apps Script dulu.' : e.message); } if (S.tab === 'admin' && S.atab === 'tahun') { const y = ($('#bd') || {}).scrollTop; render(); const bd = $('#bd'); if (bd) bd.scrollTop = y; } };
+  const muatDrive = async () => { const x = $('#th-dr'); x.disabled = true; x.textContent = 'Memuat…'; try { S.dr = await call('adminTautanDrive'); } catch (e) { toast(/tidak dikenal/i.test(e.message) ? 'Pasang Code.gs V37 di Apps Script dulu.' : e.message); } if (S.tab === 'admin' && S.atab === 'tahun') { const y = ($('#bd') || {}).scrollTop; render(); const bd = $('#bd'); if (bd) bd.scrollTop = y; } };
   if (!T.cek) {
-    isi(T.galat ? `<div class="card"><b>${/tidak dikenal/i.test(T.galat) ? 'Server belum diperbarui' : 'Belum bisa dibuka'}</b><div class="mut" style="font-size:14px;margin-top:4px">${/tidak dikenal/i.test(T.galat) ? 'Pasang Code.gs V35 di Apps Script dulu, lalu buka halaman ini lagi.' : esc(T.galat)}</div><button class="btn ghost" id="th-ul" style="margin-top:12px">Coba lagi</button></div>` : `<div class="card mut" style="font-size:14px">Memeriksa folder tahun di Drive…</div>`);
+    const utama = /akun utama/.test(T.galat || ''); if (utama) { isi(`<div class="card"><b>Hanya untuk akun utama dapur</b><div class="mut" style="font-size:14px;margin-top:4px">Mulai tahun dan buat ulang folder hanya bisa dilakukan dari akun Google dapur.</div></div>`, true); return; }
+    isi(T.galat ? `<div class="card"><b>${/tidak dikenal/i.test(T.galat) ? 'Server belum diperbarui' : 'Belum bisa dibuka'}</b><div class="mut" style="font-size:14px;margin-top:4px">${/tidak dikenal/i.test(T.galat) ? 'Pasang Code.gs V37 di Apps Script dulu, lalu buka halaman ini lagi.' : esc(T.galat)}</div><button class="btn ghost" id="th-ul" style="margin-top:12px">Coba lagi</button></div>` : `<div class="card mut" style="font-size:14px">Memeriksa folder tahun di Drive…</div>`);
     if (T.galat) { $('#th-ul').onclick = () => { T.galat = ''; render(); }; return; }
     if (T.muat) return; T.muat = true;
     try { T.cek = await call('adminTahunCek'); T.uji = T.cek.ujiOk; T.tidak = new Set(T.cek.grup.filter(g => g.uji).map(g => g.id)); } catch (e) { T.galat = e.message; }
@@ -2649,15 +2670,25 @@ async function vTahun(b) {
   const B = T.mode === 'ulang' ? C.kini : T.thn, judul = (n, t) => `<div class="lbl" style="margin:16px 2px 6px">${n}. ${t}</div>`;
   const kini = `<div class="card"><div class="row"><span class="sp"><small class="mut" style="font-size:12.5px">Folder yang sedang dipakai</small><b style="display:block;font-size:18px">${esc(C.kini || 'Tidak ketemu')}</b></span>${C.url ? `<a class="ux-bt" href="${esc(C.url)}" target="_blank" rel="noopener" style="text-decoration:none;display:grid;place-items:center">Buka di Drive</a>` : ''}</div></div>`;
   if (C.berjalan) {
-    isi(`${kini}<div class="card" style="margin-top:12px"><b>Proses ${esc(C.berjalan.B)} belum selesai</b><div class="mut" style="font-size:14px;margin-top:4px">Terhenti di tengah jalan. Datanya aman, tinggal dilanjutkan dari langkah terakhir.</div><button class="btn" id="th-lj" style="margin-top:12px">Lanjutkan</button></div>`);
-    $('#th-lj').onclick = () => jalankanTahun({ lanjut: true }, C.berjalan.B, C.berjalan.mode); return;
+    isi(`${kini}<div class="card" style="margin-top:12px"><b>${C.berjalan.mode === 'batal' ? 'Sedang kembali ke folder lama' : 'Sedang menyiapkan folder ' + esc(C.berjalan.B)}</b><div class="mut" style="font-size:14px;margin-top:4px">Server mengerjakannya sendiri, aplikasi boleh ditutup. Sementara itu tim belum bisa mengirim dokumen.</div><button class="btn" id="th-lj" style="margin-top:12px">Lihat kemajuan</button></div>`);
+    $('#th-lj').onclick = () => jalankanTahun({ lanjut: true, paksa: true }, C.berjalan.mode === 'batal' ? C.berjalan.L : C.berjalan.B, C.berjalan.mode); return;
   }
   if (C.masalah.length) { isi(`${kini}<div class="card" style="margin-top:12px"><b style="color:var(--late)">Belum bisa diproses</b>${C.masalah.map(m => `<div style="font-size:14px;margin-top:6px">${esc(m)}</div>`).join('')}<button class="btn ghost" id="th-ul" style="margin-top:12px">Periksa lagi</button></div>`); $('#th-ul').onclick = () => { S.th = null; render(); }; return; }
   if (!T.mode) {
     const pil = (m, ik, j, k, mati) => `<button type="button" class="ux-row" data-th="${m}" ${mati ? 'disabled style="opacity:.5"' : ''}>${svg(ik, 22)}<span class="sp"><b style="white-space:normal">${j}</b><small style="white-space:normal">${k}</small></span>${svg('kanan', 18)}</button>`;
     isi(`${kini}<div class="ux-list" style="margin-top:12px">${pil('baru', 'folder', 'Siapkan tahun baru', 'Pilih ' + (thn.length > 1 ? esc(thn[0].t) + ' sampai ' + esc(thn[thn.length - 1].t) : esc(C.usul)) + '. Folder ' + esc(C.kini) + ' jadi arsip.', !thn.some(x => !x.ada))}${pil('ulang', 'reload', 'Buat ulang ' + esc(C.kini), 'Kalau folder ' + esc(C.kini) + ' bermasalah. Yang lama disimpan sebagai "' + esc(C.kini) + ' (LAMA)".')}</div>
-      <p class="mut" style="font-size:12.5px;margin:10px 4px 0">Tidak ada file atau riwayat yang dihapus.</p>`, true);
-    b.querySelectorAll('[data-th]').forEach(x => x.onclick = () => { T.mode = x.dataset.th; render(); }); return;
+      <p class="mut" style="font-size:12.5px;margin:10px 4px 0">Tidak ada file atau riwayat yang dihapus.</p>${C.batal ? `<div class="card" style="margin-top:14px"><b>${C.batal.mode === 'ulang' ? 'Folder ' + esc(C.batal.B) + ' dibuat ulang' : 'Tahun ' + esc(C.batal.B) + ' dimulai'} ${esc(tglPindah(C.batal.tgl))}</b><div class="mut" style="font-size:14px;margin-top:4px">Masih bisa dibatalkan ${C.batal.hari} hari lagi, sampai ${esc(tglPindah(C.batal.sampai))}.</div><button class="btn ghost" id="th-bt" style="margin-top:12px">Kembali ke folder lama</button></div>` : ''}`, true);
+    if (C.batal) $('#th-bt').onclick = () => { T.mode = 'batal'; T.F = {}; render(); };
+    b.querySelectorAll('[data-th]').forEach(x => x.onclick = () => { T.mode = x.dataset.th; T.F = {}; render(); }); return;
+  }
+  const F = T.F || (T.F = {});
+  if (T.mode === 'batal') {
+    const X = C.batal;
+    isi(`<button type="button" class="ux-bt" id="th-bk">‹ Kembali</button><h2 style="font-size:18px;margin:12px 2px 8px">Kembali ke folder lama</h2>
+    <div class="card"><div style="font-size:14px;line-height:1.5">Folder <b>${esc(X.L)}</b> yang lama dipakai lagi, lengkap dengan tabel dan riwayatnya. Folder yang sekarang diganti nama jadi <b>${esc(X.B)} (DIBATALKAN)</b>.${X.sesudah ? ` ${X.sesudah} kiriman yang masuk setelah pindah tetap tercatat.` : ''}</div><div style="font-size:14px;line-height:1.5;margin-top:8px;color:var(--late)">Dokumen yang ditambah atau diubah di Editor sejak ${esc(tglPindah(X.tgl))} ikut kembali ke susunan lama. Salinannya ada di folder cadangan.</div>
+      ${formSah(F, C.kini)}
+      <button class="btn" id="th-go" style="margin-top:14px" disabled>Kembali ke folder lama</button></div>`);
+    $('#th-bk').onclick = () => { T.mode = ''; render(); }; pasangSah(F, C.kini, 'batal', () => true, () => ({})); return;
   }
   const bawa = C.grup.filter(g => !T.tidak.has(g.id)), peran = [...new Set(C.grup.map(g => g.role))];
   isi(`<button type="button" class="ux-bt" id="th-bk">‹ Kembali</button><h2 style="font-size:18px;margin:12px 2px 0">${T.mode === 'ulang' ? 'Buat ulang ' + esc(B) : 'Siapkan tahun baru ' + esc(B)}</h2>
@@ -2668,46 +2699,45 @@ async function vTahun(b) {
     ${judul(2, 'Latihan')}
     <div class="card"><div style="font-size:14px">${T.uji ? `<b style="color:var(--ok)">${svg('ok', 16)} Latihan berhasil.</b> Susunan tabel sudah dicoba dan benar.` : 'Server mencoba menyusun tabel di salinan sementara, memeriksanya, lalu membuang salinan itu. Data asli tidak disentuh.'}</div><button class="btn ghost" id="th-uj" style="margin-top:12px">${T.uji ? 'Ulangi latihan' : 'Mulai latihan'}</button></div>
     ${judul(3, 'Jalankan')}
-    <div class="card"><div style="font-size:14px;line-height:1.5">Folder <b>${esc(C.kini)}</b> jadi <b>${esc(C.kini)} ${T.mode === 'ulang' ? '(LAMA)' : '(ARSIP)'}</b>, folder <b>${esc(B)}</b> baru dibuat kosong. ${C.riwayat} riwayat masuk arsip${C.menunggu ? `, ${C.menunggu} yang menunggu ACC tetap di Approval` : ''}.</div>
-      <label class="lbl" for="th-k" style="display:block;margin-top:12px">Ketik ${esc(B)} untuk memastikan</label><input id="th-k" class="inp" inputmode="numeric" maxlength="4" autocomplete="off" ${T.uji ? '' : 'disabled'}>
+    <div class="card"><div style="font-size:14px;line-height:1.5">Folder <b>${esc(C.kini)}</b> jadi <b>${esc(C.kini)} ${T.mode === 'ulang' ? '(LAMA)' : '(ARSIP)'}</b>, folder <b>${esc(B)}</b> baru dibuat kosong. ${C.riwayat} riwayat masuk arsip${C.menunggu ? `, ${C.menunggu} yang menunggu ACC tetap di Approval` : ''}. Bisa dibatalkan selama 7 hari.</div>
+      ${formSah(F, B, !T.uji)}
       <button class="btn" id="th-go" style="margin-top:12px" disabled>${T.mode === 'ulang' ? 'Buat ulang ' + esc(B) : 'Mulai tahun ' + esc(B)}</button>${T.uji ? '' : '<div class="mut" style="font-size:12.5px;margin-top:8px">Terbuka setelah latihan berhasil.</div>'}</div>`);
   $('#th-bk').onclick = () => { T.mode = ''; render(); };
-  b.querySelectorAll('[data-ty]').forEach(x => x.onclick = () => { T.thn = x.dataset.ty; const y = ($('#bd') || {}).scrollTop; render(); const bd = $('#bd'); if (bd) bd.scrollTop = y; });
+  b.querySelectorAll('[data-ty]').forEach(x => x.onclick = () => { T.thn = x.dataset.ty; T.F = { al: F.al }; const y = ($('#bd') || {}).scrollTop; render(); const bd = $('#bd'); if (bd) bd.scrollTop = y; });
   b.querySelectorAll('[data-tg]').forEach(x => x.onchange = () => { x.checked ? T.tidak.delete(x.dataset.tg) : T.tidak.add(x.dataset.tg); const n = C.grup.length - T.tidak.size; $('#th-n').textContent = n + ' dari ' + C.grup.length + ' folder'; siap(); });
-  const k = $('#th-k'), go = $('#th-go'), siap = () => { go.disabled = !(T.uji && k.value.trim() === B && T.tidak.size < C.grup.length); };
-  k.oninput = siap;
+  const siap = pasangSah(F, B, T.mode, () => T.uji && T.tidak.size < C.grup.length, () => ({ baru: B, tidak: [...T.tidak] }));
   $('#th-uj').onclick = async e => { const x = e.currentTarget; x.disabled = true; x.textContent = 'Sedang latihan, bisa 1–3 menit…';
     try { await call('adminTahunUji'); T.uji = true; }
     catch (er) { // HP bisa memutus sambungan yang lama; hasilnya ditanyakan lagi ke server
       let ok = false; if (/Tidak tersambung/.test(er.message)) for (let i = 0; i < 12 && !ok; i++) { await tungguMs(10000); try { ok = (await call0('adminTahunCek')).ujiOk; } catch (e2) {} }
       T.uji = ok; if (!ok) { toast(er.message); } }
     if (T.uji) toast('Latihan berhasil. Data asli tidak berubah.'); const y = ($('#bd') || {}).scrollTop; if (S.tab === 'admin' && S.atab === 'tahun') { render(); const bd = $('#bd'); if (bd) bd.scrollTop = y; } };
-  go.onclick = () => { go.disabled = true; jalankanTahun({ mode: T.mode, baru: B, ketik: k.value.trim(), tidak: [...T.tidak] }, B, T.mode); };
 }
-/** Menjalankan bertahap. Sambungan putus = dicoba lagi; server melanjutkan dari langkah terakhir. */
+const tglPindah = x => { const d = new Date(x), B = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']; return d.getDate() + ' ' + B[d.getMonth()] + ', ' + String(d.getHours()).padStart(2, '0') + '.' + String(d.getMinutes()).padStart(2, '0'); };
+/** Melihat kemajuan. Server bekerja sendiri lewat pemicu tiap menit; selama lembar ini terbuka, aplikasi ikut mendorong supaya lebih cepat. */
 async function jalankanTahun(p, B, mode) {
-  bukaSheet(`<div style="padding:4px 4px 8px"><h2 id="tj-j" style="font-size:18px;margin:6px 0 4px">Menyiapkan folder ${esc(B)}</h2><div class="mut" id="tj-t" style="font-size:14px" role="status">Memulai…</div><div style="height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin:14px 0 6px"><div id="tj-b" style="height:100%;width:2%;background:var(--ok);transition:width .6s"></div></div><div class="row" style="font-size:12.5px"><span class="sp mut" id="tj-k">Bisa beberapa menit. Jangan tutup aplikasi dulu.</span><b id="tj-p">2%</b></div><div id="tj-a"></div></div>`, 'Menyiapkan tahun');
-  $('#ov').onclick = null;
-  const maju = (v, t) => { if (!$('#tj-b')) return; $('#tj-b').style.width = v + '%'; $('#tj-p').textContent = v + '%'; $('#tj-t').textContent = t + '…'; };
-  let r = null, gagal = 0, mulai = false;
+  const batal = mode === 'batal';
+  bukaSheet(`<div style="padding:4px 4px 8px"><h2 id="tj-j" style="font-size:18px;margin:6px 0 4px">${batal ? 'Kembali ke folder lama' : 'Menyiapkan folder ' + esc(B)}</h2><div class="mut" id="tj-t" style="font-size:14px" role="status">Memulai…</div><div style="height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin:14px 0 6px"><div id="tj-b" style="height:100%;width:2%;background:var(--ok);transition:width .6s"></div></div><div class="row" style="font-size:12.5px"><span class="sp mut" id="tj-k">Layar HP boleh mati, server tetap melanjutkan.</span><b id="tj-p">2%</b></div><div id="tj-a"><button class="btn ghost" id="tj-x" style="margin-top:14px">Tutup, biarkan berjalan</button></div></div>`, 'Pindah folder');
+  $('#ov').onclick = null; const kotak = $('#tj-b'), ada = () => kotak.isConnected;
+  const keluarLembar = () => { S.th = null; tutup(); render(); }; $('#tj-x').onclick = keluarLembar;
+  const maju = (v, t) => { if (!ada()) return; kotak.style.width = v + '%'; $('#tj-p').textContent = v + '%'; $('#tj-t').textContent = t + '…'; };
+  let r = null, gagal = 0, paksa = p.paksa;
   for (;;) {
-    try { r = await call0('adminTahunJalan', mulai ? { lanjut: true } : p); mulai = true; gagal = 0; if (r.selesai) break; maju(r.persen, r.tahap); }
+    if (!ada()) return;
+    try { r = await call0('adminTahunJalan', { lanjut: true, paksa }); paksa = false; gagal = 0; if (r.selesai) break; maju(r.persen, r.tahap); await tungguMs(r.sibuk ? 4000 : 300); }
     catch (e) {
-      if (!adaSesi()) return; const putus = /Tidak tersambung|sedang sibuk/.test(e.message), hilang = /Tidak ada proses/.test(e.message);
-      if (putus || hilang) { // mungkin server sudah jalan/selesai tanpa sempat menjawab
-        try { const c = await call0('adminTahunCek'); if (c.berjalan) mulai = true; else if (mulai && c.kini === B) { r = { selesai: true, B, url: c.url, menunggu: c.menunggu }; break; } } catch (e2) {}
-        if (++gagal < 12) { if ($('#tj-t')) $('#tj-t').textContent = 'Menunggu jawaban server…'; await tungguMs(8000); continue; }
-      }
-      if (!$('#tj-t')) return; $('#tj-j').textContent = 'Terhenti sebentar'; $('#tj-t').textContent = e.message; $('#tj-k').textContent = 'Datanya aman. Proses dilanjutkan dari langkah terakhir.';
+      if (!adaSesi() || !ada()) return;
+      if (/Tidak tersambung|sedang sibuk/.test(e.message) && ++gagal < 40) { $('#tj-t').textContent = 'Menunggu jawaban server…'; await tungguMs(6000); continue; }
+      $('#tj-j').textContent = 'Terhenti sebentar'; $('#tj-t').textContent = e.message; $('#tj-k').textContent = 'Datanya aman.';
       $('#tj-a').innerHTML = '<button class="btn" id="tj-u" style="margin-top:14px">Coba lagi</button><button class="btn ghost" id="tj-x" style="margin-top:10px">Tutup</button>';
-      $('#tj-u').onclick = () => jalankanTahun(mulai ? { lanjut: true } : p, B, mode); $('#tj-x').onclick = () => { S.th = null; tutup(); render(); }; return;
+      $('#tj-u').onclick = () => jalankanTahun({ lanjut: true, paksa: true }, B, mode); $('#tj-x').onclick = keluarLembar; return;
     }
   }
-  S.th = null; S.dr = null; maju(100, 'Selesai'); $('#tj-j').textContent = 'Folder ' + B + ' siap dipakai'; $('#tj-t').textContent = (r.folder ? r.folder + ' folder dibuat. ' : '') + (r.riwayat ? r.riwayat + ' riwayat masuk arsip. ' : '') + (r.menunggu ? r.menunggu + ' dokumen masih menunggu ACC.' : ''); $('#tj-k').textContent = '';
-  $('#tj-a').innerHTML = `${r.url ? `<a class="btn ghost" href="${esc(r.url)}" target="_blank" rel="noopener" style="margin-top:14px;text-decoration:none">Buka folder ${esc(B)} di Drive</a>` : ''}<button class="btn" id="tj-ok" style="margin-top:10px">Selesai</button>`;
+  S.th = null; S.dr = null; if (!ada()) { muat(); return; }
+  maju(100, 'Selesai'); $('#tj-j').textContent = r.batal ? 'Folder ' + r.B + ' yang lama dipakai lagi' : 'Folder ' + B + ' siap dipakai'; $('#tj-t').textContent = r.batal ? (r.riwayat ? r.riwayat + ' riwayat dikembalikan.' : 'Semua sudah kembali.') : (r.folder ? r.folder + ' folder dibuat. ' : '') + (r.riwayat ? r.riwayat + ' riwayat masuk arsip. ' : '') + (r.menunggu ? r.menunggu + ' dokumen masih menunggu ACC.' : ''); $('#tj-k').textContent = r.batal ? '' : 'Bisa dibatalkan selama 7 hari di Editor › Tahun.';
+  $('#tj-a').innerHTML = `${r.url ? `<a class="btn ghost" href="${esc(r.url)}" target="_blank" rel="noopener" style="margin-top:14px;text-decoration:none">Buka folder ${esc(r.batal ? r.B : B)} di Drive</a>` : ''}<button class="btn" id="tj-ok" style="margin-top:10px">Selesai</button>`;
   $('#tj-ok').onclick = () => { tutup(); LAMA.list = []; LAMA.dari = null; S.tab = 'agenda'; muat(); };
 }
-
 /* ---------- v149: folder kosong tetap tampil di Editor ---------- */
 const folderKosong = () => (D.folderKosong || []).filter(f => !D.tugas.some(t => t.role === f.role && t.grup === f.grup));
 const namaFolder = g => String(g).replace(/^[A-Z]\.\s*/, '');
