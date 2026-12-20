@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="ka-versi" content="148">
+<meta name="ka-versi" content="150">
 <meta name="ka-tanggal" content="2026-12-20">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Kartu Approval (pratinjau)</title>
@@ -454,6 +454,7 @@ details.ux-row summary>svg{color:var(--mut);flex:none}details[open].ux-row summa
 .tmx{margin:0 0 10px!important}.smt #sm-q{margin:0;height:44px}
 .sms{display:flex;justify-content:space-between;align-items:center;margin:12px 2px 0;font-size:12.5px;color:var(--mut)}.sms button{border:0;background:none;color:var(--navy);font:inherit;font-size:14px;font-weight:600;padding:8px 4px}
 .smr{margin:10px 2px 6px!important}.smg{padding:0!important;overflow:hidden;margin:0 0 6px}
+.pkl{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;margin-top:10px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#F7F9FC;color:var(--ink);text-align:left;font:inherit;cursor:pointer}.pkl b{display:block;font-size:14px;font-weight:600}.pkl small{display:block;font-size:12.5px;color:var(--mut)}.pkl i{display:inline-flex;transition:transform .2s}.pkl i.bk{transform:rotate(180deg)}.pkh{max-height:50vh;overflow-y:auto;overscroll-behavior:contain}
 .smh,.smt1{display:flex;align-items:center;border-bottom:1px solid var(--line)}.smg>div:last-child{border-bottom:0}
 .smt1{background:#F7F9FC;padding-left:18px}.smt1.na b{color:#64748B}
 .smc{flex:none;width:44px!important;height:48px!important}.smc input:disabled+.ckb{opacity:.35}.smc input:indeterminate+.ckb{background:var(--navy)!important;border-color:var(--navy)!important}.smc input:indeterminate+.ckb::after{opacity:1;width:9px;height:0;border-width:0 0 2.2px 0;transform:none}
@@ -802,6 +803,8 @@ html.malam .tab button.on{color:#fff;background:rgba(130,170,255,.24);box-shadow
 html.malam .rkm.inh .rkb span{color:#E3E9F3!important}
 html.malam .sms{color:var(--mut)}
 html.malam .sms button{border:0;background-color:transparent;color:var(--navy)}
+html.malam .pkl{border:1px solid var(--line);background-color:#C7CCD7;color:var(--ink)}
+html.malam .pkl small{color:var(--mut)}
 html.malam .smh,html.malam .smt1{border-bottom:1px solid var(--line)}
 html.malam .smg>div:last-child{border-bottom:0}
 html.malam .smt1{background-color:#C7CCD7}
@@ -913,7 +916,7 @@ const adaSesi = () => !!(sesiSimpan() || tokenSimpan());
 const tokenSet = v => { try { const p = JSON.parse(decodeURIComponent(escape(atob(v.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))))); tulis(TK, { v, exp: p.exp, email: p.email }); tulis(AK, { email: p.email, nama: p.given_name || p.name || '', foto: p.picture || '' }); } catch (e) {} };
 const tokenHapus = () => { tulis(TK, null); tulis(SK, null); SIMPANAN.kosongkan(); };
 /* ---------- Bar progres (semua proses ke server & PDF) ---------- */
-const LABEL_PROSES = { muatData: 'Memuat data', unggah: 'Mengunggah file', putuskan: 'Menyimpan keputusan', tarikAcc: 'Menarik ACC', batalUnggah: 'Membatalkan', riwayatUnggahan: 'Mengambil riwayat', adminTambahKelompok: 'Membuat folder', adminTambahTugas: 'Menambah dokumen', adminTambahPeran: 'Membuat peran', adminArsipPeran: 'Memproses peran', adminSimpanTugasan: 'Menyimpan penugasan', adminTambahContoh: 'Menempel contoh', adminHapusContoh: 'Melepas contoh', adminPetunjukContoh: 'Menyimpan petunjuk', adminSimpanPengguna: 'Menyimpan pengguna', adminCekDrive: 'Memeriksa Drive', adminPerbaikiDrive: 'Memperbaiki Drive', adminCekAkses: 'Memeriksa akses', adminGantiKelompok: 'Mengganti nama', adminEditTugas: 'Menyimpan dokumen', adminTahunCek: 'Memeriksa folder tahun', adminTahunUji: 'Latihan menyusun tabel', adminTautanDrive: 'Memuat tautan Drive' };
+const LABEL_PROSES = { muatData: 'Memuat data', unggah: 'Mengunggah file', putuskan: 'Menyimpan keputusan', tarikAcc: 'Menarik ACC', batalUnggah: 'Membatalkan', riwayatUnggahan: 'Mengambil riwayat', adminTambahKelompok: 'Membuat folder', adminTambahTugas: 'Menambah dokumen', adminTambahPeran: 'Membuat peran', adminArsipPeran: 'Memproses peran', adminSimpanTugasan: 'Menyimpan penugasan', adminTambahContoh: 'Menempel contoh', adminHapusContoh: 'Melepas contoh', adminPetunjukContoh: 'Menyimpan petunjuk', adminSimpanPengguna: 'Menyimpan pengguna', adminCekDrive: 'Memeriksa Drive', adminPerbaikiDrive: 'Memperbaiki Drive', adminCekAkses: 'Memeriksa akses', adminGantiKelompok: 'Mengganti nama', adminEditTugas: 'Menyimpan dokumen', adminTahunCek: 'Memeriksa folder tahun', adminTahunUji: 'Latihan menyusun tabel', adminTautanDrive: 'Memuat tautan Drive', adminHapusFolderKosong: 'Menghapus folder' };
 const PB = (() => {
   let n = 0, p = 0, t0 = 0, tm = null, lbl = '', atas = 93, beruntun = 0;
   const el = () => document.getElementById('pbar') || (() => { const d = document.createElement('div'); d.id = 'pbar'; d.setAttribute('role', 'progressbar'); d.setAttribute('aria-valuemin', '0'); d.setAttribute('aria-valuemax', '100'); d.innerHTML = '<div class="pb-l"></div><div class="pb-t"></div>'; document.body.appendChild(d); return d; })();
@@ -2218,7 +2221,7 @@ function sheetTugasan(key) {
     try { const semua = ($('#tg-all') || {}).checked, keys = [key].concat(semua ? D.tugas.filter(x => x.key !== key && x.role === t.role && x.grup === t.grup && !x.arsip).map(x => x.key) : []);
       let r, gagal = [];
       for (let i = 0; i < keys.length; i++) { if (keys.length > 1) b.textContent = (i + 1) + '/' + keys.length; try { r = await call('adminSimpanTugasan', keys[i], L.map(x => Object.assign({}, x))); } catch (e2) { if (i === 0) throw e2; gagal.push((D.tugas.find(x => x.key === keys[i]) || {}).nama || keys[i]); } }
-      D.tugas = r.tugas; D.pilihan = r.pilihan; ATR.clear(); tutup(); render();
+      D.tugas = r.tugas; D.pilihan = r.pilihan; if (r.folderKosong) D.folderKosong = r.folderKosong; ATR.clear(); tutup(); render();
       toast(gagal.length ? 'Disimpan, kecuali: ' + gagal.join(', ') : keys.length > 1 ? 'Penugasan disimpan untuk ' + keys.length + ' dokumen.' : 'Penugasan disimpan.'); } catch (er) { toast(er.message); b.disabled = false; b.textContent = 'Simpan'; } };
   gambar();
 }
@@ -2230,7 +2233,7 @@ function gantiKelompok(role, grup) {
     <p class="mut" style="font-size:12.5px;margin:8px 2px 0">${svg('folder', 13)} Folder di Drive, tab Folder, dan jadwal ikut berganti nama. Huruf urutan <b>${esc(hf)}.</b> tetap. File di dalamnya tidak berubah.</p>`, 'Ubah nama kelompok');
   $('#gk-x').onclick = tutup;
   const simpan = async () => { const n = $('#gk-n').value.trim(); if (!n) return toast('Nama kelompok wajib diisi.'); if (n === inti) return tutup(); const b = $('#gk-ok'); b.disabled = true; b.textContent = '…';
-    try { const r = await call('adminGantiKelompok', role, grup, n); D.tugas = r.tugas; D.pilihan = r.pilihan; ATR.clear(); tutup(); render(); toast('Nama kelompok diganti.'); } catch (er) { toast(er.message); b.disabled = false; b.textContent = 'Simpan'; } };
+    try { const r = await call('adminGantiKelompok', role, grup, n); D.tugas = r.tugas; D.pilihan = r.pilihan; if (r.folderKosong) D.folderKosong = r.folderKosong; ATR.clear(); tutup(); render(); toast('Nama kelompok diganti.'); } catch (er) { toast(er.message); b.disabled = false; b.textContent = 'Simpan'; } };
   $('#gk-ok').onclick = simpan; $('#gk-n').onkeydown = e => { if (e.key === 'Enter') simpan(); };
 }
 function pilihArsip(o) {
@@ -2248,7 +2251,7 @@ function pilihArsip(o) {
   if ($('#pa-j')) { $('#pa-j').onchange = () => { $('#pa-tr').hidden = $('#pa-j').value !== 't'; tulis(); }; $('#pa-t').onchange = tulis; }
   $('#pa-x').onclick = tutup;
   $('#pa-ok').onclick = async () => { const s = sampai(); if ($('#pa-j') && $('#pa-j').value === 't' && !s) return toast('Pilih tanggalnya dulu.'); const b = $('#pa-ok'); b.disabled = true; b.textContent = '…';
-    try { const r = await o.jalan(s); D.tugas = r.tugas; D.pilihan = r.pilihan; ATR.clear(); tutup(); render(); toast(o.pesan + (s ? ' s.d. ' + s : '')); } catch (er) { toast(er.message); b.disabled = false; b.textContent = o.aktif ? 'Aktifkan' : 'Simpan'; } };
+    try { const r = await o.jalan(s); D.tugas = r.tugas; D.pilihan = r.pilihan; if (r.folderKosong) D.folderKosong = r.folderKosong; ATR.clear(); tutup(); render(); toast(o.pesan + (s ? ' s.d. ' + s : '')); } catch (er) { toast(er.message); b.disabled = false; b.textContent = o.aktif ? 'Aktifkan' : 'Simpan'; } };
   return sh;
 }
 /** Setelah disimpan: kalau dokumen tidak ada di halaman yang sedang dibuka, pindah ke tab & tanggal tempat ia muncul, lalu sorot barisnya. Hasil: teks tempatnya. */
@@ -2334,7 +2337,7 @@ function sheetEdit(key, baru) {
   $('#qk').onchange = e => { const x = e.target.value; $('#kal').hidden = x !== '__k'; if (x === '__k') { $('#qkl').hidden = false; gambarK(); return; } if (x === '__l') { $('#qkl').hidden = false; $('#e-jatuh').focus(); } else { $('#e-jatuh').value = x; $('#qk').blur(); pratinjau(); } };
   $('#e-x').onclick = tutup; { const tg = $('#e-tg'); if (tg) tg.onclick = () => sheetTugasan(t.key); const ec = $('#e-ct'); if (ec) ec.onclick = () => sheetContoh(t.key, () => sheetEdit(t.key)); }
   const terima = (r, namaBaru) => {
-    D.tugas = r.tugas; D.pilihan = r.pilihan; if (r.jadwal) D.jadwal = r.jadwal; ATR.clear();
+    D.tugas = r.tugas; D.pilihan = r.pilihan; if (r.folderKosong) D.folderKosong = r.folderKosong; if (r.jadwal) D.jadwal = r.jadwal; ATR.clear();
     if (lama && namaBaru !== lama.nama) D.unggahan.forEach(u => { if (u.key === lama.key) { u.key = lama.role + '|' + namaBaru; u.pekerjaan = namaBaru; } });
   };
   $('#e-sv').onclick = async () => {
@@ -2353,7 +2356,7 @@ function sheetEdit(key, baru) {
     const b = e.currentTarget;
     if (!b.dataset.yakin) { b.dataset.yakin = 1; b.lastChild.textContent = ' Yakin? Ketuk lagi'; return; }
     b.disabled = true;
-    try { terima(await call('adminHapusTugas', key)); tutup(); render(); toast('Dihapus dari daftar. Riwayat unggahannya tetap ada.'); } catch (er) { toast(er.message); b.disabled = false; }
+    try { terima(await call('adminHapusTugas', key, true)); tutup(); render(); toast('Dihapus dari daftar. Riwayat unggahannya tetap ada.'); } catch (er) { toast(er.message); b.disabled = false; }
   };
 }
 function sheetJadwal(tglAwal) {
@@ -2704,6 +2707,28 @@ async function jalankanTahun(p, B, mode) {
   $('#tj-ok').onclick = () => { tutup(); LAMA.list = []; LAMA.dari = null; S.tab = 'agenda'; muat(); };
 }
 
+/* ---------- v149: folder kosong tetap tampil di Editor ---------- */
+const folderKosong = () => (D.folderKosong || []).filter(f => !D.tugas.some(t => t.role === f.role && t.grup === f.grup));
+const namaFolder = g => String(g).replace(/^[A-Z]\.\s*/, '');
+const terimaDaftar = r => { D.tugas = r.tugas; D.pilihan = r.pilihan; if (r.folderKosong) D.folderKosong = r.folderKosong; ATR.clear(); };
+function menuKosong(f) {
+  const nm = namaFolder(f.grup), B = (id, ik, l, ket, mrh) => `<button type="button" id="${id}" class="mno${mrh ? ' mrh' : ''}">${ik}<span><b>${l}</b>${ket ? `<small>${ket}</small>` : ''}</span></button>`;
+  const sh = bukaSheet(`<h2 style="margin:4px 0 2px;font-size:20px">${esc(nm)}</h2><p class="mut" style="margin:0 0 12px;font-size:12.5px">Folder · belum ada dokumen · ${esc(PERAN_PENDEK[f.role] || f.role)}</p><div class="mnl">
+    ${f.diTabel === false ? '' : B('fk-tb', svg('plus', 19), 'Tambah dokumen', 'Supaya foldernya muncul di Agenda petugas')}
+    ${f.url ? B('fk-dr', svg('ext', 19), 'Buka folder di Drive') : ''}
+    ${B('fk-hp', svg('trash', 19), 'Hapus folder', 'Pindah ke TONG SAMPAH di Drive, isinya ikut', true)}</div>`, 'Opsi ' + nm);
+  const on = (id, fn) => { const x = sh.querySelector('#' + id); if (x) x.onclick = fn; };
+  on('fk-dr', () => { window.open(f.url, '_blank', 'noopener'); tutup(); });
+  on('fk-tb', () => { const s2 = bukaSheet(`<h2 style="margin:4px 0 2px;font-size:20px">Tambah dokumen</h2><p class="mut" style="margin:0 0 10px;font-size:12.5px">Di folder ${esc(nm)}</p><label class="lbl" for="fk-n" style="display:block">Nama dokumen</label><input id="fk-n" class="inp" autocomplete="off" enterkeyhint="done" placeholder="cth. Ceklis Sanitasi"><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px"><button class="btn ghost" id="fk-x" type="button">Batal</button><button class="btn" id="fk-ok" type="button">Tambah</button></div>`, 'Tambah dokumen');
+    const i = s2.querySelector('#fk-n'), ok = s2.querySelector('#fk-ok'); i.focus(); s2.querySelector('#fk-x').onclick = tutup; i.onkeydown = e => { if (e.key === 'Enter') ok.click(); };
+    ok.onclick = async () => { const nama = i.value.trim(); if (!nama) return toast('Isi nama dokumennya.'); ok.disabled = true; ok.textContent = 'Menambah…';
+      try { terimaDaftar(await call('adminTambahTugas', { role: f.role, grup: f.grup, nama })); S.smt.buka[f.role + '|' + f.grup] = true; tutup(); render(); const k = f.role + '|' + nama; if (D.tugas.some(t => t.key === k)) sheetEdit(k); toast('Dokumen dibuat. Lengkapi jadwal dan petugasnya.'); }
+      catch (e) { toast(e.message); ok.disabled = false; ok.textContent = 'Tambah'; } }; });
+  on('fk-hp', () => { const s2 = bukaSheet(`<h2 style="margin:4px 0 6px;font-size:20px">Hapus folder ini?</h2><p style="font-size:14px;margin:0"><b>${esc(nm)}</b> hilang dari aplikasi dan tabel. Folder Drive-nya pindah ke <b>_ARSIP › TONG SAMPAH</b>, jadi file yang mungkin masih ada di dalamnya tetap aman.</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px"><button class="btn ghost" id="fk-x" type="button">Batal</button><button class="btn red" id="fk-ok" type="button">Hapus folder</button></div>`, 'Hapus folder');
+    s2.querySelector('#fk-x').onclick = tutup; const ok = s2.querySelector('#fk-ok');
+    ok.onclick = async () => { ok.disabled = true; ok.textContent = 'Menghapus…'; try { const r = await call('adminHapusFolderKosong', f.role, f.grup); terimaDaftar(r); tutup(); render(); toast(r.drive ? 'Terhapus dari daftar, tapi folder Drive belum pindah: ' + r.drive : 'Folder ' + nm + ' dihapus.'); }
+      catch (e) { toast(/tidak dikenal/i.test(e.message) ? 'Pasang Code.gs V36 di Apps Script dulu.' : e.message); ok.disabled = false; ok.textContent = 'Hapus folder'; } }; });
+}
 /* ---------- v147: Editor › Template: semua contoh & petunjuk dokumen dalam satu daftar ---------- */
 function vTemplate(b) {
   S.tpf = S.tpf || 'semua'; S.tpq = S.tpq || '';
@@ -2742,17 +2767,20 @@ function vSemuaTugas(b) {
   const gambar = () => {
     const xs = saring(), G = new Map(); xs.forEach(t => { const k = kunciG(t); G.has(k) ? G.get(k).push(t) : G.set(k, [t]); });
     const cb = (atr, on, sbg, mati, l) => `<label class="ckl smc"><input type="checkbox" ${atr} ${on ? 'checked' : ''} ${sbg ? 'data-sbg="1"' : ''} ${mati ? 'disabled' : ''} aria-label="${esc(l)}"><span class="ckb"></span></label>`;
-    let o = `<div class="sms"><span>${G.size} folder · ${xs.length} dokumen</span>${xs.some(bisa) ? `<button type="button" id="sm-all">${xs.filter(bisa).every(t => PILT.has(t.key)) ? 'Lepas semua' : 'Pilih semua'}</button>` : ''}</div>`;
-    urut.forEach(r => { const g = [...G].filter(([k]) => k.startsWith(r + '|')).sort((x, y) => x[0].localeCompare(y[0])); if (!g.length) return;
+    const qk = F.q.trim().toLowerCase(), kos = F.f === 'semua' || F.f === 'kosong' ? folderKosong().filter(f => (S.tr === 'semua' || f.role === S.tr) && (!qk || namaFolder(f.grup).toLowerCase().includes(qk))) : [];
+    let o = `<div class="sms"><span>${G.size + kos.length} folder · ${xs.length} dokumen</span>${xs.some(bisa) ? `<button type="button" id="sm-all">${xs.filter(bisa).every(t => PILT.has(t.key)) ? 'Lepas semua' : 'Pilih semua'}</button>` : ''}</div>`;
+    urut.forEach(r => { const g = [...G].filter(([k]) => k.startsWith(r + '|')).sort((x, y) => x[0].localeCompare(y[0])), gk = kos.filter(f => f.role === r); if (!g.length && !gk.length) return;
       o += `<div class="lbl smr">${esc(PERAN[r] || r)}${peranMati(r) ? ' <span class="nab">Peran diarsipkan</span>' : ''}</div><div class="card smg">`;
       g.forEach(([k, ts]) => { const n = ts.filter(t => PILT.has(t.key)).length, buka = !!(F.q.trim() || F.buka[k]), t0 = ts[0], full = folder.get(k), mati = full.filter(t => t.nonaktif).length, nm = t0.grup.replace(/^[A-Z]\.\s*/, '');
         o += `<div class="smh">${cb(`data-pg="${esc(k)}"`, n === ts.length, n && n < ts.length, !bisa(t0), 'Pilih folder ' + nm)}<button type="button" class="smb" data-bk="${esc(k)}" aria-expanded="${buka}"><span><b>${esc(nm)}</b><small>${ts.length}${ts.length < full.length ? ' dari ' + full.length : ''} dokumen${t0.naKelompok ? '' : mati ? ' · ' + mati + ' nonaktif' : ''}${t0.naKelompok ? ` · <span class="nab">Diarsipkan${t0.naSampai ? ' s.d. ' + esc(t0.naSampai) : ''}</span>` : ''}</small></span><i class="${buka ? 'bk' : ''}">${svg('chev', 18)}</i></button><button type="button" class="ib smd" data-mg="${esc(k)}" aria-haspopup="dialog" aria-label="Opsi folder ${esc(nm)}">${TITIK}</button></div>`;
         if (buka) ts.slice().sort((x, y) => x.nama.localeCompare(y.nama)).forEach(t => { const a = akhirIsi(t);
           o += `<div class="smt1${t.nonaktif ? ' na' : ''}">${cb(`data-pk="${esc(t.key)}"`, PILT.has(t.key), 0, !bisa(t), 'Pilih ' + t.nama)}<button type="button" class="smb" data-ek="${esc(t.key)}"><span><b>${esc(t.nama)}</b><small>${esc(t.frek || 'Tanpa jadwal')} · ${a ? 'terakhir ' + new Date(a).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : 'belum ada kiriman'}${t.nonaktif && !t.naKelompok ? ` · <span class="nab">Nonaktif${t.naSampai ? ' s.d. ' + esc(t.naSampai) : ''}</span>` : ''}</small></span></button><button type="button" class="ib smd" data-mk="${esc(t.key)}" aria-haspopup="dialog" aria-label="Opsi ${esc(t.nama)}">${TITIK}</button></div>`; }); });
+      gk.forEach(f => { o += `<div class="smh"><span class="smc" style="display:inline-flex;align-items:center;justify-content:center;color:var(--mut)">${svg('folder', 18)}</span><button type="button" class="smb" data-fk="${kos.indexOf(f)}" aria-haspopup="dialog"><span><b>${esc(namaFolder(f.grup))}</b><small>Belum ada dokumen${f.arsip ? ' · <span class="nab">Diarsipkan</span>' : ''}</small></span></button><button type="button" class="ib smd" data-fk="${kos.indexOf(f)}" aria-haspopup="dialog" aria-label="Opsi folder ${esc(namaFolder(f.grup))}">${TITIK}</button></div>`; });
       o += '</div>'; });
-    if (!xs.length) o += `<div class="card" style="padding:18px 16px;text-align:center;color:var(--mut)">Tidak ada dokumen yang cocok.</div>`;
+    if (!xs.length && !kos.length) o += `<div class="card" style="padding:18px 16px;text-align:center;color:var(--mut)">Tidak ada dokumen yang cocok.</div>`;
     if (dari) o += `<p class="mut" style="font-size:12.5px;margin:10px 2px 0">"Belum ada kiriman" dihitung sejak ${new Date(dari).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>`;
     const L = b.querySelector('#sm-l'); L.innerHTML = o;
+    L.querySelectorAll('[data-fk]').forEach(x => x.onclick = () => menuKosong(kos[+x.dataset.fk]));
     L.querySelectorAll('[data-sbg]').forEach(x => x.indeterminate = true);
     L.querySelectorAll('[data-pg]').forEach(x => x.onchange = () => { pilih(G.get(x.dataset.pg), x.checked); gambar(); });
     L.querySelectorAll('[data-pk]').forEach(x => x.onchange = () => { pilih([D.tugas.find(t => t.key === x.dataset.pk)], x.checked); gambar(); });
@@ -2782,7 +2810,7 @@ function barSemua() {
   if (!bar) { bar = document.createElement('div'); bar.id = 'apbar'; bar.className = 'apbar'; app.appendChild(bar); }
   const hidup = xs.filter(t => !t.nonaktif), mati = xs.filter(t => t.nonaktif);
   bar.innerHTML = `<button class="btn ghost" id="smb-x" type="button" aria-label="Batalkan pilihan">${svg('x', 18)}</button><span><b>${n}</b> dipilih</span>${mati.length ? `<button class="btn" id="smb-on" type="button">Aktifkan ${mati.length}</button>` : ''}${hidup.length ? `<button class="btn red" id="smb-off" type="button">Arsipkan ${hidup.length}</button>` : ''}<button class="btn ghost" id="smb-hp" type="button" aria-label="Hapus ${n} dokumen dari daftar">${svg('trash', 18)}</button>`;
-  bar.querySelector('#smb-hp').onclick = () => hapusBanyak(xs);
+  bar.querySelector('#smb-hp').onclick = () => hapusBanyak(xs, true);
   bar.querySelector('#smb-x').onclick = () => { PILT.clear(); render(); };
   const a = bar.querySelector('#smb-on'), z = bar.querySelector('#smb-off');
   if (a) a.onclick = () => arsipBanyak(mati, true); if (z) z.onclick = () => arsipBanyak(hidup, false);
@@ -2813,19 +2841,19 @@ function menuTugas(xs, fol) {
     ${kunci ? '<p class="mut" style="font-size:12.5px;margin:10px 2px 0">Perannya sedang diarsipkan. Aktifkan perannya dulu di Editor › Pengguna.</p>' : !fol && t.naKelompok ? '<p class="mut" style="font-size:12.5px;margin:10px 2px 0">Dokumen ini ikut diarsipkan bersama foldernya. Aktifkan lewat menu foldernya.</p>' : ''}`, 'Opsi ' + nm);
   const on = (id, f) => { const x = sh.querySelector('#' + id); if (x) x.onclick = f; };
   on('mn-ed', () => fol ? gantiKelompok(t.role, t.grup) : sheetEdit(t.key)); on('mn-on', () => arsipBanyak(xs.filter(x => x.nonaktif), true));
-  on('mn-off', () => arsipBanyak(hidup, false, true)); on('mn-ar', () => arsipBanyak(hidup, false)); on('mn-dr', () => { window.open(t.folderUrl, '_blank', 'noopener'); tutup(); }); on('mn-hp', () => hapusBanyak(xs));
+  on('mn-off', () => arsipBanyak(hidup, false, true)); on('mn-ar', () => arsipBanyak(hidup, false)); on('mn-dr', () => { window.open(t.folderUrl, '_blank', 'noopener'); tutup(); }); on('mn-hp', () => hapusBanyak(xs, fol));
 }
 /** Hapus dari daftar (bukan dari Drive). Server lama (belum V28): satu per satu. */
-function hapusBanyak(semua) {
-  const xs = semua.filter(t => !t.khusus), n = xs.length; if (!n) return toast('Tugas khusus dihapus lewat Per tanggal, bagian "Tambahan dari Ka SPPG".');
+function hapusBanyak(semua, folder) {
+  const xs = semua.filter(t => !t.khusus), n = xs.length, K = new Set(xs.map(t => t.key)), habis = [...new Set(xs.map(t => t.role + '|' + t.grup))].filter(k => !D.tugas.some(t => t.role + '|' + t.grup === k && !K.has(t.key))).map(k => [k.slice(0, k.indexOf('|')), k.slice(k.indexOf('|') + 1)]), grup = folder ? habis : []; if (!n) return toast('Tugas khusus dihapus lewat Per tanggal, bagian "Tambahan dari Ka SPPG".');
   const sh = bukaSheet(`<h2 style="margin:4px 0 6px;font-size:20px">Hapus ${n === 1 ? 'dokumen ini' : n + ' dokumen'}?</h2><div class="card lst" style="max-height:200px;overflow-y:auto;margin-top:10px">${xs.map(t => `<div class="li" style="padding:8px 12px"><span class="sp"><b style="font-size:14px">${esc(t.nama)}</b><small>${esc(t.grup.replace(/^[A-Z]\.\s*/, ''))} · ${esc(PERAN_PENDEK[t.role] || t.role)}</small></span></div>`).join('')}</div>
-    <p style="font-size:14px;margin:12px 2px 0">Tugas dan jadwalnya hilang dari aplikasi dan <b>tidak bisa dikembalikan</b> dengan satu ketukan. File di Drive dan riwayat kirimannya tetap ada; foldernya pindah ke <b>_ARSIP › TONG SAMPAH</b>.</p><p class="mut" style="font-size:12.5px;margin:6px 2px 0">Kalau mungkin dipakai lagi, pilih Arsipkan saja.</p>
+    <p style="font-size:14px;margin:12px 2px 0">Tugas dan jadwalnya hilang dari aplikasi dan <b>tidak bisa dikembalikan</b> dengan satu ketukan. File di Drive dan riwayat kirimannya tetap ada; foldernya pindah ke <b>_ARSIP › TONG SAMPAH</b>.</p>${habis.length ? `<p style="font-size:14px;margin:8px 2px 0">${folder ? 'Folder ' + habis.map(g => '<b>' + esc(namaFolder(g[1])) + '</b>').join(', ') + ' ikut dihapus.' : 'Folder <b>' + esc(namaFolder(habis[0][1])) + '</b> tetap ada walau kosong.'}</p>` : ''}<p class="mut" style="font-size:12.5px;margin:6px 2px 0">Kalau mungkin dipakai lagi, pilih Arsipkan saja.</p>
     ${semua.length > n ? `<p class="mut" style="font-size:12.5px;margin:6px 2px 0">${semua.length - n} tugas khusus tidak ikut dihapus.</p>` : ''}
     <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px"><button class="btn ghost" id="hp-x" type="button">Batal</button><button class="btn red" id="hp-ok" type="button">Hapus ${n === 1 ? '' : n}</button></div>`, 'Hapus dokumen');
   sh.querySelector('#hp-x').onclick = tutup;
-  sh.querySelector('#hp-ok').onclick = async e => { let gl = ''; const bt = e.currentTarget, terima = r => { D.tugas = r.tugas; D.pilihan = r.pilihan; if (r.drive) gl = r.drive; }, keys = xs.map(t => t.key); bt.disabled = true; bt.textContent = 'Menghapus…';
+  sh.querySelector('#hp-ok').onclick = async e => { let gl = ''; const bt = e.currentTarget, terima = r => { D.tugas = r.tugas; D.pilihan = r.pilihan; if (r.folderKosong) D.folderKosong = r.folderKosong; if (r.drive) gl = r.drive; }, keys = xs.map(t => t.key); bt.disabled = true; bt.textContent = 'Menghapus…';
     const selesai = () => { keys.forEach(k => { if (!D.tugas.some(t => t.key === k)) PILT.delete(k); }); ATR.clear(); tutup(); render(); };
-    try { try { terima(await call('adminHapusBanyak', keys)); } catch (er) { if (!/Aksi tidak dikenal/.test(er.message)) throw er; for (const k of keys) terima(await call('adminHapusTugas', k)); } selesai(); toast(gl ? 'Terhapus dari daftar, tapi foldernya belum pindah: ' + gl : n + ' dokumen dihapus. Foldernya ada di TONG SAMPAH.'); }
+    try { try { terima(await call('adminHapusBanyak', keys, grup)); } catch (er) { if (!/Aksi tidak dikenal/.test(er.message)) throw er; for (const k of keys) terima(await call('adminHapusTugas', k)); } selesai(); toast(gl ? 'Terhapus dari daftar, tapi foldernya belum pindah: ' + gl : n + ' dokumen dihapus. Foldernya ada di TONG SAMPAH.'); }
     catch (er) { selesai(); toast(er.message); } };
 }
 /* ---------- v142: Agenda: cari & saring menurut status (belum dikirim, menunggu periksa, dikembalikan, selesai) ---------- */
@@ -2920,17 +2948,17 @@ function vAdmin(h, b) {
       ag.querySelectorAll('[data-rg]').forEach(x => x.onclick = e => { e.stopPropagation(); const [role, ...g] = x.dataset.rg.split('|'); gantiKelompok(role, g.join('|')); });
       ag.querySelectorAll('[data-hk]').forEach(x => x.onclick = async e => { e.stopPropagation(); const k = x.dataset.hk, t = D.tugas.find(y => y.key === k);
         if (!x.classList.contains('yk')) { ag.querySelectorAll('.tdel.yk').forEach(y => y.classList.remove('yk')); x.classList.add('yk'); toast('Ketuk ikon merah sekali lagi untuk menghapus ' + (t ? t.nama : '')); return; }
-        x.disabled = true; try { const r = await call('adminHapusTugas', k); D.tugas = r.tugas; D.pilihan = r.pilihan; ATR.clear(); render(); toast('Dihapus dari daftar. Riwayat unggahannya tetap ada.'); } catch (er) { toast(er.message); x.disabled = false; } });
+        x.disabled = true; try { const r = await call('adminHapusTugas', k, true); D.tugas = r.tugas; D.pilihan = r.pilihan; if (r.folderKosong) D.folderKosong = r.folderKosong; ATR.clear(); render(); toast('Dihapus dari daftar. Riwayat unggahannya tetap ada.'); } catch (er) { toast(er.message); x.disabled = false; } });
       ag.querySelectorAll('table').forEach(tb => { if (tb.tFoot || /Tugas tambahan/.test(tb.tHead ? tb.tHead.textContent : '')) return; const r1 = tb.querySelector('tr[data-k]'), t0 = r1 && D.tugas.find(y => y.key === r1.dataset.k); if (!t0) return;
         tb.insertAdjacentHTML('beforeend', `<tfoot><tr class="ib-r"><td colspan="${tb.tHead ? tb.tHead.rows[0].cells.length : 4}"><form class="ib-f" data-role="${esc(t0.role)}" data-grup="${esc(t0.grup)}"><button type="button" class="ib-p" aria-label="Tambah baris">${svg('plus', 16)}</button><input name="n" placeholder="Nama dokumen baru" autocomplete="off" enterkeyhint="done" hidden><button class="ib-ok" hidden>Tambah</button></form></td></tr></tfoot>`); });
         ag.insertAdjacentHTML('beforeend', `<button class="addr" id="ibk+" type="button">${svg('plus', 18)} Kelompok baru (folder)</button><form class="ib-k card" id="ibk" hidden><b style="font-size:14px">${svg('folder', 16)} Kelompok baru</b><div class="mut" style="font-size:12.5px;margin:2px 0 8px">Folder Drive-nya langsung dibuat otomatis.</div><select name="r">${KODE_PERAN().filter(k => !(D.peranArsip || []).includes(k)).map(k => `<option value="${k}" ${k === baruRole ? 'selected' : ''}>${esc(PERAN_PENDEK[k])}</option>`).join('')}</select><input name="g" placeholder="Nama kelompok, mis. Kebersihan" autocomplete="off"><input name="n" placeholder="Dokumen pertama, mis. Ceklis Sanitasi" autocomplete="off"><button class="btn" style="width:100%">Buat kelompok + folder</button></form>`);
         ag.querySelectorAll('.ib-p').forEach(x => x.onclick = () => { const i = x.nextElementSibling; const ok = i.nextElementSibling; x.hidden = true; i.hidden = false; ok.hidden = false; i.focus(); i.onblur = () => setTimeout(() => { if (!i.value.trim() && document.activeElement !== ok) { i.hidden = true; ok.hidden = true; x.hidden = false; } }, 150); });
         ag.querySelector('#ibk\\+').onclick = e => { e.currentTarget.hidden = true; const k = ag.querySelector('#ibk'); k.hidden = false; k.g.focus(); };
         ag.querySelectorAll('.ib-f').forEach(f => f.onsubmit = async e => { e.preventDefault(); const i = f.n, nama = i.value.trim(); if (!nama) return; i.disabled = true;
-          try { const r = await call('adminTambahTugas', { role: f.dataset.role, grup: f.dataset.grup, nama }); D.tugas = r.tugas; D.pilihan = r.pilihan; ATR.clear(); render(); const kb = f.dataset.role + '|' + nama; if (D.tugas.some(t => t.key === kb)) sheetEdit(kb); toast('Baris ' + nama + ' dibuat. Lengkapi jadwal & petugasnya lalu Simpan.'); }
+          try { const r = await call('adminTambahTugas', { role: f.dataset.role, grup: f.dataset.grup, nama }); D.tugas = r.tugas; D.pilihan = r.pilihan; if (r.folderKosong) D.folderKosong = r.folderKosong; ATR.clear(); render(); const kb = f.dataset.role + '|' + nama; if (D.tugas.some(t => t.key === kb)) sheetEdit(kb); toast('Baris ' + nama + ' dibuat. Lengkapi jadwal & petugasnya lalu Simpan.'); }
           catch (er) { toast(er.message); i.disabled = false; } });
         const fk = ag.querySelector('#ibk'); fk.onsubmit = async e => { e.preventDefault(); const g = fk.g.value.trim(), nama = fk.n.value.trim(); if (!g || !nama) return toast('Isi nama kelompok dan dokumen pertama.'); const bt = fk.querySelector('button'); bt.disabled = true; bt.textContent = 'Membuat folder…';
-          try { const rl = fk.r.value, r = await call('adminTambahKelompok', { role: rl, grup: g, nama }); D.tugas = r.tugas; D.pilihan = r.pilihan; ATR.clear(); if (S.tr !== 'semua' && S.tr !== rl) S.tr = rl; render();
+          try { const rl = fk.r.value, r = await call('adminTambahKelompok', { role: rl, grup: g, nama }); D.tugas = r.tugas; D.pilihan = r.pilihan; if (r.folderKosong) D.folderKosong = r.folderKosong; ATR.clear(); if (S.tr !== 'semua' && S.tr !== rl) S.tr = rl; render();
             const baru = D.tugas.find(t => t.role === rl && t.nama === nama); if (baru) setTimeout(() => { const el = document.querySelector(`[data-k="${CSS.escape(baru.key)}"]`); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('flash'); } }, 80);
             toast('Kelompok ' + g + ' dibuat di ' + (PERAN_PENDEK[rl] || rl) + ', folder Drive siap.'); }
           catch (er) { toast(er.message); bt.disabled = false; bt.textContent = 'Buat kelompok + folder'; } };
@@ -3044,21 +3072,24 @@ function vAdmin(h, b) {
   if (S.atab === 'tahun') vTahun(b);
   if (S.atab === 'periksa') {
     const P = S.pk || (S.pk = {}), nP = r => PERAN_PENDEK[r] || r;
-    const kotak = (judul, ket, id, isi) => `<div class="card" style="margin-bottom:12px"><div class="row" style="align-items:flex-start;gap:10px"><span class="sp"><b style="font-size:15px">${judul}</b><div class="mut" style="font-size:12.5px;margin-top:2px">${ket}</div></span><button class="btn ghost" id="${id}" style="width:auto;min-height:34px;padding:0 14px;font-size:14px">Periksa</button></div>${isi || ''}</div>`;
+    const B = P.buka || (P.buka = {}), kotak = (judul, ket, id, isi, n, kata) => { const lipat = n > 0, buka = lipat && !!B[id];
+      return `<div class="card" style="margin-bottom:12px"><div class="row" style="align-items:flex-start;gap:10px"><span class="sp"${lipat ? ` data-lp="${id}" style="cursor:pointer"` : ''}><b style="font-size:15px">${judul}</b><div class="mut" style="font-size:12.5px;margin-top:2px">${ket}</div></span><button class="btn ghost" id="${id}" style="width:auto;min-height:34px;padding:0 14px;font-size:14px">Periksa</button></div>${lipat ? `<button type="button" class="pkl" data-lp="${id}" aria-expanded="${buka}" aria-controls="${id}-h"><span class="sp"><b>${n} ${kata}</b><small>${buka ? 'Ketuk untuk menutup' : 'Ketuk untuk melihat'}</small></span><i class="${buka ? 'bk' : ''}">${svg('chev', 18)}</i></button>${buka ? `<div class="pkh" id="${id}-h">${isi}</div>` : ''}` : isi || ''}</div>`; };
     const hD = P.drive ? (P.drive.masalah.length ? `<div class="lst" style="margin-top:10px">${P.drive.masalah.map((m, i) => `<div class="li"><span class="sp"><b style="font-weight:600">${esc(nP(m.role))} · ${esc(m.grup)}</b><small>${esc(m.ket)}</small></span>${m.jenis === 'liar' ? '<span class="chip c-wait">Putuskan sendiri</span>' : `<button class="ux-bt" data-fx="${i}">Perbaiki</button>`}</div>`).join('')}</div>` : `<div class="pvw" style="margin-top:10px">${svg('ok', 14)} Semua cocok. ${P.drive.dicek} kelompok diperiksa.</div>`) : '';
     const hA = P.akses ? (P.akses.folder.length ? `<div class="lst" style="margin-top:10px">${P.akses.folder.map((f, i) => `<div class="li" style="flex-wrap:wrap"><span class="sp"><b style="font-weight:600">${esc(f.nama)}</b><small>${esc(f.jenis)}</small></span><a class="ux-bt" href="${esc(f.url)}" target="_blank" rel="noopener" style="text-decoration:none;display:grid;place-items:center">Buka</a>
         <div style="width:100%;margin-top:6px">${f.link ? `<div class="row" style="gap:8px;margin:4px 0"><span class="sp" style="font-size:14px">${svg('link', 13)} ${esc(f.link)}</span><button class="ux-bt" data-cb="${i}|*link">Cabut</button></div>` : ''}${f.orang.map(o => `<div class="row" style="gap:8px;margin:4px 0"><span class="sp" style="font-size:14px;word-break:break-all">${esc(o.email)} <span class="nab">${esc(o.akses)}</span>${o.tim ? '<span class="nab" style="background:#FFF1CC;color:#6B4A00">Petugas</span>' : ''}</span><button class="ux-bt" data-cb="${i}|${esc(o.email)}">Cabut</button></div>`).join('')}</div></div>`).join('')}</div>` : `<div class="pvw" style="margin-top:10px">${svg('ok', 14)} Aman. ${P.akses.dicek} folder hanya bisa dibuka akunmu.</div>`) : '';
     b.innerHTML = `<div style="padding:12px 16px">
       <div class="card" style="margin-bottom:12px;background:var(--bF7F9FC,#F7F9FC)"><b style="font-size:15px">Tiga aturan kelola</b>
         <div style="font-size:14px;margin-top:8px;line-height:1.5">${svg('arsip', 14)} <b>Jangan hapus, arsipkan.</b> Dokumen yang dihapus dan unggahan yang dibatalkan pindah ke folder <b>_ARSIP › TONG SAMPAH</b> di Drive, tidak benar-benar terhapus. File dikembalikan yang sudah lama dipindah ke folder sendiri, tidak dibuang.<br>${svg('pintu', 14)} <b>Satu pintu.</b> Tambah, ubah, dan arsipkan lewat aplikasi ini. Kalau ada yang diubah langsung di Drive, pemeriksaan di bawah akan menemukannya.<br>${svg('lock', 14)} <b>Drive hanya untuk Kepala.</b> Petugas cukup unggah lewat aplikasi, tidak perlu akses folder Drive.</div></div>
-      ${kotak('Cocokkan aplikasi dengan Drive', 'Mencari folder yang namanya diubah di Drive, folder yang terhapus, subfolder yang belum ada, dan subfolder yang dibuat langsung di Drive.', 'pk-d', hD)}
-      ${kotak('Siapa yang bisa membuka folder Drive', 'Menampilkan orang selain akunmu yang punya akses ke folder arsip, serta folder yang dibagikan lewat link.', 'pk-a', hA)}
+      ${kotak('Cocokkan aplikasi dengan Drive', 'Mencari folder yang namanya diubah di Drive, folder yang terhapus, subfolder yang belum ada, dan subfolder yang dibuat langsung di Drive.', 'pk-d', hD, P.drive ? P.drive.masalah.length : 0, 'hal perlu dilihat')}
+      ${kotak('Siapa yang bisa membuka folder Drive', 'Menampilkan orang selain akunmu yang punya akses ke folder arsip, serta folder yang dibagikan lewat link.', 'pk-a', hA, P.akses ? P.akses.folder.length : 0, 'folder bisa dibuka orang lain')}
       ${kotak('Rapikan folder _DIKEMBALIKAN', 'File yang dikembalikan lebih dari 30 hari dipindah ke subfolder "_LAMA". Berjalan otomatis tiap hari; tombol ini untuk menjalankannya sekarang.', 'pk-r', P.rapi != null ? `<div class="pvw" style="margin-top:10px">${P.rapi} file dipindah ke _LAMA.</div>` : '')}</div>`;
-    const jalan = async (id, aksi, kunci, ubah) => { const x = $('#' + id); x.disabled = true; x.textContent = '…'; try { P[kunci] = ubah(await call(aksi)); render(); } catch (er) { toast(er.message); x.disabled = false; x.textContent = 'Periksa'; } };
+    const jalan = async (id, aksi, kunci, ubah) => { const x = $('#' + id); x.disabled = true; x.textContent = '…'; try { P[kunci] = ubah(await call(aksi)); B[id] = false; render(); } catch (er) { toast(er.message); x.disabled = false; x.textContent = 'Periksa'; } };
+    b.querySelectorAll('.pkh').forEach(x => { x.scrollTop = (P.gulir || {})[x.id] || 0; x.onscroll = () => { (P.gulir || (P.gulir = {}))[x.id] = x.scrollTop; }; });
+    b.querySelectorAll('[data-lp]').forEach(x => x.onclick = () => { const k = x.dataset.lp, bd = $('#bd'), y = bd ? bd.scrollTop : 0; B[k] = !B[k]; if (B[k] && P.gulir) P.gulir[k + '-h'] = 0; render(); if ($('#bd')) $('#bd').scrollTop = y; const t = document.querySelector('.pkl[data-lp="' + k + '"]'); if (t) t.focus({ preventScroll: true }); });
     $('#pk-d').onclick = () => jalan('pk-d', 'adminCekDrive', 'drive', r => r);
     $('#pk-a').onclick = () => jalan('pk-a', 'adminCekAkses', 'akses', r => r);
     $('#pk-r').onclick = () => jalan('pk-r', 'adminRapikanKembali', 'rapi', r => r.n);
-    b.querySelectorAll('[data-fx]').forEach(x => x.onclick = async () => { const m = P.drive.masalah[+x.dataset.fx]; x.disabled = true; x.textContent = '…'; try { await call('adminPerbaikiDrive', m); P.drive.masalah.splice(+x.dataset.fx, 1); render(); toast('Diperbaiki.'); } catch (er) { toast(er.message); x.disabled = false; x.textContent = 'Perbaiki'; } });
+    b.querySelectorAll('[data-fx]').forEach(x => x.onclick = async () => { const m = P.drive.masalah[+x.dataset.fx]; x.disabled = true; x.textContent = '…'; try { await call('adminPerbaikiDrive', m); P.drive.masalah.splice(+x.dataset.fx, 1); const y = $('#bd') ? $('#bd').scrollTop : 0; render(); if ($('#bd')) $('#bd').scrollTop = y; toast('Diperbaiki.'); } catch (er) { toast(er.message); x.disabled = false; x.textContent = 'Perbaiki'; } });
     b.querySelectorAll('[data-cb]').forEach(x => x.onclick = async () => { const [i, ...e] = x.dataset.cb.split('|'), em = e.join('|'), f = P.akses.folder[+i];
       if (!x.classList.contains('yk')) { x.classList.add('yk'); x.textContent = 'Yakin?'; toast((em === '*link' ? 'Akses lewat link' : em) + ' tidak akan bisa membuka "' + f.nama + '" lagi. Ketuk sekali lagi untuk mencabut.'); setTimeout(() => { if (x.isConnected) { x.classList.remove('yk'); x.textContent = 'Cabut'; } }, 4000); return; }
       x.disabled = true; try { await call('adminCabutAkses', f.id, em); if (em === '*link') f.link = ''; else f.orang = f.orang.filter(o => o.email !== em); if (!f.link && !f.orang.length) P.akses.folder.splice(+i, 1); render(); toast('Akses dicabut.'); } catch (er) { toast(er.message); x.disabled = false; } });
