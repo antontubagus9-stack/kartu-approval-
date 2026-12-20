@@ -2,8 +2,8 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="ka-versi" content="159">
-<meta name="ka-tanggal" content="2026-12-20T23:41">
+<meta name="ka-versi" content="160">
+<meta name="ka-tanggal" content="2026-12-21T01:52">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Kartu Approval (pratinjau)</title>
 <meta name="claude:search" content="Aplikasi HP Kartu Approval untuk mengunggah dokumen kerja dapur ke folder Google Drive, menyetujuinya, dan merekap per peran. Masuk dengan akun Google, lalu geser kartu folder atau pakai tabel pintar.">
@@ -289,6 +289,41 @@ table.tbap col:first-child{width:44px!important}table.tbap th.ck-h,table.tbap td
 /* v137: skala huruf 11 · 12,5 · 14 · 15 · 18 (lembar 20) + angka besar Rekap; nama dokumen 600 supaya tidak ramai */
 .tbc td b,.li b,.ux-row b,.apt>b{font-weight:600}.apbar span{white-space:normal;line-height:1.15}.tbc td b{line-height:1.3}table.tbc.tbh col:nth-child(3){width:50px!important}table.tbc.tbh col:nth-child(4){width:80px!important}table.tbc:has(.tac) col:nth-child(3){width:54px!important}table.tbc:has(.tac) col:nth-child(4){width:116px!important}table.tbc:has(.tac) td:nth-child(4){padding-left:4px;padding-right:6px}table.tbc:has(.tac) th:nth-child(4){text-align:center}table.tbc .tac{max-width:none;gap:0}
 @media (max-width:340px){.dl b{font-size:12.5px!important}}
+/* ===== v160: satu aplikasi, tiga susunan. HP = satu kolom; lw = tablet mendatar & desktop (menu kiri + daftar + panel isi); lp = tablet tegak ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}html.lw{--nw:calc(84px + var(--sl));--pw:47%;--gp:0px}html.lm{--nw:calc(76px + var(--sl));--pw:48%}html.ld{--nw:calc(208px + var(--sl));--pw:49%}
+html.lw #app,html.lp #app{max-width:none}
+html.lw #app:has(>.tab){padding-left:var(--nw)}html.lw.pn #app:has(>.tab){padding-right:var(--pw)}
+html.lw #app .tab.tab{left:0;right:auto;top:0;bottom:0;width:var(--nw);height:auto;box-sizing:border-box;border-radius:0;border:0;border-right:1px solid rgba(255,255,255,.12);padding:calc(var(--st) + 18px) 8px 18px calc(8px + var(--sl));flex-direction:column;justify-content:flex-start;align-items:stretch;gap:6px;background:#0B1020!important;box-shadow:none;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;--ni:#fff;--nk:#343B4C}
+html.lw #app .tab.tab button:not(.x){flex:none;width:100%;height:62px;margin:0!important;border-radius:14px;color:#C9D3EC;font-size:12px}
+html.lw #app .tab.tab button.on:not(.x){color:#fff}
+html.lw #app .tab.tab [data-tab=agenda].on path{stroke:#343B4C}
+html.lw #app .tab.tab .bdg{top:9px;right:calc(50% - 18px)}
+html.ld #app .tab.tab{padding:calc(var(--st) + 78px) 12px 18px}
+html.ld #app .tab.tab::before{content:"Kartu Approval";position:absolute;left:22px;top:calc(var(--st) + 22px);font-size:18px;font-weight:700;color:#fff}
+html.ld #app .tab.tab::after{content:"SPPG Dapur Kesambi";position:absolute;left:22px;top:calc(var(--st) + 47px);font-size:12.5px;color:#C9D3EC}
+html.ld #app .tab.tab button:not(.x){flex-direction:row;justify-content:flex-start;gap:12px;height:46px;padding:0 14px;font-size:15px;line-height:1.2}
+html.ld #app .tab.tab .bdg{top:calc(50% - 4px);right:14px}
+html.lw.pn .ov:not(.mid){left:auto;right:0;top:0;bottom:0;width:var(--pw);background:#D6DAE2!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;align-items:stretch;animation:none;border-left:1px solid #747B8A}
+html.lw.pn .ov:not(.mid) .sh{max-height:none!important;height:100%;border-radius:0;box-sizing:border-box;animation:none;padding:calc(var(--st) + 18px) calc(26px + var(--sr)) calc(var(--sb) + 24px) 26px}
+html.lw .grab{display:none}
+html.lw:not(.pn) .ov:not(.mid){justify-content:flex-end;align-items:stretch}html.lw:not(.pn) .ov:not(.mid) .sh{width:500px;max-height:none!important;height:100%;border-radius:0;box-sizing:border-box;animation:none;padding:calc(var(--st) + 18px) 24px 24px}
+html.lw.pn #app:has(>.tab)::after{content:"Pilih dokumen di daftar, isinya tampil di sini";position:absolute;right:0;top:0;bottom:0;width:var(--pw);box-sizing:border-box;border-left:1px solid #747B8A;display:grid;place-items:center;text-align:center;padding:40px;font-size:15px;color:#1E2739;background:#A3A8B4}
+html:not(.malam).lw.pn #app:has(>.tab)::after{background:#EDF1F7;border-color:var(--line);color:#475569}html:not(.malam).lw.pn .ov:not(.mid){background:#fff!important;border-color:var(--line)}
+#bd2{position:absolute;right:0;top:0;bottom:0;width:var(--pw);box-sizing:border-box;z-index:2;background:#D6DAE2;border-left:1px solid #747B8A;overflow-y:auto;padding-top:var(--st)}html:not(.malam) #bd2{background:#fff;border-color:var(--line)}
+#bd2 .apz{min-height:0;display:block;padding:0 calc(22px + var(--sr)) 20px 22px;box-sizing:border-box}#bd2 .deck{padding:10px 0;display:block;min-height:0;height:auto}#bd2 .ios-act{position:sticky;bottom:0;background:#D6DAE2;padding:10px 0 6px;margin:0}html:not(.malam) #bd2 .ios-act{background:#fff}#bd2 .ac{position:static;min-height:0;box-shadow:none;max-width:none;inset:auto}#bd2 .ac-bl{display:none}
+#bd2 .berkas{margin:12px 0;border-radius:14px;overflow:hidden;background:#A3A8B4;min-height:120px}html:not(.malam) #bd2 .berkas{background:#EDF1F7}
+html.lw tr.plh td{background:#fff!important;box-shadow:inset 0 2px 0 var(--navy),inset 0 -2px 0 var(--navy)}html.lw .li.plh{outline:2px solid var(--navy);outline-offset:-2px}
+html.lw .apbar{left:calc(var(--nw) + 14px);right:calc(var(--pw) + 14px);bottom:18px}
+html.lw .toast{left:calc(var(--nw) + 16px);right:16px;bottom:22px}html.lw.pn .toast{right:calc(var(--pw) + 16px)}
+html.lw .antre{left:calc(var(--nw) + 16px);transform:none;bottom:22px}
+html.lw .body{padding-bottom:24px}html.lw #hdr .hd{padding-left:18px;padding-right:18px}
+html.lw:not(.pn) #bd>*{max-width:880px;margin-left:auto;margin-right:auto}html.lw:not(.pn) #hdr .hd>*{max-width:848px;margin-left:auto;margin-right:auto}
+html.lw [data-k],html.lw [data-ap]{cursor:pointer}
+@media (hover:hover){html.lw .tbc tbody tr[data-k]:hover td,html.lw .tbc tbody tr[data-ap]:hover td{background:rgba(255,255,255,.45)}html.lw #app .tab.tab button:not(.on):not(.x):hover{background:rgba(255,255,255,.08)!important}}
+html.lm #app .tab.tab{padding-top:calc(var(--st) + 8px);padding-bottom:8px;gap:3px;justify-content:space-evenly}html.lm #app .tab.tab button:not(.x){height:min(58px,18%);min-height:44px}html.lm .strip{position:static}html.lm.pn .ov:not(.mid) .sh{padding-top:calc(var(--st) + 8px);padding-left:18px;padding-right:calc(18px + var(--sr))}html.lm:not(.pn) #bd{padding-right:var(--sr)}
+html.lp #app .tab.tab{left:50%;right:auto;width:440px;margin-left:-220px}html.lp .ov{align-items:flex-end}html.lp .sh{max-width:600px!important}
+html.malam #bd p.mut button{color:#0B1A3A!important}
 </style>
 </head>
 <body>
@@ -1162,20 +1197,23 @@ function sheetMenu() {
 }
 let GESER_ED = 0;
 function posisiStrip() { const ed = document.querySelector('.seg.edt'); if (ed) { const on = ed.querySelector('.on'); ed.scrollLeft = GESER_ED; if (on) { const a = on.offsetLeft - 24, z = a + on.offsetWidth + 48 - ed.clientWidth; if (ed.scrollLeft > a) ed.scrollLeft = a; else if (ed.scrollLeft < z) ed.scrollLeft = z; } GESER_ED = ed.scrollLeft; ed.addEventListener('scroll', () => { GESER_ED = ed.scrollLeft; }, { passive: true }); }
-  document.querySelectorAll('.strip').forEach(s => { const o = s.querySelector('.on') || s.querySelector('.td'); if (o) s.scrollLeft = o.offsetLeft - s.offsetLeft - s.clientWidth / 2 + o.offsetWidth / 2; }); }
+  document.querySelectorAll('.strip').forEach(s => { const o = s.querySelector('.on') || s.querySelector('.td'); if (o) { const a = s.getBoundingClientRect(), z = o.getBoundingClientRect(), k = a.width / (s.offsetWidth || 1) || 1; s.scrollLeft += (z.left + z.width / 2 - a.left - a.width / 2) / k; } }); }
 function render() { setTimeout(posisiStrip, 0);
   terapkanPeran();
   if (!D) return;
   if (!D.me.ok) return vTolak();
   if (!D.me.admin) S.edit = false;
   if (S.tab === 'folder') S.tab = 'agenda';
+  const lw = document.documentElement.classList.contains('lw'); document.documentElement.classList.toggle('pn', S.tab !== 'rekap' && !(S.tab === 'admin' && S.atab !== 'tugas' && S.atab !== 'template' && S.atab !== 'pengguna'));
   const v = { agenda: vAgenda, jadwal: vAgenda, folder: vFolder, riwayat: vRiwayat, rekap: vRekap, approval: vApproval, admin: vAdmin }[S.tab] || vAgenda;
   const kunci = S.tab + '|' + S.atab + '|' + S.mode, ob = $('#bd'), y0 = ob && render.k === kunci ? ob.scrollTop : 0; render.k = kunci;
   app.innerHTML = '<div id="hdr"></div><div class="body" id="bd"></div>' + tabs();
-  v($('#hdr'), $('#bd'));
+  if (lw && S.tab === 'approval') { const ap = S.ap; S.ap = null; v($('#hdr'), $('#bd')); /* daftar tetap tampil, isinya di panel kanan */
+    if (ap) { tutup(); const p = document.createElement('div'); p.id = 'bd2'; app.appendChild(p); const kep = document.createElement('div'); kep.id = 'hd2'; kep.hidden = true; app.appendChild(kep); S.ap = ap; v(kep, p); if (S.ap) berkasPanel(p, S.ap); else { p.remove(); kep.remove(); } const tr = [...app.querySelectorAll('#bd [data-ap]')].find(x => x.dataset.ap === S.ap); if (tr) tr.classList.add('plh'); } }
+  else v($('#hdr'), $('#bd'));
   if (y0) { const nb = $('#bd'); nb.scrollTop = y0; requestAnimationFrame(() => { nb.scrollTop = y0; }); }
   if (['agenda', 'jadwal', 'riwayat', 'rekap'].includes(S.tab) || (S.tab === 'approval' && !S.ap) || (S.tab === 'admin' && S.atab === 'tugas')) pasangSwipe($('#bd'));
-  app.querySelectorAll('[data-tab]').forEach(x => x.onclick = () => { if (S.tab === x.dataset.tab) { const bd = $('#bd'); if (bd) bd.scrollTo({ top: 0, behavior: 'smooth' }); return; } S.tab = x.dataset.tab; render(); });
+  app.querySelectorAll('[data-tab]').forEach(x => x.onclick = () => { if (S.tab === x.dataset.tab) { const bd = $('#bd'); if (bd) bd.scrollTo({ top: 0, behavior: 'smooth' }); return; } if (lw) tutup(); S.tab = x.dataset.tab; render(); });
   $('#akun').onclick = sheetMenu;
 }
 /* v139: judul halaman utama disembunyikan (sudah ada di navigasi bawah), tetap dibaca pembaca layar; baris atasnya dipakai pilihan rentang / kemajuan */
@@ -1413,7 +1451,7 @@ document.addEventListener('click', e => {
 }, true);
 
 const ALASAN_CEPAT = ['Foto buram / tidak terbaca', 'Salah file', 'Belum ditandatangani', 'Belum ada cap/stempel', 'Tanggal atau periode salah', 'Data belum lengkap', 'Angka tidak sesuai', 'Minta format PDF'];
-function celahBawah() { let c = 0; try { if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) { c = Math.max(screen.height, screen.width) - innerHeight; if (innerWidth > innerHeight || c < 0 || c > 80) c = 0; } } catch (e) {} document.documentElement.style.setProperty('--gp', Math.ceil(c / (+document.body.style.zoom || 1)) + 'px'); }
+function celahBawah() { let c = 0; try { if (!/\bl[wpm]\b/.test(document.documentElement.className) && (navigator.standalone || matchMedia('(display-mode: standalone)').matches)) { c = Math.max(screen.height, screen.width) - innerHeight; if (innerWidth > innerHeight || c < 0 || c > 80) c = 0; } } catch (e) {} document.documentElement.style.setProperty('--gp', Math.ceil(c / (+document.body.style.zoom || 1)) + 'px'); }
 addEventListener('resize', celahBawah);
 function bukaSheet(html, label) {
   celahBawah();
@@ -1422,7 +1460,16 @@ function bukaSheet(html, label) {
   $('#ov').onclick = e => { if (e.target.id === 'ov') tutup(); };
   return s;
 }
-function tutup() { $('#sheet').innerHTML = ''; }
+function tutup() { $('#sheet').innerHTML = ''; document.querySelectorAll('#bd [data-k].plh').forEach(x => x.classList.remove('plh')); }
+/** Tablet & desktop: isi berkas langsung tampil di bawah keterangannya, tidak perlu membuka Drive. */
+async function berkasPanel(p, id) {
+  const u = D.unggahan.find(x => x.id === id), m = u && String(u.url).match(/\/d\/([\w-]{6,})/), bt = p.querySelector('.ac a.btn'); if (!bt || !(m || window.CONTOH)) return;
+  const k = document.createElement('div'); k.className = 'berkas'; k.innerHTML = '<div class="empty" style="padding:34px"><div class="spin" style="margin:0 auto 10px"></div>Membuka berkas…</div>'; bt.before(k);
+  try { const r = await ambilFile(m ? m[1] : 'contoh'); if (!k.isConnected) return; const url = URL.createObjectURL(new Blob([r.data], { type: r.mime })); k.innerHTML = isiFile(r, url, 'fp-x'); const x = k.querySelector('#fp-x'); if (x) x.remove(); k.querySelectorAll('h2').forEach(h => h.remove()); pasangPdf(k, r, url); }
+  catch (e) { if (k.isConnected) k.innerHTML = '<div class="empty" style="padding:26px">' + esc(e.message) + '</div>'; }
+}
+addEventListener('ka-susun', () => { if (D && D.me && D.me.ok) render(); /* lembar yang terbuka dibiarkan: file yang sudah dipilih tidak hilang saat HP diputar */ });
+document.addEventListener('click', e => { if (!document.documentElement.classList.contains('lw')) return; const r = e.target.closest && e.target.closest('#bd [data-k]'); if (!r || e.target.closest('.tac')) return; document.querySelectorAll('#bd .plh').forEach(x => x.classList.remove('plh')); if ($('#sheet').innerHTML) r.classList.add('plh'); });
 
 /* ---------- v133: contoh dokumen (ditempel admin, dilihat petugas sebelum mengunggah) ---------- */
 const ikonContoh = c => svg(/^image\//.test(c.mime) ? 'img' : 'tabel', 20);
@@ -3287,11 +3334,27 @@ if (!gerbangInstal()) { muat().then(pulihkanAntre); cekVersi(true); }
 })();
 
 /* ===== Ukuran huruf (disimpan per HP, bisa kembali ke bawaan) ===== */
-var UK_BAWAAN = 90;
-function ukuranHuruf() { try { return +localStorage.getItem('ka-uk') || UK_BAWAAN; } catch (e) { return UK_BAWAAN; } }
-function ukuranLabel() { const u = ukuranHuruf(); return u === UK_BAWAAN ? 'Bawaan (' + u + '%)' : u + '%'; }
-function aturUkuran(u) { u = Math.max(80, Math.min(140, Math.round(u / 10) * 10)); try { u === UK_BAWAAN ? localStorage.removeItem('ka-uk') : localStorage.setItem('ka-uk', u); } catch (e) {} document.documentElement.style.setProperty('--ukf', u / 100); document.body.style.zoom = u === 100 ? '' : u / 100; }
-try { const u0 = ukuranHuruf(); if (u0 !== 100) document.addEventListener('DOMContentLoaded', () => aturUkuran(u0)), document.readyState !== 'loading' && aturUkuran(u0); } catch (e) {}
+/* v160: iPhone 14 (390) jadi acuan, HP lain mengikuti lebarnya supaya susunannya sama. Pilihan ukuran per HP = pengali dari standar. */
+var UK_BAWAAN = 100;
+function ukuranHuruf() { try { return +localStorage.getItem('ka-uk2') || UK_BAWAAN; } catch (e) { return UK_BAWAAN; } }
+function ukuranLabel() { const u = ukuranHuruf(); return u === UK_BAWAAN ? 'Standar (100%)' : u + '%'; }
+function aturUkuran(u) { u = Math.max(80, Math.min(150, Math.round(u / 10) * 10)); try { u === UK_BAWAAN ? localStorage.removeItem('ka-uk2') : localStorage.setItem('ka-uk2', u); } catch (e) {} susunLayar(); }
+/* HP & tablet: pakai ukuran layar, bukan jendela, supaya susunan tidak berubah saat papan ketik muncul. */
+function ukuranLayar() {
+  const W = window.innerWidth, H = window.innerHeight; if (!matchMedia('(pointer:coarse)').matches || !window.screen || !screen.width) return [W, H];
+  const a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height), o = screen.orientation && screen.orientation.type, datar = o ? /landscape/.test(o) : Math.abs(window.orientation || 0) === 90;
+  return datar ? [Math.min(b, W), a] : [Math.min(a, W), b];
+}
+function susunLayar() {
+  const [w, h] = window.KA_LAYAR ? window.KA_LAYAR() : ukuranLayar(), el = document.documentElement, pendek = Math.min(w, h);
+  const jenis = pendek < 560 ? (w > h && w >= 560 ? 'lm' : 'hp') : w >= 1240 ? 'ld' : w >= 940 ? 'lw' : 'lp', dulu = susunLayar.j;
+  const dasar = jenis === 'hp' ? .9 * Math.max(.82, Math.min(1.16, pendek / 390)) : jenis === 'lm' ? Math.max(.68, Math.min(.84, .78 * pendek / 390)) : jenis === 'lp' ? 1.1 : 1, z = Math.round(dasar * ukuranHuruf()) / 100;
+  el.classList.toggle('lw', jenis === 'ld' || jenis === 'lw' || jenis === 'lm'); el.classList.toggle('lm', jenis === 'lm'); el.classList.toggle('ld', jenis === 'ld'); el.classList.toggle('lp', jenis === 'lp'); el.style.setProperty('--ukf', z);
+  (document.getElementById('hp') || document.body).style.zoom = z === 1 ? '' : z;
+  susunLayar.j = jenis; if (dulu && dulu !== jenis) dispatchEvent(new Event('ka-susun'));
+}
+addEventListener('resize', susunLayar); addEventListener('orientationchange', () => setTimeout(susunLayar, 250));
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', susunLayar); susunLayar();
 
 /* ===== Link aplikasi yang bersih (tanpa token masuk Google) ===== */
 function LINK_APLIKASI() { return location.protocol === 'file:' ? 'https://antontubagus9-stack.github.io/kartu-approval-/' : location.origin + location.pathname.replace(/index\.html$/, ''); }
