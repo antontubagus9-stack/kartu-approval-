@@ -2,8 +2,8 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="ka-versi" content="156">
-<meta name="ka-tanggal" content="2026-12-20T21:43">
+<meta name="ka-versi" content="157">
+<meta name="ka-tanggal" content="2026-12-20T22:37">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Kartu Approval (pratinjau)</title>
 <meta name="claude:search" content="Aplikasi HP Kartu Approval untuk mengunggah dokumen kerja dapur ke folder Google Drive, menyetujuinya, dan merekap per peran. Masuk dengan akun Google, lalu geser kartu folder atau pakai tabel pintar.">
@@ -448,7 +448,7 @@ details.ux-row summary>svg{color:var(--mut);flex:none}details[open].ux-row summa
 .tab{background:linear-gradient(180deg,rgba(150,185,255,.2) 0,rgba(150,185,255,.04) 40%,rgba(150,185,255,0) 60%),rgba(0,36,150,.54);-webkit-backdrop-filter:blur(2px) saturate(190%) brightness(.56);backdrop-filter:blur(2px) saturate(190%) brightness(.56);border:1px solid rgba(255,255,255,.3);box-shadow:0 1px 8px rgba(7,30,73,.22),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.14)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.tab{background:rgba(7,30,73,.95)}}
 .seg.edt{overflow-x:auto!important;overflow-y:hidden!important;touch-action:pan-x!important;overscroll-behavior:none;align-items:center;height:28px!important;position:relative}.seg.edt button{min-height:0!important;margin:0!important}.strip{overflow-y:hidden!important;touch-action:pan-x;overscroll-behavior-y:none}
-.cth>b{padding-bottom:9px}.cth>b+p{margin-top:-5px}.ov{max-width:none!important;bottom:calc(var(--gp,0px) * -1)}.sh{max-width:100%!important}
+.cth>b{padding-bottom:9px}.cth>b+p{margin-top:-5px}body:has(#ov) .antre{display:none}.ov{max-width:none!important;bottom:calc(var(--gp,0px) * -1)}.sh{max-width:100%!important}
 .tab button{color:#F1F5FD}.tab button.on{color:#fff;background:rgba(130,170,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 .5px rgba(255,255,255,.2)}
 .rkm.inh .rkb{display:flex;align-items:baseline;gap:10px}@media (max-width:340px){.rkm.inh .rkb{gap:7px!important}.rkm.inh .rkb span{font-size:11px!important}}.rkm.inh .rkb b{font-size:15px;line-height:1.25}.rkm.inh .rkb span{color:#E3E9F3!important;font-weight:500;font-size:12.5px;min-width:0;overflow:hidden;text-overflow:ellipsis}.sp.kos .rkm.inh .rkg{margin-top:4px}
 .tmx{margin:0 0 10px!important}.smt #sm-q{margin:0;height:44px}
@@ -994,12 +994,17 @@ async function animasiBaris(ids, ok) {
 }
 const call0 = async (aksi, ...args) => {
   const sesi = sesiSimpan(), idToken = tokenSimpan();
-  if (!sesi && !idToken) { vMasuk(); throw new Error('Silakan masuk dengan akun Google.'); }
+  if (!sesi && !idToken) { vMasuk(); throw Object.assign(new Error('Silakan masuk dengan akun Google.'), { jenis: 'masuk' }); }
   let r;
-  try { r = await fetch(CFG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ aksi, args, idToken, sesi }) }).then(x => x.json()); }
-  catch (e) { throw new Error('Tidak tersambung ke server. Periksa internet, lalu coba lagi.'); }
+  const isi = JSON.stringify({ aksi, args, idToken, sesi }), henti = new AbortController(); let teks = null;
+  const batas = /^adminTahun/.test(aksi) ? 360000 : aksi === 'muatData' ? 60000 : Math.min(600000, 100000 + isi.length / 12), jam = setTimeout(() => henti.abort(), batas); // sambungan yang menggantung tidak ditunggu selamanya
+  const gagal = (m, jenis) => Object.assign(new Error(m), { jenis });
+  try { teks = await (await fetch(CFG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: isi, signal: henti.signal })).text(); }
+  catch (e) { throw gagal('Tidak tersambung ke server. Periksa internet, lalu coba lagi.', 'putus'); }
+  finally { clearTimeout(jam); }
+  try { r = JSON.parse(teks); } catch (e) { throw gagal('Server Google sedang penuh. Tidak tersambung untuk sementara, coba lagi sebentar.', 'putus'); }
   if (r.sesi) tulis(SK, { v: r.sesi });
-  if (!r.ok) { if (r.auth) { tokenHapus(); vMasuk(); } throw new Error(r.error.replace(/^AUTH:\s*/, '')); }
+  if (!r.ok) { if (r.auth) { tokenHapus(); vMasuk(); } throw gagal(r.error.replace(/^AUTH:\s*/, ''), r.auth ? 'masuk' : 'server'); }
   return r.data;
 };
 const sapa = () => { const j = now().getHours(); return j < 11 ? 'Selamat pagi' : j < 15 ? 'Selamat siang' : j < 18 ? 'Selamat sore' : 'Selamat malam'; };
@@ -1517,7 +1522,9 @@ function sheetTugas(key, dTgl) {
     cekGo();
   };
   let gabung = true;
-  const pilih = fs => {
+  const pilih = async fs => {
+    fs = [...fs]; const nol = fs.filter(f => !f.size); if (nol.length) { toast((nol.length > 1 ? nol.length + ' file' : nol[0].name) + ' kosong. Kalau fotonya masih di iCloud, buka dulu di galeri sampai jernih, lalu pilih lagi.'); fs = fs.filter(f => f.size); }
+    fs = await Promise.all(fs.map(kenali)); if (!$('#fl')) return; if (fs.some(f => /pdf/.test(f.type)) || fs.length > 1) muatSkrip(PDFLIB).catch(() => {});
     const besar = [...fs].filter(f => f.size > 25 * 1024 * 1024); if (besar.length) toast(besar.length + ' file lebih dari 25 MB dilewati.');
     files = files.concat([...fs].filter(f => f.size <= 25 * 1024 * 1024)).slice(0, 30); gambarFile();
   };
@@ -1557,7 +1564,16 @@ function cap(t, kode) {
   const baris2 = 'Dikirim & dinyatakan benar oleh ' + D.me.nama + ' (' + D.me.peran + ') · ' + w + ' WIB · isi dokumen menjadi tanggung jawab pengirim';
   return { kode, baris1, baris2, pernyataan: 'Saya, ' + D.me.nama + ', menyatakan isi dokumen ini benar dan saya bertanggung jawab atas isinya.' };
 }
-const muatSkrip = src => new Promise((ok, no) => { if (document.querySelector(`script[src="${src}"]`) && window.PDFLib) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Pustaka PDF tidak termuat')); document.head.appendChild(s); });
+const SKRIP = {}, muatSkrip = src => SKRIP[src] || (SKRIP[src] = new Promise((ok, no) => { const s = document.createElement('script'), batal = m => { delete SKRIP[src]; s.remove(); no(new Error(m)); }, jam = setTimeout(() => batal('Pustaka PDF belum termuat, sinyal lambat.'), 20000); s.src = src; s.onload = () => { clearTimeout(jam); ok(); }; s.onerror = () => { clearTimeout(jam); batal('Pustaka PDF tidak termuat'); }; document.head.appendChild(s); }));
+const PDFLIB = 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';
+const paling = (p, ms) => Promise.race([p, new Promise((ok, no) => setTimeout(() => no(new Error('Terlalu lama')), ms))]);
+/** Jenis file dibaca dari isinya kalau HP tidak menyebutkannya (sering di Android). */
+async function kenali(f) {
+  if (f.type && /\.\w{1,6}$/.test(f.name)) return f;
+  try { const b = new Uint8Array(await f.slice(0, 16).arrayBuffer()), t = String.fromCharCode(...b), j = b[0] === 0xFF && b[1] === 0xD8 ? ['image/jpeg', 'jpg'] : t.startsWith('\x89PNG') ? ['image/png', 'png'] : t.startsWith('%PDF') ? ['application/pdf', 'pdf'] : /^....ftyp(heic|heix|mif1|hevc)/s.test(t) ? ['image/heic', 'heic'] : /^RIFF....WEBP/s.test(t) ? ['image/webp', 'webp'] : null;
+    if (j) return new File([f], /\.\w{1,6}$/.test(f.name) ? f.name : (f.name || 'file') + '.' + j[1], { type: f.type || j[0] }); } catch (e) {}
+  return f;
+}
 async function capFile(f, c) {
   if (/pdf/.test(f.type) || /\.pdf$/i.test(f.name)) {
     await muatSkrip('https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js');
@@ -1593,26 +1609,50 @@ const ANTRE = []; let antreJalan = false; const RB = { sudah: 0, total: 0, siap:
 const IDB = (() => { let db; const buka = () => db || (db = new Promise((ok, no) => { try { const r = indexedDB.open('ka-antre', 1); r.onupgradeneeded = () => r.result.createObjectStore('a', { keyPath: 'qid' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); } catch (e) { no(e); } }));
   const tx = async (m, f) => { const d = await buka(); return new Promise((ok, no) => { const t = d.transaction('a', m), s = t.objectStore('a'), r = f(s); t.oncomplete = () => ok(r && r.result); t.onerror = () => no(t.error); }); };
   return { simpan: x => tx('readwrite', s => s.put(x)).catch(() => {}), hapus: id => tx('readwrite', s => s.delete(id)).catch(() => {}), semua: () => tx('readonly', s => s.getAll()).catch(() => []) }; })();
+const milikku = x => !!(D && D.me && D.me.ok) && (x.email ? x.email === D.me.email : String((x.p || {}).pernyataan || '').startsWith('Saya, ' + D.me.nama + ',')); // v157: file antre hanya dikirim dari akun yang membuatnya
+let bangunkan = null; const tidurAntre = ms => new Promise(ok => { const t = setTimeout(ok, ms); bangunkan = () => { clearTimeout(t); ok(); }; });
 function pilAntre() {
   let el = document.getElementById('antre');
-  const n = ANTRE.length, gagal = ANTRE.filter(x => x.gagal).length;
+  const xs = ANTRE.filter(milikku), n = xs.length, gagal = xs.filter(x => x.gagal).length, tunda = !gagal && xs.length && xs.every(x => x.nanti > Date.now());
   if (!n) { if (el) el.remove(); return; }
-  if (!el) { el = document.createElement('button'); el.id = 'antre'; el.className = 'antre'; document.body.appendChild(el); el.onclick = () => { ANTRE.forEach(x => { x.gagal = false; x.coba = 0; }); jalankanAntre(); }; }
+  if (!el) { el = document.createElement('button'); el.id = 'antre'; el.className = 'antre'; document.body.appendChild(el); el.onclick = sheetAntre; }
   el.classList.toggle('gagal', !!gagal);
-  el.innerHTML = gagal ? `${svg('reload', 16)} ${gagal} gagal terkirim · ketuk untuk coba lagi` : `<span class="spin" style="width:14px;height:14px;border-width:2px"></span> Mengirim ${RB.total > 1 ? Math.min(RB.total, RB.sudah + 1) + ' dari ' + RB.total : n} file…`;
+  el.innerHTML = gagal ? `${svg('reload', 16)} ${gagal} file belum terkirim · ketuk` : tunda ? `${svg('reload', 16)} ${n} file menunggu sinyal · aman di HP` : `<span class="spin" style="width:14px;height:14px;border-width:2px"></span> Mengirim ${RB.total > 1 ? Math.min(RB.total, RB.sudah + 1) + ' dari ' + RB.total : n} file…`;
+}
+/** Semua file yang belum terkirim: alasannya, coba lagi, kirim ke dokumen lain, atau buang. */
+function sheetAntre() {
+  const xs = ANTRE.filter(milikku); if (!xs.length) return; if (!xs.some(x => x.gagal)) { cobaSemua(); return toast(xs.length + ' file masih dikirim. Aman di HP, dicoba terus sampai terkirim.'); }
+  const pil = D.tugas.filter(t => !t.nonaktif && (D.me.role === 'ka' || D.me.role === peranPada(t, new Date()))).sort((a, b) => a.nama.localeCompare(b.nama));
+  const cocok = x => !/sudah dihapus atau diganti/.test(x.pesan || '') && pil.some(t => t.key === x.p.key);
+  const sh = bukaSheet(`<h2 style="margin:4px 0 4px;font-size:20px">File belum terkirim</h2><p class="mut" style="margin:0 0 12px;font-size:14px">Masih tersimpan di HP ini, tidak perlu dipilih ulang.</p>
+    ${xs.filter(x => x.gagal).map(x => `<div class="card" style="margin-bottom:10px"><b style="font-size:15px;overflow-wrap:anywhere">${esc(x.nama)}</b><div class="mut" style="font-size:12.5px;overflow-wrap:anywhere">${esc(x.namaFile)} · ${esc(kapan(x.waktu))}</div><div style="font-size:14px;margin-top:6px;color:var(--late)">${esc(x.pesan || 'Belum terkirim.')}</div>
+      <label class="lbl" for="pd-${x.qid}" style="display:block;margin:10px 0 6px">Kirim ke dokumen</label><select class="inp" id="pd-${x.qid}" data-pindah="${x.qid}">${cocok(x) ? '' : '<option value="">Pilih dokumen…</option>'}${pil.filter(t => cocok(x) || t.key !== x.p.key).map(t => `<option value="${esc(t.key)}" ${t.key === x.p.key ? 'selected' : ''}>${esc(t.nama)}</option>`).join('')}</select>
+      <div class="row" style="margin-top:10px;gap:8px"><button class="btn ghost" type="button" data-buang="${x.qid}" style="flex:1;margin:0">Buang</button><button class="btn" type="button" data-kirim="${x.qid}" style="flex:1;margin:0">Kirim lagi</button></div></div>`).join('')}
+    <button class="btn ghost" id="an-x" type="button">Tutup</button>`, 'File belum terkirim');
+  const cari = id => ANTRE.find(x => x.qid === id), lagi = () => { pilAntre(); if (ANTRE.some(x => milikku(x) && x.gagal)) sheetAntre(); else { tutup(); render(); } };
+  sh.querySelector('#an-x').onclick = tutup;
+  sh.querySelectorAll('[data-kirim]').forEach(b => b.onclick = () => { const x = cari(b.dataset.kirim), k = sh.querySelector(`[data-pindah="${b.dataset.kirim}"]`).value, t = D.tugas.find(y => y.key === k); if (!x) return lagi(); if (!t) return toast('Pilih dokumen tujuannya dulu.');
+    if (k !== x.p.key) { x.p.key = k; x.nama = t.nama; x.role = t.role; x.grup = t.grup; D.unggahan = D.unggahan.filter(u => u.id !== x.qid); tampilkanTitipan(x); ATR.clear(); }
+    x.gagal = false; x.coba = 0; x.nanti = 0; x.pesan = ''; IDB.simpan(x); lagi(); jalankanAntre(); });
+  sh.querySelectorAll('[data-buang]').forEach(b => b.onclick = () => { if (!b.classList.contains('yk')) { b.classList.add('yk'); b.textContent = 'Yakin buang?'; return; }
+    const x = cari(b.dataset.buang); if (x) { ANTRE.splice(ANTRE.indexOf(x), 1); IDB.hapus(x.qid); D.unggahan = D.unggahan.filter(u => u.id !== x.qid); ATR.clear(); } toast('Dibuang dari antrean. File aslinya di HP tidak dihapus.'); lagi(); });
 }
 function tampilkanTitipan(x) { // supaya Agenda langsung menunjukkan "Diperiksa" walau masih mengirim
-  if (!D || D.unggahan.some(u => u.id === x.qid)) return;
+  if (!D || !milikku(x) || D.unggahan.some(u => u.id === x.qid)) return;
   D.unggahan.push({ id: x.qid, waktu: x.waktu, email: D.me.email, nama: D.me.nama, role: x.role, key: x.p.key, pekerjaan: x.nama, grup: x.grup, url: '#', namaFile: x.namaFile, catatan: x.p.catatan, status: D.me.role === 'ka' ? 'Disetujui' : 'Menunggu', kode: x.p.kode, untuk: x.p.untuk || '', titipan: true });
 }
+/* Ditolak karena isinya (bukan sinyal): diulang pun tetap ditolak, jadi petugas diberi tahu alasannya. */
+const TOLAK = /tidak ditemukan|terdaftar|nonaktif|kedaluwarsa|bukan tugas|ditugaskan ke orang lain|Link harus|belum punya Link Folder|tidak valid/i;
 async function jalankanAntre() {
-  if (antreJalan) return; antreJalan = true; let nyala = false; pilAntre();
+  if (antreJalan || !(D && D.me && D.me.ok)) { pilAntre(); if (bangunkan) bangunkan(); return; } antreJalan = true; let nyala = false;
+  const bar = v => { if (v === nyala) return; nyala = v; v ? PB.awal('Mengunggah file') : PB.akhir(); };
   try {
     while (true) {
-      const x = ANTRE.find(a => !a.gagal);
-      if (!x) { if (RB.siap) { await new Promise(ok => setTimeout(ok, 150)); continue; } break; } // file berikutnya masih disiapkan
-      if (!nyala) { nyala = true; PB.awal('Mengunggah file'); }
-      RB.total = Math.max(RB.total, RB.sudah + ANTRE.filter(a => !a.gagal).length);
+      const xs = ANTRE.filter(a => !a.gagal && milikku(a)), x = xs.find(a => !(a.nanti > Date.now()));
+      if (!x) { if (RB.siap) { await new Promise(ok => setTimeout(ok, 150)); continue; } if (!xs.length) break; // file berikutnya masih disiapkan
+        bar(false); pilAntre(); await tidurAntre(Math.max(50, Math.min(...xs.map(a => a.nanti)) - Date.now())); bangunkan = null; if (!D) break; continue; }
+      bar(true);
+      RB.total = Math.max(RB.total, RB.sudah + xs.length);
       PB.tahap(RB.sudah, RB.total, RB.total > 1 ? 'Mengunggah ' + (RB.sudah + 1) + ' dari ' + RB.total : 'Mengunggah file'); pilAntre();
       try {
         const r = await call0('unggah', x.p); RB.sudah++;
@@ -1622,17 +1662,23 @@ async function jalankanAntre() {
         if (RB.total < 2) toast('✓ Terkirim: ' + x.nama + ' · kode ' + (r.kode || x.p.kode) + (r.status === 'Menunggu' ? ' · menunggu ACC' : ''));
         if (!$('#sheet').innerHTML) render();
       } catch (e) {
-        if (/Sedang pindah folder/.test(e.message)) { if (!x.tunggu) { x.tunggu = true; toast('Sedang pindah folder. File aman di HP, dikirim otomatis beberapa menit lagi.'); } await new Promise(ok => setTimeout(ok, 30000)); continue; }
-        x.coba = (x.coba || 0) + 1;
-        if (/AUTH|terdaftar|bukan milik|tidak ditemukan|Link harus/i.test(e.message) || x.coba >= 4) { x.gagal = true; x.pesan = e.message; toast('Gagal mengirim ' + x.nama + ': ' + e.message); }
-        else await new Promise(ok => setTimeout(ok, 4000 * x.coba));
+        if (e.jenis === 'masuk' || !D) { x.nanti = 0; break; } // dilanjutkan sesudah masuk lagi
+        const pindah = /Sedang pindah folder/.test(e.message);
+        if (pindah && !x.tunggu) { x.tunggu = true; toast('Sedang pindah folder. File aman di HP, dikirim otomatis beberapa menit lagi.'); }
+        if (TOLAK.test(e.message)) { x.gagal = true; x.pesan = e.message.replace('Pekerjaan tidak ditemukan. Muat ulang aplikasi.', 'Dokumen ini sudah dihapus atau diganti. Pilih dokumen tujuannya.'); toast('Belum terkirim: ' + x.nama + '. ' + x.pesan); }
+        else { // sinyal atau server sibuk: dicoba terus, jaraknya makin panjang sampai 1 menit
+          x.coba = (x.coba || 0) + 1; x.nanti = Date.now() + (pindah ? 30000 : [3000, 6000, 12000, 25000, 40000, 60000][Math.min(5, x.coba - 1)]);
+          if (x.coba === 3) toast(e.jenis === 'putus' ? 'Sinyal jelek. File aman di HP dan dicoba terus sampai terkirim.' : 'Server menjawab: ' + e.message + ' Dicoba lagi otomatis.');
+        }
       }
       pilAntre();
     }
-  } finally { antreJalan = false; if (nyala) PB.akhir(); if (RB.total > 1 && RB.sudah) toast('✓ ' + RB.sudah + (RB.sudah < RB.total ? ' dari ' + RB.total : '') + ' file terkirim' + (D && D.me && D.me.role !== 'ka' ? ' · menunggu ACC' : '') + (RB.sudah < RB.total ? '. Sisanya belum, ketuk tombol di bawah untuk coba lagi.' : '')); RB.sudah = RB.total = 0; pilAntre(); }
+  } finally { antreJalan = false; bar(false); if (RB.total > 1 && RB.sudah) toast('✓ ' + RB.sudah + (RB.sudah < RB.total ? ' dari ' + RB.total : '') + ' file terkirim' + (D && D.me && D.me.role !== 'ka' ? ' · menunggu ACC' : '') + (RB.sudah < RB.total ? '. Sisanya belum, ketuk tombol di bawah.' : '')); RB.sudah = RB.total = 0; pilAntre(); }
 }
-window.addEventListener('online', () => { ANTRE.forEach(x => { if (x.gagal && !/AUTH|terdaftar|bukan milik|tidak ditemukan|Link harus/i.test(x.pesan || '')) { x.gagal = false; x.coba = 0; } }); jalankanAntre(); });
-async function pulihkanAntre() { const xs = await IDB.semua(); (xs || []).forEach(x => { if (!ANTRE.some(a => a.qid === x.qid)) { ANTRE.push(x); tampilkanTitipan(x); } }); if (ANTRE.length) jalankanAntre(); }
+function cobaSemua() { ANTRE.forEach(x => { x.nanti = 0; }); if (ANTRE.length) jalankanAntre(); }
+window.addEventListener('online', cobaSemua); window.addEventListener('pageshow', cobaSemua);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') cobaSemua(); });
+async function pulihkanAntre() { const xs = await IDB.semua(); (xs || []).forEach(x => { if (!ANTRE.some(a => a.qid === x.qid)) { x.coba = 0; x.nanti = 0; ANTRE.push(x); tampilkanTitipan(x); } }); if (ANTRE.length) jalankanAntre(); const lain = ANTRE.filter(x => D && D.me && D.me.ok && !milikku(x)).length; if (lain) toast(lain + ' file dari akun lain masih tersimpan di HP ini. Masuk dengan akun itu untuk mengirimnya.'); }
 /* banyak file: digabung jadi 1 PDF (foto/PDF) atau dikirim satu per satu lewat antrean */
 async function kirimBanyak(t, files, catatan, tg, gabung) {
   const untuk = ($('#ut') || {}).value || ''; // v132: dibaca sebelum isi lembar diganti, supaya tanggalnya tidak hilang
@@ -1677,10 +1723,10 @@ async function tungguKirim(t, ids, catatan) {
       box.innerHTML = `<div class="tkb" role="alert"><div class="grab"></div><h2 style="margin:4px 0 8px;font-size:20px;color:var(--late)">${sudah ? sisa.length + ' dari ' + n + ' file belum terkirim' : 'Belum terkirim'}</h2><p style="margin:0;color:var(--mut)">${esc(sisa[0].pesan || 'Periksa internet, lalu coba lagi.')}</p><p class="mut" style="font-size:12.5px;margin:8px 0 0">File masih tersimpan di HP ini, tidak perlu dipilih ulang.</p><button class="btn" id="tk-u" type="button">Coba lagi</button><button class="btn ghost" id="tk-n" type="button">Nanti saja</button></div>`;
       const lagi = await new Promise(ok => { $('#tk-u').onclick = () => ok(true); $('#tk-n').onclick = () => ok(false); });
       if (!lagi) { tutup(); return render(); }
-      milik().forEach(x => { x.gagal = false; x.coba = 0; }); awal(); jalankanAntre(); continue;
+      milik().forEach(x => { x.gagal = false; x.coba = 0; x.nanti = 0; }); awal(); jalankanAntre(); continue;
     }
     const pb = document.getElementById('pbar'), v = pb ? Math.min(99, +pb.getAttribute('aria-valuenow') || 3) : 3; box.querySelector('#tk-i').style.width = v + '%'; box.querySelector('#tk-p').textContent = v + '%';
-    box.querySelector('#tk-t').textContent = jalan.some(x => x.coba) ? 'Sinyal terputus, mencoba lagi…' : n > 1 ? 'File ' + Math.min(n, sudah + 1) + ' dari ' + n + ' · jangan tutup aplikasi dulu.' : 'Jangan tutup aplikasi dulu.';
+    box.querySelector('#tk-t').textContent = jalan.some(x => x.nanti > Date.now() || x.coba) ? 'Sinyal jelek, dicoba terus sampai terkirim. Boleh ditinggal.' : n > 1 ? 'File ' + Math.min(n, sudah + 1) + ' dari ' + n + ' · jangan tutup aplikasi dulu.' : 'Jangan tutup aplikasi dulu.';
     await new Promise(ok => setTimeout(ok, 150));
   }
 }
@@ -1694,10 +1740,10 @@ async function kirim(t, file, catatan, tg, link, lanjut, untuk) {
     if (link) { p = { key: t.key, link, catatan, kirimTelegram: tg, kode, pernyataan: stp.pernyataan, untuk }; namaFile = 'Link (dibuatkan PDF)'; }
     else {
       let f = await kecilkan(file), dicap = false;
-      try { const g = await capFile(f, stp); if (g) { f = g; dicap = true; } } catch (e) { console.warn('cap gagal', e); }
+      try { const g = await paling(capFile(f, stp), 45000); if (g) { f = g; dicap = true; } } catch (e) { console.warn('cap gagal', e); }
       p = { key: t.key, namaAsli: f.name, mime: f.type, data: await b64(f), catatan, kirimTelegram: tg, kode, dicap, pernyataan: stp.pernyataan, untuk }; namaFile = f.name;
     }
-    const x = { qid: 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), p, nama: t.nama, role: t.role, grup: t.grup, namaFile, waktu: new Date().toISOString() };
+    const x = { qid: 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), p, nama: t.nama, role: t.role, grup: t.grup, namaFile, waktu: new Date().toISOString(), email: D.me.email };
     ANTRE.push(x); IDB.simpan(x); tampilkanTitipan(x);
     jalankanAntre(); if (lanjut) return x.qid;
     await tungguKirim(t, [x.qid]);
@@ -3179,7 +3225,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 /* ---------- mulai ---------- */
 function setelahMuat() {
   try { tulis(BK, (D.setelanLengkap && D.setelanLengkap.namaSppg) || D.setelan.namaSppg || 'SPPG Dapur Kesambi'); if (D.me && D.me.ok) { const a = baca(AK) || {}; tulis(AK, { email: D.me.email, nama: a.nama || String(D.me.nama).split(/[\s,]+/)[0], foto: a.foto || '' }); } } catch (er) {}
-  pasangPutusan(); ANTRE.forEach(tampilkanTitipan); simpanData();
+  pasangPutusan(); ANTRE.forEach(tampilkanTitipan); simpanData(); if (ANTRE.length) jalankanAntre();
 }
 async function muat() {
   const salah = tangkapRedirect(); if (salah) return vMasuk(salah);
