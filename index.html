@@ -2,8 +2,8 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="ka-versi" content="166">
-<meta name="ka-tanggal" content="2026-12-21T04:33">
+<meta name="ka-versi" content="167">
+<meta name="ka-tanggal" content="2026-12-21T04:45">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Kartu Approval (pratinjau)</title>
 <meta name="claude:search" content="Aplikasi HP Kartu Approval untuk mengunggah dokumen kerja dapur ke folder Google Drive, menyetujuinya, dan merekap per peran. Masuk dengan akun Google, lalu geser kartu folder atau pakai tabel pintar.">
@@ -1370,7 +1370,7 @@ function kartuHTML(f, i, n) {
     ${skalaF() === 'lain' ? `<div style="font-size:12.5px;color:var(--mut)">Unggah bila ada kejadian · ${f.tugas.length} dokumen</div>` : `<div class="row" style="font-size:12.5px;color:var(--mut)"><span class="sp">${isi} dari ${wajib} sudah diunggah ${{ hari: 'hari ini', minggu: 'minggu ini', bulan: 'bulan ini', lain: 'periode ini' }[skalaF()]}</span><b style="color:var(--ink)">${p}%</b></div><div class="bar" style="margin-top:6px"><i style="width:${p}%"></i></div>`}</div>
     <div class="tl">${urut.map(([t, s]) => `<button class="ti" data-k="${esc(t.key)}"><span class="sp"><b>${esc(t.nama)}</b><small>${S.edit ? esc(teksJatuh(t)) : esc(t.frek || '-') + ' · ' + esc(t.tenggat || '-')}</small></span>${S.edit ? `<span class="pen">${svg('pen', 18)}</span>` : `<span class="chip ${s[1]}">${s[0]}</span>`}</button>`).join('')}
     ${S.edit ? `<button class="addr" data-add="${folderKelompok().findIndex(x => x.key === f.key)}">${svg('plus', 18)} Tambah dokumen di folder ini</button>` : ''}</div>
-    <div class="ft">${f.url ? `<a class="btn ghost" style="height:44px;font-size:15px" href="${esc(f.url)}" target="_blank" rel="noopener">${svg('ext', 18)} Buka folder di Drive</a>` : '<div style="font-size:12.5px;color:var(--late)">Belum ada Link Folder di sheet</div>'}</div></article>`;
+    <div class="ft">${D.me.role !== 'ka' ? '' : f.url ? `<a class="btn ghost" style="height:44px;font-size:15px" href="${esc(f.url)}" target="_blank" rel="noopener">${svg('ext', 18)} Buka folder di Drive</a>` : '<div style="font-size:12.5px;color:var(--late)">Belum ada Link Folder di sheet</div>'}</div></article>`;
 }
 
 /* ---------- FOLDER: tabel ---------- */
@@ -1599,7 +1599,7 @@ function sheetTugas(key, dTgl) {
     <input id="lk" class="inp ux-ct" type="url" inputmode="url" aria-label="Link video Google Drive" placeholder="Atau tempel link Google Drive" autocomplete="off">
     <input id="ct" class="inp ux-ct" aria-label="Catatan (opsional)" placeholder="Tambah catatan (opsional)" autocomplete="off"><div class="mut" style="font-size:12.5px;margin:6px 4px 0">Nama file otomatis: <b>${esc(String(t.nama).normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s-]+/g, '_'))}_${(() => { const d = new Date(), z = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + '_' + z(d.getHours()) + z(d.getMinutes()); })()}</b></div>` : ''}
     ${ups.length ? `<div class="lbl" style="margin:16px 4px 6px">Riwayat unggahan</div><div class="ux-list" style="margin-top:0">${ups.map(u => `<a class="ux-row" href="${esc(u.url)}" target="_blank" rel="noopener"><span class="sp"><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(u.namaFile)}</b><small>${u.untuk ? '<b>Untuk ' + esc(labelUntuk(u)) + '</b> · ' : ''}${esc(kapan(u.waktu))} · ${esc(u.nama)}${u.catatanPutus ? ' · ' + esc(u.catatanPutus) : ''}</small></span><span class="chip ${u.status === 'Disetujui' ? 'c-ok' : u.status === 'Dikembalikan' ? 'c-late' : 'c-wait'}">${esc(u.status)}</span>${u.status === 'Menunggu' && (u.email === D.me.email || D.me.role === 'ka') ? `<button class="ux-bt" data-bu="${esc(u.id)}" aria-label="Batalkan unggahan ${esc(u.namaFile)}">✕</button>` : ''}</a>`).join('')}</div>` : ''}
-    <div class="ux-list ux-sm">${t.folderUrl ? `<a class="ux-row" href="${esc(t.folderUrl)}" target="_blank" rel="noopener">${svg('ext', 20)}<span class="sp"><b>Buka folder di Drive</b></span>${svg('kanan', 18)}</a>` : ''}${D.me.admin && t.contoh ? `<button class="ux-row" id="uct" type="button">${svg('plus', 20)}<span class="sp"><b>${t.contoh.length || t.petunjuk ? 'Atur contoh & petunjuk' : 'Tempel contoh untuk petugas'}</b></span>${svg('kanan', 18)}</button>` : ''}${D.me.admin ? `<button class="ux-row" id="ubh">${svg('pen', 20)}<span class="sp"><b>Ubah dokumen</b></span>${svg('kanan', 18)}</button>` : ''}</div>
+    <div class="ux-list ux-sm">${t.folderUrl && D.me.role === 'ka' ? `<a class="ux-row" href="${esc(t.folderUrl)}" target="_blank" rel="noopener">${svg('ext', 20)}<span class="sp"><b>Buka folder di Drive</b></span>${svg('kanan', 18)}</a>` : ''}${D.me.admin && t.contoh ? `<button class="ux-row" id="uct" type="button">${svg('plus', 20)}<span class="sp"><b>${t.contoh.length || t.petunjuk ? 'Atur contoh & petunjuk' : 'Tempel contoh untuk petugas'}</b></span>${svg('kanan', 18)}</button>` : ''}${D.me.admin ? `<button class="ux-row" id="ubh">${svg('pen', 20)}<span class="sp"><b>Ubah dokumen</b></span>${svg('kanan', 18)}</button>` : ''}</div>
     ${boleh ? `<div class="ux-bar"><label class="ux-pj"><input type="checkbox" id="pj"><span>Saya, <b>${esc(D.me.nama)}</b>, menyatakan isi dokumen ini benar dan saya bertanggung jawab atas isinya.</span></label></div>` : ''}</div>`, t.nama);
   if (D.me.admin) $('#ubh').onclick = () => sheetEdit(key);
   if ($('#uct')) $('#uct').onclick = () => sheetContoh(key, () => sheetTugas(key));
