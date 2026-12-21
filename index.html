@@ -2,8 +2,8 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="ka-versi" content="169">
-<meta name="ka-tanggal" content="2026-12-21T13:32">
+<meta name="ka-versi" content="170">
+<meta name="ka-tanggal" content="2026-12-21T14:11">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Kartu Approval (pratinjau)</title>
 <meta name="claude:search" content="Aplikasi HP Kartu Approval untuk mengunggah dokumen kerja dapur ke folder Google Drive, menyetujuinya, dan merekap per peran. Masuk dengan akun Google, lalu geser kartu folder atau pakai tabel pintar.">
@@ -1674,14 +1674,15 @@ function kecilkan(f) { // foto besar dikecilkan supaya cepat terkirim
 }
 
 /* ---------- cap verifikasi: kode unik + pernyataan tanggung jawab petugas ---------- */
+const awalKode = () => 'KSB'; // v170: nama SPPG di dalam kode
 function buatKode() {
   const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', b = new Uint8Array(6); crypto.getRandomValues(b);
   const d = now(), p = n => String(n).padStart(2, '0');
-  return 'KA-' + String(d.getFullYear()).slice(2) + p(d.getMonth() + 1) + p(d.getDate()) + '-' + [...b].map(x => A[x % A.length]).join('');
+  return awalKode() + '-' + String(d.getFullYear()).slice(2) + p(d.getMonth() + 1) + p(d.getDate()) + '-' + [...b].map(x => A[x % A.length]).join('');
 }
 function cap(t, kode) {
   const w = now().toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-  const baris1 = 'Kode verifikasi ' + kode + ' · Kartu Approval SPPG Dapur Kesambi';
+  const baris1 = 'Kode verifikasi ' + kode;
   const baris2 = 'Dikirim & dinyatakan benar oleh ' + D.me.nama + ' (' + D.me.peran + ') · ' + w + ' WIB · isi dokumen menjadi tanggung jawab pengirim';
   return { kode, baris1, baris2, pernyataan: 'Saya, ' + D.me.nama + ', menyatakan isi dokumen ini benar dan saya bertanggung jawab atas isinya.' };
 }
@@ -1703,10 +1704,18 @@ async function capFile(f, c) {
     const font = await doc.embedFont(StandardFonts.Helvetica), tebal = await doc.embedFont(StandardFonts.HelveticaBold);
     const aman = s => s.replace(/[^\x20-\x7E]/g, c => ({ '·': '-', '&': '&', '–': '-', '—': '-' }[c] || ''));
     doc.getPages().forEach((pg, i, all) => {
-      const { width } = pg.getSize(), uk = Math.max(5.5, Math.min(7.5, width / 80));
-      pg.drawRectangle({ x: 0, y: 0, width, height: uk * 3.4, color: rgb(1, 1, 1), opacity: .88 });
-      pg.drawText(aman(c.baris1) + '  -  hal. ' + (i + 1) + '/' + all.length, { x: 10, y: uk * 1.9, size: uk, font: tebal, color: rgb(.03, .12, .29) });
-      pg.drawText(aman(c.baris2), { x: 10, y: uk * .7, size: uk * .92, font, color: rgb(.3, .35, .42), maxWidth: width - 20 });
+      const mb = pg.getMediaBox(), rot = ((pg.getRotation().angle % 360) + 360) % 360, width = rot % 180 ? mb.height : mb.width, uk = Math.max(5.5, Math.min(7.5, width / 80)), H = uk * 3.4;
+      if (rot === 0) { // pita di atas: halaman ditambah setinggi pita, isi asli tidak tertutup
+        const cb = pg.getCropBox(), top = mb.y + mb.height; pg.setMediaBox(mb.x, mb.y, mb.width, mb.height + H); pg.setCropBox(cb.x, cb.y, cb.width, cb.y + cb.height >= top - 1 ? cb.height + H : cb.height);
+        pg.drawRectangle({ x: mb.x, y: top, width: mb.width, height: H, color: rgb(1, 1, 1) });
+        pg.drawLine({ start: { x: mb.x, y: top }, end: { x: mb.x + mb.width, y: top }, thickness: .5, color: rgb(.8, .83, .88) });
+        pg.drawText(aman(c.baris1) + '  -  hal. ' + (i + 1) + '/' + all.length, { x: mb.x + 10, y: top + uk * 2, size: uk, font: tebal, color: rgb(.03, .12, .29) });
+        pg.drawText(aman(c.baris2), { x: mb.x + 10, y: top + uk * .75, size: uk * .92, font, color: rgb(.3, .35, .42), maxWidth: mb.width - 20 });
+      } else { // halaman diputar: tetap pita di tepi seperti sebelumnya
+        pg.drawRectangle({ x: 0, y: 0, width: mb.width, height: H, color: rgb(1, 1, 1), opacity: .88 });
+        pg.drawText(aman(c.baris1) + '  -  hal. ' + (i + 1) + '/' + all.length, { x: 10, y: uk * 1.9, size: uk, font: tebal, color: rgb(.03, .12, .29) });
+        pg.drawText(aman(c.baris2), { x: 10, y: uk * .7, size: uk * .92, font, color: rgb(.3, .35, .42), maxWidth: mb.width - 20 });
+      }
     });
     doc.setSubject(c.baris1); doc.setKeywords([c.kode]);
     return new File([await doc.save()], f.name, { type: 'application/pdf' });
@@ -1715,9 +1724,10 @@ async function capFile(f, c) {
     const img = await new Promise((ok, no) => { const i = new Image(), u = URL.createObjectURL(f); i.onload = () => { URL.revokeObjectURL(u); ok(i); }; i.onerror = no; i.src = u; });
     const W = img.width, uk = Math.max(14, Math.round(W / 55)), tinggi = Math.round(uk * 3.2);
     const cv = document.createElement('canvas'); cv.width = W; cv.height = img.height + tinggi;
-    const x = cv.getContext('2d'); x.drawImage(img, 0, 0); x.fillStyle = '#fff'; x.fillRect(0, img.height, W, tinggi);
-    x.fillStyle = '#071E49'; x.font = `700 ${uk}px sans-serif`; x.fillText(c.baris1, uk * .7, img.height + uk * 1.35, W - uk * 1.4);
-    x.fillStyle = '#4B5563'; x.font = `${Math.round(uk * .82)}px sans-serif`; x.fillText(c.baris2, uk * .7, img.height + uk * 2.6, W - uk * 1.4);
+    const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, tinggi); x.drawImage(img, 0, tinggi); // v170: pita cap di atas foto
+    x.fillStyle = '#D1D5DB'; x.fillRect(0, tinggi - Math.max(1, Math.round(uk / 14)), W, Math.max(1, Math.round(uk / 14)));
+    x.fillStyle = '#071E49'; x.font = `700 ${uk}px sans-serif`; x.fillText(c.baris1, uk * .7, uk * 1.35, W - uk * 1.4);
+    x.fillStyle = '#4B5563'; x.font = `${Math.round(uk * .82)}px sans-serif`; x.fillText(c.baris2, uk * .7, uk * 2.6, W - uk * 1.4);
     const b = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', .85));
     return b ? new File([b], f.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : null;
   }
