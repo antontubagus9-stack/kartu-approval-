@@ -2,8 +2,8 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="ka-versi" content="182">
-<meta name="ka-tanggal" content="2026-12-21T19:43">
+<meta name="ka-versi" content="183">
+<meta name="ka-tanggal" content="2026-12-21T19:48">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Kartu Approval (pratinjau)</title>
 <meta name="claude:search" content="Aplikasi HP Kartu Approval untuk mengunggah dokumen kerja dapur ke folder Google Drive, menyetujuinya, dan merekap per peran. Masuk dengan akun Google, lalu geser kartu folder atau pakai tabel pintar.">
@@ -440,7 +440,8 @@ html.lw .kap .kd{aspect-ratio:auto;min-height:118px}
 /* v171: desktop: kartu otomatis 5-6 per baris (min ±210 px, paling banyak 6) */
 html.ld .kgr,html.ld .smk3,html.ld .pgk{grid-template-columns:repeat(auto-fill,minmax(max(210px,calc((100% - 60px) / 6)),1fr))!important;gap:12px}
 .grs{grid-template-columns:1fr!important}html.lw:not(.lm) .grs,html.lp .grs{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-html .ov:not(.mid):has(>.sh){align-items:center!important;justify-content:center!important;padding:calc(var(--st,0px) + 16px) calc(16px + var(--sr,0px)) calc(var(--sb) + 16px) calc(16px + env(safe-area-inset-left,0px))!important}html:not(.ld) .ov:not(.mid)>.sh:not(.edk){width:100%!important;max-width:520px!important;height:auto!important;max-height:100%!important;border-radius:20px!important;padding:14px 18px 18px!important;box-shadow:0 20px 50px rgba(0,0,0,.3);animation:popc .22s cubic-bezier(.2,.8,.2,1)!important}html .ov:not(.mid)>.sh>.grab{display:none!important}html .ov:not(.mid)>.sh .ux-bar{bottom:-18px!important;margin-bottom:-18px!important;padding-bottom:14px!important}@keyframes popc{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+html #bd .strip,html.malam #bd .strip{background:transparent!important;border:0!important;box-shadow:none!important}
+html .ov:not(.mid):has(>.sh){align-items:center!important;justify-content:center!important;padding:calc(var(--st,0px) + 16px) calc(16px + var(--sr,0px)) calc(var(--sb) + 16px) calc(16px + env(safe-area-inset-left,0px))!important}html:not(.ld) .ov:not(.mid)>.sh:not(.edk){width:100%!important;max-width:520px!important;height:auto!important;max-height:100%!important;border-radius:20px!important;padding:14px 18px 18px!important;box-shadow:0 20px 50px rgba(0,0,0,.3);animation:popc .22s cubic-bezier(.2,.8,.2,1)!important}html .ov:not(.mid)>.sh>.grab{display:none!important}html .ov:not(.mid)>.sh .ux-bar{bottom:-18px!important;margin-bottom:-18px!important;padding-bottom:14px!important}html.lw .ov .sh.edk.edk{width:min(420px,100%)!important;height:auto!important;max-height:80%!important;border-radius:20px!important;padding:8px 16px 16px!important;box-shadow:0 20px 50px rgba(0,0,0,.3);animation:popc .2s!important}@keyframes popc{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
 :root{--sb:max(env(safe-area-inset-bottom,0px),22px)}html #app .tab.tab{bottom:calc(var(--sb) + 8px)!important}html #app .apbar{bottom:calc(var(--sb) + 82px)!important}
 .kd b,.smk3b b,.pgk b{display:block!important;-webkit-line-clamp:unset!important;line-clamp:none!important;overflow:visible!important;hyphens:manual!important;-webkit-hyphens:manual!important;overflow-wrap:normal!important;word-break:normal!important;text-overflow:clip!important}
 #bd>div:has(.kap){--kg:14px}html.lp #bd>div:has(.kap),html.lw #bd>div:has(.kap){--kg:18px}html.ld #bd>div:has(.kap){--kg:24px}.kgr.kap{row-gap:var(--kg)!important;column-gap:var(--kg)!important}.kap .kd{aspect-ratio:auto!important;min-width:0!important;width:auto!important;min-height:124px!important;height:auto}
