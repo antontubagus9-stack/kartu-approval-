@@ -2,8 +2,8 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="ka-versi" content="167">
-<meta name="ka-tanggal" content="2026-12-21T04:45">
+<meta name="ka-versi" content="169">
+<meta name="ka-tanggal" content="2026-12-21T13:32">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Kartu Approval (pratinjau)</title>
 <meta name="claude:search" content="Aplikasi HP Kartu Approval untuk mengunggah dokumen kerja dapur ke folder Google Drive, menyetujuinya, dan merekap per peran. Masuk dengan akun Google, lalu geser kartu folder atau pakai tabel pintar.">
@@ -130,7 +130,7 @@ html,body{overscroll-behavior:none;overflow:hidden;position:fixed;inset:0;width:
 .gp{display:grid;grid-template-columns:62px 1fr 38px;align-items:center;gap:8px;font-size:12.5px;margin:6px 0}.gpn{color:var(--mut)}.gp b{text-align:right}.gpb{display:flex;height:12px;border-radius:6px;overflow:hidden;background:#E3E8F0}.gpb i{display:block;height:100%}
 .grk{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:12.5px;color:var(--mut)}.grk i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .tf input,.tf textarea,.tf select,.tf .tf-s{font-size:14px!important;font-weight:500}
-.ux-bar{position:static!important;margin:16px 0 4px!important;padding:12px 14px!important;background:#F7F9FC!important;border:1px solid var(--line);border-radius:14px}
+.ux-bar{position:static!important;margin:16px 0 4px!important;padding:12px 14px!important;background:#fff!important;border:1px solid var(--line);border-radius:14px}
 .grh{display:flex;align-items:center;gap:14px}.gk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0 4px}.gk>div{background:#F7F9FC;border:1px solid var(--line);border-radius:10px;padding:7px 6px;display:flex;flex-direction:column;gap:1px}.gk b{font-size:15px}.gk span{font-size:11px;font-weight:700}.gk small{font-size:11px;color:var(--mut);line-height:1.2}
 .grx{font-weight:500;font-size:11px;margin-left:6px}.grx i{display:inline-block;width:10px;height:3px;border-radius:2px;margin:0 3px 0 6px;vertical-align:2px}.ghd{font-size:12.5px;color:var(--mut);background:#F7F9FC;border-radius:8px;padding:6px 9px;margin-top:2px}
 .grd{margin-top:12px;font-size:12.5px;border-top:1px solid var(--line);padding-top:8px}.grd summary{font-weight:700;color:#1C4E9C;cursor:pointer}.grd ul{padding-left:18px;margin:6px 0 0;line-height:1.5;color:var(--ink)}
@@ -196,11 +196,20 @@ html.malam .smv{background-color:#C7CCD7}html.malam .smv button{color:#1E2739}ht
 .smk3h{display:flex;align-items:center;justify-content:space-between;height:38px;padding:0 2px 0 0}.smk3h .ckl.smc{width:auto!important;height:38px!important;padding:0 10px 0 9px;justify-content:flex-start}.smk3h .smd{width:32px!important;height:32px!important;margin:0!important;color:#5F6B7E}
 .smk3c:has(.smk3h input:checked){border-color:var(--navy);box-shadow:0 0 0 1.5px var(--navy)}html.malam .smk3c{background:#D6DAE2}.smk3b{padding-top:0}
 .smk3b{flex:1;display:flex;flex-direction:column;gap:2px;border:0;background:none;text-align:left;padding:0 9px 10px;font:inherit;color:var(--ink);cursor:pointer}.smk3b b{font-size:12.5px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.smk3b small{font-size:11px;color:var(--mut);line-height:1.3}
+/* Editor › Pengguna: kartu 3 per baris di HP, 4 di tablet dan laptop */
+.pgk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch}@media (min-width:700px){.pgk{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pgc{display:flex;flex-direction:column;gap:8px;padding:10px 9px;border-radius:12px;margin:0}.pgc.na{opacity:.6}.pgc>.sp{display:flex;flex-direction:column;gap:2px}.pgc b{font-size:12.5px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}.pgc small{display:block;font-size:11px;line-height:1.3;color:var(--ink)}.pgc .pge{color:var(--mut);word-break:normal;overflow-wrap:normal}.pgc .pge span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pgc .pgu{color:#1C4E9C;font-weight:600;margin-top:2px}.pgc>.sw{margin-top:auto}.pgb{margin-top:auto;display:grid;gap:6px}.pgb .btn{height:32px;padding:0 6px;font-size:12.5px;border-radius:9px;white-space:nowrap}
 /* nama file panjang tidak boleh melebarkan halaman */
 html,body{max-width:100%;overflow-x:clip}
 .ux-dz{min-width:0;max-width:100%}.ux-dz .sp{min-width:0;overflow:hidden}
 #fn{display:block;overflow-wrap:anywhere;word-break:break-word;line-height:1.3}
 .ux-row,.ux-row .sp{min-width:0}
+/* kolom tempel link beda dari catatan: biru muda, garis putus, ikon tautan */
+#lk.ux-ct{background:#EEF3FB url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231C4E9C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7'/%3E%3Cpath d='M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7'/%3E%3C/svg%3E") no-repeat 12px 50%/18px 18px!important;border:1.5px dashed #9DB4DA;padding-left:40px!important;color:#1C4E9C}
+#lk.ux-ct::placeholder{color:#1C4E9C;opacity:.75}
+#ct.ux-ct{background:#fff;border:1px solid #CBD3E0}
+/* kotak Template / lihat contoh lebih ringkas */
+.cth{margin-bottom:8px;border-radius:10px}.cth .ux-row{min-height:32px;padding:3px 10px;gap:8px}.cth .ux-row b{font-size:12.5px;line-height:1.3}.cth .ux-row small{font-size:11px!important;line-height:1.3!important;margin:1px 0!important}.cth .ux-row>svg{width:15px!important;height:15px!important}
 
 /* V21: tombol filter kotak, ikon garis, tabel HP */
 .grc button,.opt button,.tch button,.pv,.qk button,.seg.edt button,.gha,.dtb{border-radius:6px!important}
@@ -368,6 +377,17 @@ html.ios-app body{position:absolute!important;inset:0!important;height:auto!impo
 .akg{background:#fff}html.malam .akg{background:#D6DAE2}
 .akg>button.akr>svg:last-child{transform:rotate(-90deg);flex:none}html.malam .akt{color:#0B1A3A}
 .smk3{grid-template-columns:repeat(3,minmax(0,1fr))!important}html.lw:not(.lm) .smk3,html.lp .smk3{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.pgk{grid-template-columns:repeat(3,minmax(0,1fr))!important}html.lw:not(.lm) .pgk,html.lp .pgk{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+/* v168: kotak "Pilih file atau ambil foto" = kolom utama lembar Unggah: lebih besar dan menonjol */
+html #dz.ux-dz{flex-direction:column;justify-content:center;text-align:center;gap:10px;min-height:150px;padding:20px 16px;border:2px dashed #1C4E9C;border-radius:18px;background:linear-gradient(180deg,#E8F0FE,#D7E4FB)!important;color:var(--navy);box-shadow:0 6px 18px rgba(28,78,156,.18)}
+html #dz.ux-dz .ux-ic{width:60px;height:60px;border-radius:50%;background:#1C4E9C!important;color:#fff;box-shadow:0 4px 12px rgba(28,78,156,.35)}html #dz.ux-dz .ux-ic svg{width:30px;height:30px;stroke:#fff}
+html #dz.ux-dz .sp{overflow:visible;flex:none}html #dz.ux-dz b{font-size:18px!important;font-weight:700;line-height:1.3;color:#0B1A3A}html #dz.ux-dz small{font-size:12.5px!important;line-height:1.4;color:#334155!important;margin-top:4px}
+html #dz.ux-dz:active{transform:scale(.99);background:#D0DEF8!important}
+html.malam .sh .ux-bar{background:#fff!important}
+/* v169: desktop penuh: tanpa panel kanan, isi selebar layar, lembar jadi jendela di tengah */
+html.ld #bd>*,html.ld #hdr .hd>*{max-width:none!important}html.ld #bd>.ag,html.ld #bd>div{padding-left:28px;padding-right:28px}html.ld #hdr .hd{padding-left:28px;padding-right:28px}
+html.ld .ov:not(.mid){justify-content:center!important;align-items:center!important;left:var(--nw)}
+html.ld .ov:not(.mid) .sh{width:min(680px,92%)!important;height:auto!important;max-height:88%!important;border-radius:20px!important;padding:20px 26px 24px!important;animation:akp .18s ease-out}
 </style>
 </head>
 <body>
@@ -859,8 +879,8 @@ html.malam .tkb .tk-g i{background-color:#1E8E3E}
 html.malam .pdv{border:1px solid var(--line);background-color:#C7CCD7}
 html.malam .pdh canvas,html.malam .pdh .pdk{background:#fff}
 html.malam .pdm{color:var(--mut)}
-html.malam .cth{border:1px solid #F3D9A6;background-color:#C7CCD7}
-html.malam .cth .ux-row{background-color:transparent;border-bottom:0;border-top:1px solid #F3E4C4}
+html.malam .cth{border:1px solid #D9C28C;background-color:#F1E7CC}
+html.malam .cth .ux-row{background-color:transparent;border-bottom:0;border-top:1px solid #DCCB9E}
 html.malam .ux-list{border:1px solid var(--line);background-color:#D6DAE2}
 html.malam .ux-row{border:0;border-bottom:1px solid #B4BAC7;background-color:#D6DAE2;color:var(--ink)}
 html.malam .ux-list>.ux-row:last-child,html.malam .ux-list>details:last-child{border-bottom:0}
@@ -1256,7 +1276,7 @@ function render() { setTimeout(posisiStrip, 0);
   if (!D.me.ok) return vTolak();
   if (!D.me.admin) S.edit = false;
   if (S.tab === 'folder') S.tab = 'agenda';
-  const lw = document.documentElement.classList.contains('lw'); document.documentElement.classList.toggle('pn', S.tab !== 'rekap' && !(S.tab === 'admin' && S.atab !== 'tugas' && S.atab !== 'template' && S.atab !== 'pengguna'));
+  const lw = document.documentElement.classList.contains('lw') && !document.documentElement.classList.contains('ld'); document.documentElement.classList.toggle('pn', lw && S.tab !== 'rekap' && !(S.tab === 'admin' && S.atab !== 'tugas' && S.atab !== 'template' && S.atab !== 'pengguna'));
   const v = { agenda: vAgenda, jadwal: vAgenda, folder: vFolder, riwayat: vRiwayat, rekap: vRekap, approval: vApproval, admin: vAdmin }[S.tab] || vAgenda;
   const kunci = S.tab + '|' + S.atab + '|' + S.mode, ob = $('#bd'), y0 = ob && render.k === kunci ? ob.scrollTop : 0; render.k = kunci;
   app.innerHTML = '<div id="hdr"></div><div class="body" id="bd"></div>' + tabs();
@@ -1521,14 +1541,15 @@ async function berkasPanel(p, id) {
   catch (e) { if (k.isConnected) k.innerHTML = '<div class="empty" style="padding:26px">' + esc(e.message) + '</div>'; }
 }
 addEventListener('ka-susun', () => { if (D && D.me && D.me.ok) render(); /* lembar yang terbuka dibiarkan: file yang sudah dipilih tidak hilang saat HP diputar */ });
-document.addEventListener('click', e => { if (!document.documentElement.classList.contains('lw')) return; const r = e.target.closest && e.target.closest('#bd [data-k]'); if (!r || e.target.closest('.tac')) return; document.querySelectorAll('#bd .plh').forEach(x => x.classList.remove('plh')); if ($('#sheet').innerHTML) r.classList.add('plh'); });
+document.addEventListener('click', e => { if (!document.documentElement.classList.contains('lw') || document.documentElement.classList.contains('ld')) return; const r = e.target.closest && e.target.closest('#bd [data-k]'); if (!r || e.target.closest('.tac')) return; document.querySelectorAll('#bd .plh').forEach(x => x.classList.remove('plh')); if ($('#sheet').innerHTML) r.classList.add('plh'); });
 
 /* ---------- v133: contoh dokumen (ditempel admin, dilihat petugas sebelum mengunggah) ---------- */
 const ikonContoh = c => svg(/^image\//.test(c.mime) ? 'img' : 'tabel', 20);
 const jenisContoh = c => c.mime === 'link' ? 'Link' : /google-apps\.document/.test(c.mime) ? 'Google Dokumen' : /google-apps\.spreadsheet/.test(c.mime) ? 'Google Sheet' : /^image\//.test(c.mime) ? 'Foto' : /pdf/.test(c.mime) ? 'PDF' : /sheet|excel|csv/.test(c.mime) ? 'Excel' : /word/.test(c.mime) ? 'Word' : 'File';
 function kotakContoh(t) {
   const xs = t.contoh || []; if (!xs.length && !t.petunjuk) return '';
-  return `<div class="cth"><b>${xs.length ? 'Contoh template' : 'Petunjuk'}</b>${t.petunjuk ? `<p>${esc(t.petunjuk)}</p>` : ''}${xs.map((c, i) => `<button class="ux-row" type="button" data-cth="${esc(c.id)}">${ikonContoh(c)}<span class="sp"><b>${xs.length > 1 ? 'Contoh ' + (i + 1) : 'Lihat contoh'}</b><small>${jenisContoh(c)} · ${esc(c.nama)}</small></span>${svg('kanan', 18)}</button>`).join('')}</div>`;
+  if (!xs.length) return `<div class="cth"><b>Petunjuk</b><p>${esc(t.petunjuk)}</p></div>`;
+  return `<div class="cth">${xs.map((c, i) => `<button class="ux-row" type="button" data-cth="${esc(c.id)}">${ikonContoh(c)}<span class="sp"><b>Template / lihat contoh${xs.length > 1 ? ' ' + (i + 1) : ''}</b>${i === 0 && t.petunjuk ? `<small style="white-space:normal;overflow:visible;color:var(--ink);line-height:1.35;margin:2px 0">${esc(t.petunjuk)}</small>` : ''}<small>${jenisContoh(c)} · ${esc(c.nama)}</small></span>${svg('kanan', 18)}</button>`).join('')}</div>`;
 }
 function pasangContoh(sh) { sh.querySelectorAll('[data-cth]').forEach(x => x.onclick = () => lihatContoh(x.dataset.cth)); }
 /** Dibuka di lapisan sendiri, supaya file & catatan yang sudah dipilih petugas tidak hilang. */
@@ -1605,6 +1626,7 @@ function sheetTugas(key, dTgl) {
   if ($('#uct')) $('#uct').onclick = () => sheetContoh(key, () => sheetTugas(key));
   pasangContoh(sh);
   if (!boleh) return;
+  { const cth = sh.querySelector('.cth'), dz0 = sh.querySelector('#dz'); if (cth && dz0) { const samakan = () => { if (dz0.isConnected) dz0.style.setProperty('min-height', Math.max(72, cth.offsetHeight) + 'px', 'important'); }; samakan(); if (window.ResizeObserver) new ResizeObserver(samakan).observe(cth); } } // kotak unggah tidak lebih kecil dari kotak contoh template
   let file = null, tg = false;
   const fi = $('#fi');
   let files = [];
@@ -1901,11 +1923,11 @@ function kembalikanBanyak() {
 }
 
 /* ---------- Agenda: tampilan Kartu atau Tabel cerdas (muat selebar layar) ---------- */
-try { S.av = localStorage.getItem('ka-av3') === 'kartu' ? 'kartu' : 'tabel'; } catch (e) { S.av = 'tabel'; }
+try { S.av = localStorage.getItem('ka-av4') === 'tabel' ? 'tabel' : 'kartu'; } catch (e) { S.av = 'kartu'; } // v169: Kartu jadi bawaan untuk semua
 /* v162: pilihan Tabel/Kartu diingat per HP. Mode edit selalu Tabel karena tombol aksinya ada di sana. */
 const modeKartu = () => S.av === 'kartu' && !S.edit;
 const tombolModel = id => `<button type="button" id="${id}" class="gmd" aria-label="${S.av === 'kartu' ? 'Tampilkan sebagai tabel' : 'Tampilkan sebagai kartu'}">${svg(S.av === 'kartu' ? 'tabel' : 'grid', 20)}</button>`;
-const gantiModel = () => { S.av = S.av === 'kartu' ? 'tabel' : 'kartu'; try { localStorage.setItem('ka-av3', S.av); } catch (e) {} const y = $('#bd').scrollTop; render(); const z = $('#bd'); if (z) z.scrollTop = y; };
+const gantiModel = () => { S.av = S.av === 'kartu' ? 'tabel' : 'kartu'; try { localStorage.setItem('ka-av4', S.av); } catch (e) {} const y = $('#bd').scrollTop; render(); const z = $('#bd'); if (z) z.scrollTop = y; };
 const kartuDok = (attr, nama, ket, chip, na) => `<button type="button" class="kd${na ? ' na' : ''}" ${attr}><b>${esc(nama)}</b><small>${ket ? esc(ket) : ''}</small><span class="chip ${chip[1]}">${esc(chip[0])}</span></button>`;
 const kartuTugas = (xs, pakaiTgl) => `<div class="kgr">${xs.map(x => { const j = jamDari(x.t.tenggat); return kartuDok(`data-k="${esc(x.t.key)}"`, x.t.nama, pakaiTgl ? x.d.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' }) + (j ? ' · ' + j : '') : j ? 'Batas ' + j : '', x.s, x.t.nonaktif); }).join('')}</div>`;
 const kartuTambahan = js => `<div class="kgr">${js.flatMap(j => j.items.length ? j.items.map(x => kartuDok(`data-k="${esc(x.key)}" data-b="${x.done ? (x.status === 'Menunggu' ? 'tunggu' : 'ok') : x.status === 'Dikembalikan' ? 'balik' : 'belum'}"`, x.nama, [D.me.role === 'ka' ? j.peran : '', 'Batas ' + j.batas, j.catatan].filter(Boolean).join(' · '), x.done ? (x.telat ? ['Telat', 'c-late'] : ['Sudah', 'c-ok']) : x.status === 'Dikembalikan' ? ['Perbaiki', 'c-late'] : ['Belum', 'c-no'])) : [`<div class="kd"><b>${esc(j.judul.replace(/^[A-Z]\.\s*/, ''))}</b><small>Batas ${esc(j.batas)}</small><span class="chip ${chipJ(j.status)}">${esc(j.status)}</span></div>`]).join('')}</div>`;
@@ -1978,8 +2000,12 @@ function awalPeriode(R, d) {
   let mulai = geserHari(d, -400); for (let i = 1; i <= 400; i++) { const p = geserHari(d, -i); if (jatuhPada(R, p)) { mulai = geserHari(p, 1); break; } }
   m.set(k, mulai); return mulai;
 }
-function aturan(t) { const k = t.key + '§' + t.jatuh + '§' + t.frek + '§' + D.setelan.hariKerja; if (!ATR.has(k)) ATR.set(k, buatAturan(t.jatuh, t.frek)); return ATR.get(k); }
-function jatuhPada(R, d) {
+function aturan(t) { const k = t.key + '§' + t.jatuh + '§' + t.frek + '§' + D.setelan.hariKerja + '§' + (D.setelan.mulaiBerlaku || '') + '§' + (t.ditambah || ''); if (!ATR.has(k)) { const R = buatAturan(t.jatuh, t.frek), m = String(t.ditambah || '').match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) R.mt = +new Date(+m[1], m[2] - 1, +m[3]); ATR.set(k, R); } return ATR.get(k); }
+/* v169: Tanggal mulai berlaku. Sebelum tanggal ini tidak ada yang jatuh tempo. */
+const MULAI = { k: null, t: 0 };
+function tglMulai() { const v = (typeof D !== 'undefined' && D && D.setelan && D.setelan.mulaiBerlaku) || ''; if (MULAI.k !== v) { MULAI.k = v; const m = v.match(/^(\d{4})-(\d{2})-(\d{2})$/); MULAI.t = m ? +new Date(+m[1], m[2] - 1, +m[3]) : 0; } return MULAI.t; }
+function jatuhPada(R, d) { const m = Math.max(tglMulai(), R.mt || 0); if (m && +d < m) return false; return jatuhPada0(R, d); }
+function jatuhPada0(R, d) {
   if (R.jenis === 'satu') return d.toDateString() === R.d1;
   if (R.jenis === 'hari') return R.hari.includes(d.getDay());
   if (R.jenis === 'tanggal') {
@@ -2467,7 +2493,7 @@ function sheetEdit(key, baru) {
     return `<tr><th><label for="e-${f}">${l}</label></th><td><select id="e-${f}" class="tf-s">${[...new Set([...ops, cur])].map(x => `<option ${x === cur ? 'selected' : ''}>${esc(x)}</option>`).join('')}<option value="__t">Tulis sendiri…</option></select></td></tr>`; };
   const row = (f, l, ph, list, h) => `<tr><th><label for="e-${f}">${l}</label>${h ? `<small class="tf-h">${h}</small>` : ''}</th><td><input id="e-${f}" value="${esc(t[f] || '')}" placeholder="${esc(ph || '')}" ${list ? `list="${list}"` : ''} autocomplete="off"></td></tr>`;
   const sh = bukaSheet(`<div class="mut">${esc(t.peran || PERAN[t.role])} · ${esc(String(t.grup).replace(/^[A-Z]\.\s*/, ''))}</div>
-    <div class="igb"><button class="igx" id="e-x" type="button">Batal</button><h2>${lama ? 'Ubah dokumen' : 'Dokumen baru'}</h2><button class="igs" id="e-sv" type="button">Simpan</button></div>
+    <div class="igb"><button class="igx" id="e-x" type="button">Batal</button><h2>${lama ? 'Ubah dokumen' : 'Dokumen baru'}</h2><button class="igs" id="e-sv" type="button">Simpan</button></div>${lama ? `<div class="mut" style="font-size:12.5px;margin:-4px 0 8px">${t.ditambah ? 'Ditambahkan ' + new Date(t.ditambah + 'T00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) + ' · tidak dihitung jatuh tempo sebelum tanggal ini' : 'Tanggal ditambahkan tidak tercatat (dokumen lama)'}</div>` : ''}
     <table class="tf"><tbody>
     ${row('nama', 'Nama dokumen', 'cth. BA Penerimaan Bahan', '', '')}
     ${lama && !t.khusus ? `<tr><th><label for="e-grup">Kelompok</label><small class="tf-h">folder</small></th><td><select id="e-grup" class="tf-s">${[...new Set(D.tugas.filter(x => x.role === t.role && !x.khusus).map(x => x.grup))].map(g => `<option value="${esc(g)}" ${g === t.grup ? 'selected' : ''}>${esc(g.replace(/^[A-Z]\.\s*/, ''))}</option>`).join('')}</select></td></tr>` : ''}
@@ -3200,10 +3226,10 @@ function vAdmin(h, b) {
     $('#tb\\+').onclick = () => { const g = (D.tugas.find(t => t.role === baruRole) || {}).grup || 'A. Umum'; sheetEdit(null, { role: baruRole, peran: PERAN[baruRole], grup: g }); };
   }
   if (S.atab === 'pengguna') {
-    const pv = S.pv || 'tabel', swU = (u, i) => `<button class="sw ${u.aktif ? 'on' : ''}" data-u="${i}" aria-pressed="${u.aktif}" aria-label="Akses ${esc(u.nama)}"><span></span></button>`;
-    b.innerHTML = `<div style="padding:12px 16px"><div class="opt rf" role="group" aria-label="Tampilan" style="margin-bottom:10px">${[['kartu', 'Kartu'], ['tabel', 'Tabel']].map(([k, l]) => `<button data-pv="${k}" class="${pv === k ? 'on' : ''}" aria-pressed="${pv === k}">${l}</button>`).join('')}</div>${pv === 'tabel' ? `<div class="card" style="padding:0;overflow:auto"><table class="tb"><thead><tr><th>Nama</th><th>Email</th><th>Peran</th><th>Akses</th></tr></thead><tbody>${(D.pengguna || []).map((u, i) => `<tr data-eu="${i}" style="cursor:pointer"><td>${esc(u.nama)} <span style="color:#1C4E9C">✎</span></td><td>${esc(u.email)}</td><td>${esc(P[u.role] || u.role)}${u.admin ? ' · Admin' : ''}${u.sampai ? `<small style="display:block;color:${u.kedaluwarsa ? 'var(--late)' : 'var(--mut)'}">${u.kedaluwarsa ? 'Berakhir ' : 's.d. '}${esc(u.sampai)}</small>` : ''}</td><td>${swU(u, i)}</td></tr>`).join('')}</tbody></table></div>` : (D.pengguna || []).map((u, i) => `<div class="card row" style="margin-bottom:8px"><span class="sp" data-eu="${i}" role="button" tabindex="0" style="cursor:pointer"><b style="font-size:15px">${esc(u.nama)} <span style="font-size:12.5px;color:#1C4E9C;font-weight:600">✎ Ubah</span></b><div style="font-size:12.5px;color:var(--mut);word-break:break-all">${esc(u.email)}</div><div style="font-size:12.5px">${esc(P[u.role] || u.role)}${u.admin ? ' · Admin' : ''}${u.sampai ? ` · <span style="color:${u.kedaluwarsa ? 'var(--late)' : 'inherit'}">${u.kedaluwarsa ? 'berakhir ' : 'aktif s.d. '}${esc(u.sampai)}</span>` : ''}</div></span><button class="sw ${u.aktif ? 'on' : ''}" data-u="${i}" aria-pressed="${u.aktif}" aria-label="Akses ${esc(u.nama)}"><span></span></button></div>`).join('')}
+    const pv = S.pv || 'kartu', swU = (u, i) => `<button class="sw ${u.aktif ? 'on' : ''}" data-u="${i}" aria-pressed="${u.aktif}" aria-label="Akses ${esc(u.nama)}"><span></span></button>`;
+    b.innerHTML = `<div style="padding:12px 16px"><div class="opt rf" role="group" aria-label="Tampilan" style="margin-bottom:10px">${[['kartu', 'Kartu'], ['tabel', 'Tabel']].map(([k, l]) => `<button data-pv="${k}" class="${pv === k ? 'on' : ''}" aria-pressed="${pv === k}">${l}</button>`).join('')}</div>${pv === 'tabel' ? `<div class="card" style="padding:0;overflow:auto"><table class="tb"><thead><tr><th>Nama</th><th>Email</th><th>Peran</th><th>Akses</th></tr></thead><tbody>${(D.pengguna || []).map((u, i) => `<tr data-eu="${i}" style="cursor:pointer"><td>${esc(u.nama)} <span style="color:#1C4E9C">✎</span></td><td>${esc(u.email)}</td><td>${esc(P[u.role] || u.role)}${u.admin ? ' · Admin' : ''}${u.sampai ? `<small style="display:block;color:${u.kedaluwarsa ? 'var(--late)' : 'var(--mut)'}">${u.kedaluwarsa ? 'Berakhir ' : 's.d. '}${esc(u.sampai)}</small>` : ''}</td><td>${swU(u, i)}</td></tr>`).join('')}</tbody></table></div>` : `<div class="pgk">` + (D.pengguna || []).map((u, i) => `<div class="card pgc${u.aktif ? '' : ' na'}"><span class="sp" data-eu="${i}" role="button" tabindex="0" style="cursor:pointer"><b>${esc(u.nama)}</b><small class="pge" title="${esc(u.email)}">${esc(u.email).split('@').map((s, j) => `<span>${j ? '@' : ''}${s}</span>`).join('')}</small><small>${esc(P[u.role] || u.role)}${u.admin ? ' · Admin' : ''}${u.sampai ? ` · <span style="color:${u.kedaluwarsa ? 'var(--late)' : 'inherit'}">${u.kedaluwarsa ? 'berakhir ' : 'aktif s.d. '}${esc(u.sampai)}</span>` : ''}</small><small class="pgu">✎ Ubah</small></span><button class="sw ${u.aktif ? 'on' : ''}" data-u="${i}" aria-pressed="${u.aktif}" aria-label="Akses ${esc(u.nama)}"><span></span></button></div>`).join('') + `</div>`}
       <div class="card" style="margin-top:14px"><b>Peran</b><div class="mut" style="font-size:12.5px">Peran yang diarsipkan: dokumennya berhenti muncul di Agenda, kartunya disembunyikan di sheet, riwayat & rekap lama tetap ada. Akses pengguna yang memegangnya dinonaktifkan. <b>Hapus</b> hanya bisa kalau perannya sudah tidak punya anggota; foldernya pindah ke TONG SAMPAH dan riwayatnya tetap.</div>
-        <div class="lst" style="margin-top:8px">${(D.peran && D.peran.length ? D.peran : KODE_PERAN().map(k => [k, PERAN[k]])).filter(([k]) => !(D.peranHapus || []).includes(k)).map(([k, n]) => { const ar = (D.peranArsip || []).includes(k), org = (D.pengguna || []).filter(u => u.role === k && u.aktif).length; return `<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><span class="sp"><b style="font-size:14px">${esc(n)}</b><div style="font-size:12.5px;color:var(--mut)">${ar ? '<span class="chip c-free">Diarsipkan</span>' : org + ' pengguna aktif'}</div></span>${k === 'ka' ? '' : `<button class="btn ${ar ? '' : 'ghost'}" data-ap="${k}" data-ar="${ar ? 0 : 1}" style="width:auto;height:34px;padding:0 12px;font-size:14px">${ar ? 'Aktifkan lagi' : 'Arsipkan'}</button><button class="btn ghost" data-hp="${k}" aria-label="Hapus peran ${esc(n)}" style="width:auto;height:34px;padding:0 10px;font-size:14px;margin-left:6px;color:var(--late)">Hapus</button>`}</div>`; }).join('')}</div></div>
+        <div class="pgk" style="margin-top:10px">${(D.peran && D.peran.length ? D.peran : KODE_PERAN().map(k => [k, PERAN[k]])).filter(([k]) => !(D.peranHapus || []).includes(k)).map(([k, n]) => { const ar = (D.peranArsip || []).includes(k), org = (D.pengguna || []).filter(u => u.role === k && u.aktif).length; return `<div class="card pgc"><span class="sp"><b>${esc(n)}</b><small class="pge">${ar ? '<span class="chip c-free" style="font-size:11px;padding:1px 6px">Diarsipkan</span>' : org + ' pengguna aktif'}</small></span>${k === 'ka' ? '' : `<div class="pgb"><button class="btn ${ar ? '' : 'ghost'}" data-ap="${k}" data-ar="${ar ? 0 : 1}">${ar ? 'Aktifkan lagi' : 'Arsipkan'}</button><button class="btn ghost" data-hp="${k}" aria-label="Hapus peran ${esc(n)}" style="color:var(--late)">Hapus</button></div>`}</div>`; }).join('')}</div></div>
       <div class="card" style="margin-top:14px"><b>Tambah / ubah pengguna</b><label class="lbl" for="em" style="display:block">Email Google</label><input id="em" class="inp" type="email" autocomplete="off" placeholder="nama@gmail.com">
       <label class="lbl" for="nm" style="display:block">Nama</label><input id="nm" class="inp" placeholder="Nama lengkap">
       <label class="lbl" for="pr" style="display:block">Peran</label><select id="pr" class="inp">${Object.entries(P).filter(([k]) => !(D.peranArsip || []).includes(k)).map(([k, l]) => `<option value="${k}" ${S.prB === k ? 'selected' : ''}>${l}</option>`).join('')}<option value="__baru">+ Tambah peran baru…</option></select>
@@ -3241,6 +3267,8 @@ function vAdmin(h, b) {
     b.innerHTML = `<div style="padding:12px 16px"><div class="card"><b>Hari kerja dapur</b><div class="mut">Dipakai untuk dokumen harian dan jatuh tempo otomatis di Agenda.</div>
       <div class="opt" style="margin-top:12px">${URUT.map(i => `<button data-hk="${i}" class="${hk.includes(i) ? 'on' : ''}" aria-pressed="${hk.includes(i)}">${HR[i][0].toUpperCase() + HR[i].slice(1, 3)}</button>`).join('')}</div>
       <button class="btn" id="hks" style="margin-top:14px">Simpan hari kerja</button></div>
+      <div class="card" style="margin-top:12px"><b>Mulai berlaku</b><p class="mut" style="font-size:12.5px;margin:4px 0 10px">Hari sebelum tanggal ini tidak dihitung sebagai jatuh tempo, jadi tidak tercatat Telat di Agenda, Rekap, dan PDF. Isi dengan tanggal aplikasi mulai dipakai.</p>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center"><input type="date" id="mbl" class="inp" value="${esc(D.setelan.mulaiBerlaku || '')}" aria-label="Tanggal mulai berlaku"><button class="btn" id="mbs" style="width:auto;padding:0 18px">Simpan</button></div></div>
       ${D.me.admin ? (() => { const I = Object.assign({ aktif: true, jam: 2, telat: true, tanpaJam: '08:00' }, D.setelan.ingat || {}); return `<div class="card" style="margin-top:12px"><b>Pengingat email (Gmail)</b><div class="mut">Email otomatis ke petugas kalau dokumen yang jatuh tempo hari ini belum dikirim. Berhenti sendiri begitu dokumen dikirim.</div>
         <table class="tf" style="margin-top:12px"><tbody>
           <tr><th><label for="ig-a">Pengingat</label></th><td><select id="ig-a" class="tf-s"><option value="ya" ${I.aktif ? 'selected' : ''}>Aktif</option><option value="tidak" ${!I.aktif ? 'selected' : ''}>Mati</option></select></td></tr>
@@ -3252,6 +3280,9 @@ function vAdmin(h, b) {
         <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px"><button class="btn ghost" id="ig-tes">Kirim contoh</button><button class="btn" id="ig-sv">Simpan</button></div></div>`; })() : ''}
       <div class="card" style="margin-top:12px;font-size:14px"><b>Cara mengatur dokumen</b><p style="margin:6px 0 0;color:var(--mut)">Buka Agenda atau Folder, nyalakan tombol ✎ di kanan atas, lalu ketuk dokumen. Nama, jatuh tempo, jam batas, petugas, dan lainnya tersimpan langsung ke sheet Hasil Kerja.</p></div></div>`;
     b.querySelectorAll('[data-hk]').forEach(x => x.onclick = () => { const i = +x.dataset.hk; pilih = pilih.includes(i) ? pilih.filter(y => y !== i) : pilih.concat(i); x.classList.toggle('on'); x.setAttribute('aria-pressed', pilih.includes(i)); });
+    $('#mbs').onclick = async e => { const v = $('#mbl').value || '', bt = e.currentTarget; bt.disabled = true;
+      try { await call('adminSimpanSetelan', { mulaiBerlaku: v }); D.setelan.mulaiBerlaku = v; ATR.clear(); MULAI.k = null; toast(v ? 'Mulai berlaku ' + new Date(v + 'T00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) + '.' : 'Tanggal mulai dikosongkan.'); }
+      catch (er) { toast(/tidak dikenal|setelan/i.test(er.message) ? 'Pasang Code.gs V41 dulu.' : er.message); } bt.disabled = false; };
     $('#hks').onclick = async () => {
       if (!pilih.length) return toast('Pilih minimal satu hari.');
       const nilai = URUT.filter(i => pilih.includes(i)).map(i => HR[i]).join(',');
