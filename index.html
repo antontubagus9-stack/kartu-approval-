@@ -2,8 +2,8 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="ka-versi" content="184">
-<meta name="ka-tanggal" content="2026-12-21T20:23">
+<meta name="ka-versi" content="185">
+<meta name="ka-tanggal" content="2026-12-21T23:21">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Kartu Approval (pratinjau)</title>
 <meta name="claude:search" content="Aplikasi HP Kartu Approval untuk mengunggah dokumen kerja dapur ke folder Google Drive, menyetujuinya, dan merekap per peran. Masuk dengan akun Google, lalu geser kartu folder atau pakai tabel pintar.">
@@ -1561,7 +1561,7 @@ function isiFile(r, url, idx) {
 }
 /* v134: PDF digambar sendiri per halaman (pdf.js). Bingkai bawaan iPhone hanya menampilkan halaman 1 dan terpotong di kanan.
  * Halaman digambar saat mendekati layar dan dilepas saat jauh (hemat memori). Ketuk = perbesar/kecilkan. */
-const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+const PDFJS = 'lib/';
 async function pasangPdf(el, r, url) {
   const v = el.querySelector('.pdv'); if (!v) return; const h = v.querySelector('.pdh');
   try {
@@ -1767,7 +1767,7 @@ function cap(t, kode) {
   return { kode, baris1, baris2, pernyataan: 'Saya, ' + D.me.nama + ', menyatakan isi dokumen ini benar dan saya bertanggung jawab atas isinya.' };
 }
 const SKRIP = {}, muatSkrip = src => SKRIP[src] || (SKRIP[src] = new Promise((ok, no) => { const s = document.createElement('script'), batal = m => { delete SKRIP[src]; s.remove(); no(new Error(m)); }, jam = setTimeout(() => batal('Pustaka PDF belum termuat, sinyal lambat.'), 20000); s.src = src; s.onload = () => { clearTimeout(jam); ok(); }; s.onerror = () => { clearTimeout(jam); batal('Pustaka PDF tidak termuat'); }; document.head.appendChild(s); }));
-const PDFLIB = 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';
+const PDFLIB = 'lib/pdf-lib.min.js';
 const paling = (p, ms) => Promise.race([p, new Promise((ok, no) => setTimeout(() => no(new Error('Terlalu lama')), ms))]);
 /** Jenis file dibaca dari isinya kalau HP tidak menyebutkannya (sering di Android). */
 async function kenali(f) {
@@ -1778,7 +1778,7 @@ async function kenali(f) {
 }
 async function capFile(f, c) {
   if (/pdf/.test(f.type) || /\.pdf$/i.test(f.name)) {
-    await muatSkrip('https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js');
+    await muatSkrip('lib/pdf-lib.min.js');
     const { PDFDocument, StandardFonts, rgb } = window.PDFLib;
     const doc = await PDFDocument.load(await f.arrayBuffer(), { ignoreEncryption: true });
     const font = await doc.embedFont(StandardFonts.Helvetica), tebal = await doc.embedFont(StandardFonts.HelveticaBold);
@@ -1897,7 +1897,7 @@ async function kirimBanyak(t, files, catatan, tg, gabung) {
   box.innerHTML = `<div class="grab"></div><h2 style="margin:4px 0 14px;font-size:20px">Menyiapkan ${files.length} file…</h2><div class="row"><div class="spin"></div><div id="ps">Membaca file</div></div>`;
   if (!gabung) { const n = files.length; if (!antreJalan) RB.sudah = RB.total = 0; RB.total += n; RB.siap++; const rusak = [], ids = []; try { for (let i = 0; i < n; i++) { $('#ps') && ($('#ps').textContent = 'File ' + (i + 1) + ' dari ' + n); const q = await kirim(t, files[i], catatan + (n > 1 ? (catatan ? ' · ' : '') + 'bagian ' + (i + 1) + '/' + n : ''), tg, '', true, untuk); if (q) ids.push(q); else { RB.total--; rusak.push(files[i].name); } } } finally { RB.siap--; } if (ids.length) await tungguKirim(t, ids, rusak.length ? 'Tidak bisa dibaca, belum dikirim: ' + rusak.join(', ') : ''); return; }
   try {
-    await muatSkrip('https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js');
+    await muatSkrip('lib/pdf-lib.min.js');
     const { PDFDocument } = window.PDFLib, out = await PDFDocument.create();
     for (let i = 0; i < files.length; i++) {
       $('#ps') && ($('#ps').textContent = 'Menggabungkan ' + (i + 1) + ' dari ' + files.length);
@@ -2322,7 +2322,7 @@ let _pdfLib = null;
 function muatPdfLib() {
   if (_pdfLib) return _pdfLib;
   const js = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Gagal memuat pembuat PDF. Periksa internet lalu coba lagi.')); document.head.appendChild(s); });
-  _pdfLib = js('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js').then(() => js('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js'));
+  _pdfLib = js('lib/jspdf.umd.min.js').then(() => js('lib/jspdf.plugin.autotable.min.js'));
   _pdfLib.catch(() => { _pdfLib = null; });
   return _pdfLib;
 }
