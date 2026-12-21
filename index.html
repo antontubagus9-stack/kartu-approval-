@@ -2,8 +2,8 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="ka-versi" content="175">
-<meta name="ka-tanggal" content="2026-12-21T17:51">
+<meta name="ka-versi" content="177">
+<meta name="ka-tanggal" content="2026-12-21T18:26">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Kartu Approval (pratinjau)</title>
 <meta name="claude:search" content="Aplikasi HP Kartu Approval untuk mengunggah dokumen kerja dapur ke folder Google Drive, menyetujuinya, dan merekap per peran. Masuk dengan akun Google, lalu geser kartu folder atau pakai tabel pintar.">
@@ -264,6 +264,10 @@ tr:has(#tg-o)>th{vertical-align:top!important;padding-top:14px!important}
 .rkr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px;align-items:stretch}.rkr>.card{margin:0!important;display:flex;flex-direction:column}.rkr>.card>.rkk{margin-top:auto}.rkr>.empty{grid-column:1/-1}
 .rkr .rkk{grid-template-columns:repeat(2,minmax(0,1fr))!important}.rkr .row{align-items:flex-start}
 @media (min-width:700px){.rkr{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
+/* Rekap › rincian per peran: di HP satu kartu selebar layar */
+html:not(.lw):not(.lp) #bd .rkr{grid-template-columns:1fr!important;gap:10px!important}html:not(.lw):not(.lp) #bd .rkr>.card{padding:14px}html:not(.lw):not(.lp) #bd .rkr .rkk{gap:8px!important}html:not(.lw):not(.lp) #bd .rkr .rkk .chip{padding:8px 2px!important}html.lw #bd .rkr,html.lp #bd .rkr{grid-template-columns:repeat(2,minmax(0,1fr))!important}html.lw #bd .rkr .rkk,html.lp #bd .rkr .rkk{grid-template-columns:repeat(4,minmax(0,1fr))!important}html:not(.lw):not(.lp) #bd .rkr .rkk{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+/* Rekap: admin dua kartu per baris di semua perangkat, petugas satu kartu selebar layar */
+html #bd .rkr.rka{grid-template-columns:repeat(2,minmax(0,1fr))!important}html:not(.lw):not(.lp) #bd .rkr.rka>.card{padding:10px}html:not(.lw):not(.lp) #bd .rkr.rka .rkk{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}html #bd .rkr.rkp1{grid-template-columns:1fr!important}
 /* lembar di HP tidak menutup seluruh layar: daftar di belakangnya tetap kelihatan */
 html:not(.lw) .ov:not(.mid) .sh{max-height:78%}
 
@@ -410,9 +414,11 @@ html.ld .ov:not(.mid) .sh{width:min(680px,92%)!important;height:auto!important;m
 /* pilihan Harian/Mingguan/Bulanan di tablet mendatar & desktop: lebar tetap, tidak melebar mengikuti layar */
 html.lw .hd .seg:not(.edt){display:inline-flex;width:max-content;max-width:100%}html.lw .hd .seg:not(.edt) button{flex:0 0 104px;height:26px}
 /* v172: strip tanggal di tablet mendatar & desktop: kotak tetap, tidak melebar mengikuti layar */
-html.lw .strip{gap:8px;justify-content:flex-start}html.lw .strip button{flex:0 0 64px!important;width:64px;height:64px!important;min-height:0;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px}
+html.lw .strip{gap:14px;justify-content:flex-start}html.lw .strip button{flex:0 0 64px!important;width:64px;height:64px!important;min-height:0;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px}
 /* Approval: kartu dokumen berbentuk kotak persegi, sama tinggi dalam satu baris */
-.kap{align-items:stretch}.kap .kd{aspect-ratio:1/1;min-height:0}.kap .kd b{-webkit-line-clamp:4}.kap .kd small{-webkit-line-clamp:3}
+#bd>div:has(.kap){--kg:20px;padding-left:var(--kg)!important;padding-right:var(--kg)!important}html.ld #bd>div:has(.kap){--kg:24px}#bd>div:has(.kap) .strip{margin-left:calc(var(--kg) * -1);margin-right:calc(var(--kg) * -1);padding-left:var(--kg);padding-right:var(--kg)}
+.kgr.kap{gap:var(--kg,20px)!important}html.ld .kgr.kap{gap:var(--kg,24px)!important;grid-template-columns:repeat(auto-fill,minmax(max(210px,calc((100% - 120px) / 6)),1fr))!important}
+.kap{align-items:stretch}.kap .kd{aspect-ratio:1/1;min-height:auto}.kap .kd b{-webkit-line-clamp:4}.kap .kd small{-webkit-line-clamp:3}
 /* tablet mendatar & desktop: kartu Approval tidak lagi persegi penuh, cukup setinggi isinya */
 html.lw .kap .kd{aspect-ratio:auto;min-height:118px}
 /* Approval: susunan kartu sama dengan Agenda & Editor: nomor urut di kiri atas, kotak centang tepat di sebelahnya */
@@ -420,7 +426,10 @@ html.lw .kap .kd{aspect-ratio:auto;min-height:118px}
 .kap .kd .ck{left:28px;right:auto;width:44px;height:40px;justify-content:flex-start;padding:10px 0 0 4px}.kap .kd:has(.ck) b{padding-top:0}
 /* v171: desktop: kartu otomatis 5-6 per baris (min ±210 px, paling banyak 6) */
 html.ld .kgr,html.ld .smk3,html.ld .pgk{grid-template-columns:repeat(auto-fill,minmax(max(210px,calc((100% - 60px) / 6)),1fr))!important;gap:12px}
-.grs{grid-template-columns:1fr!important}html.lw:not(.lm) .grs,html.lp .grs{grid-template-columns:repeat(2,minmax(0,1fr))!important}html.ld:not(.lm) .grs{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.grs{grid-template-columns:1fr!important}html.lw:not(.lm) .grs,html.lp .grs{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.kd b,.smk3b b,.pgk b{display:block!important;-webkit-line-clamp:unset!important;line-clamp:none!important;overflow:visible!important;hyphens:manual!important;-webkit-hyphens:manual!important;overflow-wrap:normal!important;word-break:normal!important;text-overflow:clip!important}
+#bd>div:has(.kap){--kg:14px}html.lp #bd>div:has(.kap),html.lw #bd>div:has(.kap){--kg:18px}html.ld #bd>div:has(.kap){--kg:24px}.kgr.kap{row-gap:var(--kg)!important;column-gap:var(--kg)!important}.kap .kd{aspect-ratio:auto!important;min-width:0!important;width:auto!important;min-height:124px!important;height:auto}
+#hdr .seg{gap:4px!important;padding:3px!important}#hdr .seg>button{flex:0 0 auto!important;min-width:76px!important;padding:0 14px!important;white-space:nowrap}html.ld:not(.lm) .grs{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 /* Editor › Semua dokumen: kartu disamakan dengan kartu Agenda (nomor urut, judul, keterangan, chip di bawah) */
 #sm-l{counter-reset:smno}.smk3c{counter-increment:smno;min-height:118px;border-radius:14px}.smk3c.na{opacity:.6}
 .smk3h{justify-content:flex-start;height:34px;padding:0 2px 0 8px}.smk3h::before{content:counter(smno);flex:none;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:5px;background:var(--navy);color:#fff;font-size:11px;font-weight:700;line-height:20px;text-align:center;font-variant-numeric:tabular-nums}.smk3h .ckl.smc{height:34px!important;padding:0 6px!important}.smk3h .smd{margin-left:auto!important}
@@ -432,7 +441,8 @@ html.ld .kgr,html.ld .smk3,html.ld .pgk{grid-template-columns:repeat(auto-fill,m
 /* Approval: periksa dokumen sebagai jendela pop up, sama dengan Agenda */
 .ov.apo .apz{min-height:0;display:block}.ov.apo .igb{margin:0 -18px 4px;padding:4px 18px 10px}.ov.apo .igb .mut{font-size:12.5px}.ov.apo .deck{margin:10px 0 0}.ov.apo .apz .deck #ac{min-height:0}.ov.apo .ios-act{padding:12px 0 0}@media (hover:hover){html.lw .smk3c:hover{border-color:var(--navy)}}
 </style>
-</head>
+<script>(function(){var sel='.kgr>.kd,.smk3>.smk3b,.pgk>*';function cek(){document.querySelectorAll(sel).forEach(function(k){k.classList.remove('klb');var b=k.querySelector('b');if(!b||!k.offsetParent)return;if(b.scrollWidth>b.clientWidth+1)k.classList.add('klb')})}var t;function jadwal(){clearTimeout(t);t=setTimeout(cek,60)}new MutationObserver(jadwal).observe(document.documentElement,{childList:true,subtree:true});addEventListener('resize',jadwal);document.fonts&&document.fonts.ready.then(jadwal);jadwal()})()</script>
+<style>.klb{grid-column:span 2!important}</style></head>
 <body>
 <div id="app"><div class="hd"><small>SPPG Dapur Kesambi</small><h1>Kartu Approval</h1></div><div class="body"><div class="empty"><div class="spin" style="margin:0 auto 12px"></div>Memuat data dari Google Drive…</div></div></div>
 <div id="sheet"></div>
@@ -515,7 +525,7 @@ details[open] summary.sumr svg{transform:rotate(180deg)}
 .dl{text-align:center}.dl small{display:block;color:#C3D0E8;font-size:11px;line-height:1.1}.dl b{display:block;font-size:14px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dtb{height:18px;padding:0 9px;border-radius:999px;border:0;background:var(--green);color:var(--navy);font-weight:800;font-size:11px;line-height:1;margin:3px 0 1px}
 .dl small.dlr{display:flex;align-items:center;justify-content:center;gap:6px;height:12px;overflow:visible}.dlr .dtb{margin:0;flex:none}
-.strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;position:sticky;top:0;z-index:2;background:var(--bg);margin:-4px -16px 1px;padding:4px 16px 4px}
+.strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;position:sticky;top:0;z-index:2;background:var(--bg);margin:-4px -16px 1px;padding:4px 16px 4px}
 .strip button{position:relative;background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px 0;min-height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;line-height:1;font-weight:600;color:var(--mut)}
 .strip b{font-size:14px;color:var(--ink);line-height:1.05}.strip .dot{position:absolute;top:4px;right:4px;width:4px;height:4px;margin:0}
 .strip button.on{background:var(--navy);border-color:var(--navy);color:#C3D0E8}.strip button.on b{color:#fff}
@@ -2743,7 +2753,7 @@ function vRiwayat(h, b) {
     return `<button data-rpilih="${iso}" class="${on ? 'on' : ''} ${iso === hiR ? 'td' : ''}" aria-pressed="${on}" aria-label="${esc(x.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }))}${us.length ? ', ' + us.length + ' unggahan' : ''}">${x.toLocaleDateString('id-ID', { weekday: 'short' }).slice(0, 3)}<b>${x.getDate()}</b><i class="dot ${dot}"></i></button>`; }).join('')}</div>`;
   b.innerHTML = `<div class="ag">${stripR}<div class="card"><b style="font-size:15px">${per}</b><div class="mut">${semua.length ? `${c('Disetujui')} disetujui · ${c('Dikembalikan')} dikembalikan · ${c('Menunggu')} menunggu` : 'Belum ada unggahan di rentang ini'}</div></div>
     <div class="opt rf" role="group" aria-label="Saring status" style="margin:10px 0">${ST.map(([k, l, n]) => `<button data-rf="${k}" class="${R.f === k ? 'on' : ''}" aria-pressed="${R.f === k}">${l} · ${n}</button>`).join('')}</div>
-    ${ups.length ? `<div class="card lst">${ups.map(u => `<a class="li" href="${esc(u.url)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span class="sp"><b>${esc(u.pekerjaan)}</b><small>${esc(kapan(u.waktu))} · ${esc(u.namaFile)}</small>${u.waktuPutus ? `<small>Ditanggapi ${esc(kapan(u.waktuPutus))}</small>` : ''}${u.catatanPutus ? `<small style="color:var(--late)">Catatan Ka SPPG: ${esc(u.catatanPutus)}</small>` : ''}</span><span class="chip ${u.status === 'Disetujui' ? 'c-ok' : u.status === 'Dikembalikan' ? 'c-late' : 'c-wait'}">${esc(u.status)}</span></a>`).join('')}</div>` : `<div class="empty" style="padding:28px 16px">Tidak ada unggahan ${R.f === 'semua' ? '' : 'berstatus ' + esc(R.f.toLowerCase()) + ' '}${per.toLowerCase()}.</div>`}</div>`;
+    ${ups.length ? `<div class="kgr kap rwk">${ups.map(u => `<a class="kd" href="${esc(u.url)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><b>${esc(u.pekerjaan)}</b><small>${esc(kapan(u.waktu))}<br><span style="overflow-wrap:anywhere">${esc(u.namaFile)}</span>${u.waktuPutus ? `<br>Ditanggapi ${esc(kapan(u.waktuPutus))}` : ''}${u.catatanPutus ? `<br><span style="color:var(--late)">Catatan Ka SPPG: ${esc(u.catatanPutus)}</span>` : ''}</small><span class="chip ${u.status === 'Disetujui' ? 'c-ok' : u.status === 'Dikembalikan' ? 'c-late' : 'c-wait'}">${esc(u.status)}</span></a>`).join('')}</div>` : `<div class="empty" style="padding:28px 16px">Tidak ada unggahan ${R.f === 'semua' ? '' : 'berstatus ' + esc(R.f.toLowerCase()) + ' '}${per.toLowerCase()}.</div>`}</div>`;
   b.querySelectorAll('[data-rf]').forEach(x => x.onclick = () => { R.f = x.dataset.rf; render(); });
   b.querySelectorAll('[data-rpilih]').forEach(x => x.onclick = () => { R.tgl = x.dataset.rpilih; render(); });
   return;
@@ -2838,7 +2848,7 @@ function vRekap(h, b) {
     const x = [...hari.values()].sort((p, q) => p.d - q.d).slice(-31)[+r.dataset.gh], k = hitung(x.xs);
     d.innerHTML = `<b>${x.d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })}</b> · ${k.p}% · ${k.c(3)} disetujui, ${k.c(2)} menunggu, ${k.c(0)} telat, ${k.c(1)} belum (dari ${k.tot})`; }); };
   const fpR = S.rkp && peran.includes(S.rkp) ? S.rkp : 'semua';
-  b.innerHTML = `<div style="padding:14px 16px">${grafik}<div class="lbl" style="margin:16px 4px 8px">Rincian per status · ketuk angka untuk lihat dokumennya</div><div class="rkr">${fpR === 'semua' ? atas : ''}${peran.filter(r => fpR === 'semua' || r === fpR).map(r => { const xs = L.filter(x => x.t.role === r), k = hitung(xs), nm = (tsAll.find(t => t.role === r) || {}).peran || PERAN[r];
+  b.innerHTML = `<div style="padding:14px 16px">${grafik}<div class="lbl" style="margin:16px 4px 8px">Rincian per status · ketuk angka untuk lihat dokumennya</div><div class="rkr${D.me.role === 'ka' || D.me.admin ? ' rka' : ' rkp1'}">${fpR === 'semua' ? atas : ''}${peran.filter(r => fpR === 'semua' || r === fpR).map(r => { const xs = L.filter(x => x.t.role === r), k = hitung(xs), nm = (tsAll.find(t => t.role === r) || {}).peran || PERAN[r];
     return `<div class="card" style="margin-bottom:12px"><div class="row"><div class="sp"><b style="font-size:15px">${esc(nm)}</b><div style="font-size:12.5px;color:var(--mut)">${k.tot} jatuh tempo · ${k.c(2) + k.c(3)} sudah masuk</div></div><b style="font-size:20px">${k.p}%</b></div>
       <div class="bar" style="margin:10px 0"><i style="width:${k.p}%"></i></div>${kotak(k.c, r)}</div>`; }).join('') || '<div class="empty">Belum ada dokumen terjadwal.</div>'}
     </div>${bebas ? `<p class="mut" style="margin:0 4px 12px">${bebas} unggahan dokumen bila perlu di periode ini (tidak dihitung persen).</p>` : ''}
