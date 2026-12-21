@@ -2,8 +2,8 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="ka-versi" content="170">
-<meta name="ka-tanggal" content="2026-12-21T14:11">
+<meta name="ka-versi" content="171">
+<meta name="ka-tanggal" content="2026-12-21T14:22">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Kartu Approval (pratinjau)</title>
 <meta name="claude:search" content="Aplikasi HP Kartu Approval untuk mengunggah dokumen kerja dapur ke folder Google Drive, menyetujuinya, dan merekap per peran. Masuk dengan akun Google, lalu geser kartu folder atau pakai tabel pintar.">
@@ -388,6 +388,8 @@ html.malam .sh .ux-bar{background:#fff!important}
 html.ld #bd>*,html.ld #hdr .hd>*{max-width:none!important}html.ld #bd>.ag,html.ld #bd>div{padding-left:28px;padding-right:28px}html.ld #hdr .hd{padding-left:28px;padding-right:28px}
 html.ld .ov:not(.mid){justify-content:center!important;align-items:center!important;left:var(--nw)}
 html.ld .ov:not(.mid) .sh{width:min(680px,92%)!important;height:auto!important;max-height:88%!important;border-radius:20px!important;padding:20px 26px 24px!important;animation:akp .18s ease-out}
+/* v171: desktop: kartu otomatis 5-6 per baris (min ±210 px, paling banyak 6) */
+html.ld .kgr,html.ld .smk3,html.ld .pgk{grid-template-columns:repeat(auto-fill,minmax(max(210px,calc((100% - 60px) / 6)),1fr))!important;gap:12px}
 </style>
 </head>
 <body>
