@@ -2,8 +2,8 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="ka-versi" content="174">
-<meta name="ka-tanggal" content="2026-12-21T15:21">
+<meta name="ka-versi" content="175">
+<meta name="ka-tanggal" content="2026-12-21T17:51">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Kartu Approval (pratinjau)</title>
 <meta name="claude:search" content="Aplikasi HP Kartu Approval untuk mengunggah dokumen kerja dapur ke folder Google Drive, menyetujuinya, dan merekap per peran. Masuk dengan akun Google, lalu geser kartu folder atau pakai tabel pintar.">
@@ -122,6 +122,8 @@ tfoot .ib-r td{padding:0!important;border-top:1px dashed var(--line)}.ib-f{displ
 .tf input,.tf textarea,.tf .tf-s{padding:7px 9px!important;height:auto}.tf .tf-s{background-position:calc(100% - 14px) 50%,calc(100% - 9px) 50%}.tf .tf-x td{padding:6px 8px}.tf .tf-x .pvw{padding:7px 9px;font-size:12.5px}
 .ov .tf input,.ov .tf textarea,.ov .tf select{transform-origin:left center}
 .seg button{white-space:nowrap}header .seg button[data-a]{font-size:12.5px;padding-left:4px;padding-right:4px}
+/* Approval: pilihan Harian/Mingguan/Bulanan di tengah header */
+#hdr>header.hd>div>div:has(>h1.sr){flex:1!important;display:flex!important;justify-content:center!important;align-items:center}#hdr>header.hd>div>div:has(>h1.sr)>.seg{flex:none!important;margin-left:auto!important;margin-right:auto!important}
 .tf input[type=time],.tf input[type=date]{-webkit-appearance:none;appearance:none;text-align:left;display:block;min-height:40px;background:none}.tf input::-webkit-date-and-time-value{text-align:left;margin:0}
 .ux .igb{margin:0 -18px 8px;padding:4px 18px 10px}.ux-bar{padding-top:8px!important}.ux-pj{font-size:14px}
 html,body{overscroll-behavior:none;overflow:hidden;position:fixed;inset:0;width:100%;touch-action:pan-x pan-y}#app,.body{overflow-x:hidden;overscroll-behavior:contain}.body{touch-action:pan-y}
@@ -178,7 +180,7 @@ html,body{overscroll-behavior:none;overflow:hidden;position:fixed;inset:0;width:
 .gr .g2bar{height:6px;border-radius:3px;background:#E2E8F0;margin-top:10px}.gr .g2bar i{background:#1E293B;border-radius:3px}.gr .g2bar span{top:-4px;bottom:-4px;width:1.5px;background:#9F1239;opacity:.8}
 .gr .g2bar.sm{height:5px}.gr .g2r .g2bar i{background:#475569!important}.gr .g2rt span b{color:#0F172A!important;font-variant-numeric:tabular-nums}.gr .g2t td{color:#0F172A!important}
 table.g2s{display:table;width:100%;border-collapse:collapse;margin:14px 0 6px;border:1px solid #CBD5E1;border-radius:0}
-table.g2s td{border-left:1px solid #CBD5E1;text-align:center;padding:8px 4px;background:#F8FAFC;width:25%}table.g2s td:first-child{border-left:0}
+table.g2s{table-layout:fixed}table.g2s td{border-left:1px solid #CBD5E1;text-align:center;padding:8px 4px;background:#F8FAFC;width:25%;vertical-align:middle;height:58px}table.g2s small{line-height:1.25;overflow-wrap:normal;word-break:normal}table.g2s td:first-child{border-left:0}
 table.g2s b{display:block;font-size:18px;font-weight:700;color:#0F172A;font-variant-numeric:tabular-nums}table.g2s small{display:block;font-size:11px;color:#64748B;text-transform:uppercase;letter-spacing:.4px;margin-top:2px}
 .gr .grl{font-size:11px;letter-spacing:.7px;text-transform:uppercase;color:#64748B;border-bottom:1px solid #E2E8F0;padding-bottom:4px;margin-top:16px}
 .gr .g2l li b{color:#0F172A}
@@ -250,9 +252,14 @@ tr:has(#tg-o)>th{vertical-align:top!important;padding-top:14px!important}
 .sh img,.sh iframe{max-width:100%}
 /* Rekap: kotak judul laporan cukup satu baris */
 .card.grtop{padding:6px 10px 6px 12px}.card.grtop:not(:has(.g2r)){width:fit-content;max-width:100%}.g2hr{align-items:center!important;margin-bottom:0!important;gap:10px}.g2ht{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.g2hr>.gha{flex:none;margin:0}
+/* Editor › Per tanggal: tombol Tambah tugas dan Kelompok baru di atas */
+.adt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px}.adt>.addr{margin:0!important;width:100%}.adt>.addr[hidden]{display:none}.adt:has(>.addr[hidden]){grid-template-columns:1fr}.adt+.ib-k{margin:0 0 12px}
+/* Tugas mendadak (hanya tanggal ini): kode merah */
+.mdt{display:inline-block;width:fit-content;align-self:flex-start;font-size:11px;font-weight:700;line-height:1.4;color:var(--late);background:var(--lateb);border-radius:4px;padding:1px 6px;margin-bottom:3px}.kd.mdk{border-color:#F1B5AC}
+.tpk .akr{align-items:flex-start!important}.tpk .sp{display:flex;flex-direction:column;gap:2px}.tpk .sp b{font-size:15px}.tpk .sp small{font-size:12.5px;color:var(--mut);line-height:1.4}.tpk .akr>svg{margin-top:4px;color:var(--mut)}.mdd{width:10px;height:10px;border-radius:50%;background:var(--late);flex:none;margin-top:7px}.mdd.tt{background:#1C4E9C}
 /* Rekap: laporan dipecah jadi kartu terpisah */
-.grs{display:grid;gap:12px;margin-bottom:12px;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}.grs>.gr{margin:0}
-@media (max-width:699px){.grs{gap:8px}.grs>.gr{padding:10px 9px}.grs .g2b{flex-direction:column;align-items:flex-start;gap:4px}.grs .g2n{font-size:28px}.grs .g2n small{font-size:14px}.grs .g2d{font-size:12.5px}.grs table.g2s tr{display:grid;grid-template-columns:1fr 1fr}.grs table.g2s td{display:block;width:auto;padding:6px 2px;border-left:0;border-top:1px solid #CBD5E1}.grs table.g2s td:nth-child(even){border-left:1px solid #CBD5E1}.grs table.g2s td:nth-child(-n+2){border-top:0}.grs table.g2s b{font-size:15px}.grs table.g2s small{font-size:10px;letter-spacing:0}.grs .g2rt{flex-direction:column;align-items:flex-start;font-size:12.5px}.grs .g2t th,.grs .g2t td{font-size:11px}.grs .g2l{padding-left:16px;font-size:12.5px}}
+.grs{display:grid;gap:12px;margin-bottom:12px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch!important}.grs>.gr{margin:0;height:100%;box-sizing:border-box}
+@media (max-width:699px){.grs{grid-template-columns:1fr!important;gap:10px}.rkr{grid-template-columns:repeat(2,minmax(0,1fr))!important;column-gap:8px!important}.rkr>.card{padding:10px}.rkr .rkk{grid-template-columns:repeat(2,minmax(0,1fr))!important}}.rkr{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;column-gap:12px;align-items:start}.rkr>.empty{grid-column:1/-1}@media (max-width:0px){.grs{gap:8px}.grs>.gr{padding:10px 9px}.grs .g2b{flex-direction:column;align-items:flex-start;gap:4px}.grs .g2n{font-size:28px}.grs .g2n small{font-size:14px}.grs .g2d{font-size:12.5px}.grs table.g2s tr{display:grid;grid-template-columns:1fr 1fr}.grs table.g2s td{display:block;width:auto;padding:6px 2px;border-left:0;border-top:1px solid #CBD5E1}.grs table.g2s td:nth-child(even){border-left:1px solid #CBD5E1}.grs table.g2s td:nth-child(-n+2){border-top:0}.grs table.g2s b{font-size:15px}.grs table.g2s small{font-size:10px;letter-spacing:0}.grs .g2rt{flex-direction:column;align-items:flex-start;font-size:12.5px}.grs .g2t th,.grs .g2t td{font-size:11px}.grs .g2l{padding-left:16px;font-size:12.5px}}
 /* Rekap › rincian per status: kartu tinggi berjajar, bukan strip selebar layar */
 .rkr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px;align-items:stretch}.rkr>.card{margin:0!important;display:flex;flex-direction:column}.rkr>.card>.rkk{margin-top:auto}.rkr>.empty{grid-column:1/-1}
 .rkr .rkk{grid-template-columns:repeat(2,minmax(0,1fr))!important}.rkr .row{align-items:flex-start}
@@ -413,12 +420,15 @@ html.lw .kap .kd{aspect-ratio:auto;min-height:118px}
 .kap .kd .ck{left:28px;right:auto;width:44px;height:40px;justify-content:flex-start;padding:10px 0 0 4px}.kap .kd:has(.ck) b{padding-top:0}
 /* v171: desktop: kartu otomatis 5-6 per baris (min ±210 px, paling banyak 6) */
 html.ld .kgr,html.ld .smk3,html.ld .pgk{grid-template-columns:repeat(auto-fill,minmax(max(210px,calc((100% - 60px) / 6)),1fr))!important;gap:12px}
-.grs{grid-template-columns:1fr!important}html.lw:not(.lm) .grs,html.lp .grs{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.grs{grid-template-columns:1fr!important}html.lw:not(.lm) .grs,html.lp .grs{grid-template-columns:repeat(2,minmax(0,1fr))!important}html.ld:not(.lm) .grs{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 /* Editor › Semua dokumen: kartu disamakan dengan kartu Agenda (nomor urut, judul, keterangan, chip di bawah) */
 #sm-l{counter-reset:smno}.smk3c{counter-increment:smno;min-height:118px;border-radius:14px}.smk3c.na{opacity:.6}
 .smk3h{justify-content:flex-start;height:34px;padding:0 2px 0 8px}.smk3h::before{content:counter(smno);flex:none;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:5px;background:var(--navy);color:#fff;font-size:11px;font-weight:700;line-height:20px;text-align:center;font-variant-numeric:tabular-nums}.smk3h .ckl.smc{height:34px!important;padding:0 6px!important}.smk3h .smd{margin-left:auto!important}
 .smk3b{gap:4px;padding:2px 8px 9px}.smk3b b{font-size:12.5px;line-height:1.32;letter-spacing:-.15px;overflow-wrap:break-word;hyphens:auto;-webkit-line-clamp:9}.smk3b small{font-size:11.5px;line-height:1.35}.smk3b .chip{margin-top:auto;align-self:flex-start;max-width:100%;font-size:11px;line-height:1.4;padding:2px 7px;white-space:nowrap}
 .smk3b:active{background:#F5F8FD}html.malam .smk3b:active{background:#C7CCD7}
+/* Editor › Per tanggal: mode kartu, tombol hapus jadwal di kartu tugas tambahan, baris tambah dokumen di bawah kartu */
+.kdw{position:relative;display:flex;min-width:0}.kdw>.kd{flex:1}.kdx{position:absolute;right:4px;bottom:4px;width:32px;height:32px;border:0;border-radius:8px;background:none;color:var(--late);display:grid;place-items:center;padding:0;cursor:pointer}
+.ib-f.kgf{margin:0;border:1px dashed var(--line);border-radius:12px;background:var(--card);flex-direction:column;justify-content:center;align-items:stretch;padding:8px;min-height:84px;gap:4px}.ib-f.kgf .ib-p{align-self:center}.ib-f.kgf input{width:100%;padding:6px 0;font-size:14px}.ib-f.kgf .ib-ok{align-self:stretch}html.malam .ib-f.kgf{background:#D6DAE2}
 /* Approval: periksa dokumen sebagai jendela pop up, sama dengan Agenda */
 .ov.apo .apz{min-height:0;display:block}.ov.apo .igb{margin:0 -18px 4px;padding:4px 18px 10px}.ov.apo .igb .mut{font-size:12.5px}.ov.apo .deck{margin:10px 0 0}.ov.apo .apz .deck #ac{min-height:0}.ov.apo .ios-act{padding:12px 0 0}@media (hover:hover){html.lw .smk3c:hover{border-color:var(--navy)}}
 </style>
@@ -589,7 +599,7 @@ html:not(.lw) .ov .sh.edk.edk,html.ld .ov .sh.edk.edk{width:min(420px,100%)!impo
 .cth{margin-bottom:10px;border-radius:12px}.cth>b{padding:6px 12px 4px;font-size:12.5px;line-height:1.3}.cth>b+p,.cth p{margin:0 12px 6px;font-size:12.5px;line-height:1.35}.cth .ux-row{min-height:38px;padding:4px 12px;gap:10px}.cth .ux-row>svg:first-child{width:18px;height:18px}body:has(#ov) .antre{display:none}.ov{max-width:none!important;bottom:calc(var(--gp,0px) * -1)}.sh{max-width:100%!important}
 .tab button{color:#F1F5FD}.tab button.on{color:#fff;background:rgba(130,170,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 .5px rgba(255,255,255,.2)}
 .rkm.inh .rkb{display:flex;align-items:baseline;gap:10px}@media (max-width:340px){.rkm.inh .rkb{gap:7px!important}.rkm.inh .rkb span{font-size:11px!important}}.rkm.inh .rkb b{font-size:15px;line-height:1.25}.rkm.inh .rkb span{color:#E3E9F3!important;font-weight:500;font-size:12.5px;min-width:0;overflow:hidden;text-overflow:ellipsis}.sp.kos .rkm.inh .rkg{margin-top:4px}
-.tmx{margin:0 0 10px!important}.smt #sm-q{margin:0;height:44px}
+.tmx{margin:0 0 10px!important}.smt #sm-q{margin:0;height:44px}.smt .smq>.inp,.sab .smq>.inp{flex:0 1 auto;width:max(33.333%,200px)}
 .sms{display:flex;justify-content:space-between;align-items:center;margin:12px 2px 0;font-size:12.5px;color:var(--mut)}.sms button{border:0;background:none;color:var(--navy);font:inherit;font-size:14px;font-weight:600;padding:8px 4px}
 .smr{margin:10px 2px 6px!important}.smg{padding:0!important;overflow:hidden;margin:0 0 6px}
 #hdr .seg.edt{height:40px!important}#hdr .seg.edt button{min-height:38px!important;padding:6px 16px!important;font-size:14px!important}
@@ -607,6 +617,7 @@ html:not(.lw) .ov .sh.edk.edk,html.ld .ov .sh.edk.edk{width:min(420px,100%)!impo
 .apbar #smb-hp{flex:none;color:#B42318;padding:0 11px}
 .hd .seg[aria-label="Tampilan waktu"]{justify-content:center!important;width:fit-content!important;max-width:100%;margin-left:auto!important;margin-right:auto!important}
 #hdr header .seg[aria-label="Tampilan waktu"],#hdr header .sp.kos>.seg[aria-label="Tampilan waktu"]{width:fit-content!important;max-width:100%!important;margin-left:auto!important;margin-right:auto!important;align-self:center!important;justify-self:center!important;flex:none!important}
+html body #hdr header .seg[aria-label="Tampilan waktu"]{display:flex!important;width:fit-content!important;margin-left:auto!important;margin-right:auto!important;margin-inline:auto!important;align-self:center!important;justify-self:center!important;float:none!important;position:relative!important;left:auto!important;transform:none!important}
 .sab{margin:10px 0 4px}.sab .smq .inp{min-height:0!important;height:36px!important;padding:0 12px!important;border-radius:10px}.sab .smq>button{height:36px!important;padding:0 11px!important;border-radius:10px}.sab .smk{margin:8px 2px 0}.sab .smk[hidden]{display:none}.ag [hidden]{display:none!important}
 .sar{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:9px 14px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left}.sar:last-child{border-bottom:0}.sar>span:first-child{flex:1;min-width:0}.sar b{display:block;font-size:14px;font-weight:600;line-height:1.35}.sar small{display:block;font-size:12.5px;color:var(--mut)}.sar small em{font-style:normal;color:#B42318}.sar .chip{flex:none}
 .rkm.inh .rkp1{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;line-height:15px;font-weight:700;letter-spacing:.4px;color:#fff!important;margin-bottom:6px}.rkm.inh .rkt,.rkm.inh .rkt b,.rkm.inh .rkt span{color:#fff!important}#app .hd:has(.rkp1){padding-top:calc(var(--st,0px) + 6px)!important}
@@ -1206,8 +1217,8 @@ function dataTersimpan() { const c = baca(DK); const s = baca(SK); return c && c
 function keluar(lupakan) { tulis(DK, null); tokenHapus(); if (lupakan) tulis(AK, null); try { google.accounts.id.disableAutoSelect(); } catch (e) {} D = null; vMasuk(); }
 
 let D = null; // data dari server
-const S = { tab: 'agenda', view: 'tabel', mode: 'hari', tgl: '', as: 'semua', edit: false, t: { q: '', cari: false, f: 'semua', s: 'status', d: 1, g: true }, atab: 'tugas', tv: 'tabel', tr: 'semua' };
-S.view = 'tabel'; // selalu mulai dari Tabel
+const S = { tab: 'agenda', view: 'kartu', mode: 'hari', tgl: '', as: 'semua', edit: false, t: { q: '', cari: false, f: 'semua', s: 'status', d: 1, g: true }, atab: 'tugas', tv: 'kartu', tr: 'semua' };
+S.view = 'kartu'; // v175: semua tampilan mulai dari Kartu
 
 /* ---------- waktu & status periode ---------- */
 const now = () => new Date();
@@ -1976,14 +1987,15 @@ function kembalikanBanyak() {
 }
 
 /* ---------- Agenda: tampilan Kartu atau Tabel cerdas (muat selebar layar) ---------- */
-try { S.av = localStorage.getItem('ka-av4') === 'tabel' ? 'tabel' : 'kartu'; } catch (e) { S.av = 'kartu'; } // v169: Kartu jadi bawaan untuk semua
+try { S.av = localStorage.getItem('ka-av5') === 'tabel' ? 'tabel' : 'kartu'; } catch (e) { S.av = 'kartu'; } // v169: Kartu jadi bawaan untuk semua
 /* v162: pilihan Tabel/Kartu diingat per HP. Mode edit selalu Tabel karena tombol aksinya ada di sana. */
-const modeKartu = () => S.av === 'kartu' && !S.edit;
+const modeKartu = () => S.edk ? S.tv !== 'tabel' : S.av === 'kartu' && !S.edit; // Editor › Per tanggal ikut pilihan Kartu/Tabel di kartu Generator tugas
 const tombolModel = id => `<button type="button" id="${id}" class="gmd" aria-label="${S.av === 'kartu' ? 'Tampilkan sebagai tabel' : 'Tampilkan sebagai kartu'}">${svg(S.av === 'kartu' ? 'tabel' : 'grid', 20)}</button>`;
-const gantiModel = () => { S.av = S.av === 'kartu' ? 'tabel' : 'kartu'; try { localStorage.setItem('ka-av4', S.av); } catch (e) {} const y = $('#bd').scrollTop; render(); const z = $('#bd'); if (z) z.scrollTop = y; };
+const gantiModel = () => { S.av = S.av === 'kartu' ? 'tabel' : 'kartu'; try { localStorage.setItem('ka-av5', S.av); } catch (e) {} const y = $('#bd').scrollTop; render(); const z = $('#bd'); if (z) z.scrollTop = y; };
 const kartuDok = (attr, nama, ket, chip, na) => `<button type="button" class="kd${na ? ' na' : ''}" ${attr}><b>${esc(nama)}</b><small>${ket ? esc(ket) : ''}</small><span class="chip ${chip[1]}">${esc(chip[0])}</span></button>`;
 const kartuTugas = (xs, pakaiTgl) => `<div class="kgr">${xs.map(x => { const j = jamDari(x.t.tenggat); return kartuDok(`data-k="${esc(x.t.key)}"`, x.t.nama, pakaiTgl ? x.d.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' }) + (j ? ' · ' + j : '') : j ? 'Batas ' + j : '', x.s, x.t.nonaktif); }).join('')}</div>`;
-const kartuTambahan = js => `<div class="kgr">${js.flatMap(j => j.items.length ? j.items.map(x => kartuDok(`data-k="${esc(x.key)}" data-b="${x.done ? (x.status === 'Menunggu' ? 'tunggu' : 'ok') : x.status === 'Dikembalikan' ? 'balik' : 'belum'}"`, x.nama, [D.me.role === 'ka' ? j.peran : '', 'Batas ' + j.batas, j.catatan].filter(Boolean).join(' · '), x.done ? (x.telat ? ['Telat', 'c-late'] : ['Sudah', 'c-ok']) : x.status === 'Dikembalikan' ? ['Perbaiki', 'c-late'] : ['Belum', 'c-no'])) : [`<div class="kd"><b>${esc(j.judul.replace(/^[A-Z]\.\s*/, ''))}</b><small>Batas ${esc(j.batas)}</small><span class="chip ${chipJ(j.status)}">${esc(j.status)}</span></div>`]).join('')}</div>`;
+const hapusJ = (j, h) => (h = h.replace('class="kd', 'class="kd mdk').replace('<b>', '<span class="mdt">Hanya tanggal ini</span><b>'), S.edit && j.id) ? `<div class="kdw">${h}<button type="button" class="kdx" data-hj="${esc(j.id)}" aria-label="Hapus jadwal ini">${svg('trash', 16)}</button></div>` : h;
+const kartuTambahan = js => `<div class="kgr">${js.flatMap(j => j.items.length ? j.items.map(x => hapusJ(j, kartuDok(`data-k="${esc(x.key)}" data-b="${x.done ? (x.status === 'Menunggu' ? 'tunggu' : 'ok') : x.status === 'Dikembalikan' ? 'balik' : 'belum'}"`, x.nama, [D.me.role === 'ka' ? j.peran : '', 'Batas ' + j.batas, j.catatan].filter(Boolean).join(' · '), x.done ? (x.telat ? ['Telat', 'c-late'] : ['Sudah', 'c-ok']) : x.status === 'Dikembalikan' ? ['Perbaiki', 'c-late'] : ['Belum', 'c-no']))) : [hapusJ(j, `<div class="kd"><b>${esc(j.judul.replace(/^[A-Z]\.\s*/, ''))}</b><small>Batas ${esc(j.batas)}</small><span class="chip ${chipJ(j.status)}">${esc(j.status)}</span></div>`)]).join('')}</div>`;
 S.ts = { k: 'status', d: 1 };
 const pilihTampil = () => `<div class="avb"><div class="avs" role="group" aria-label="Tampilan">${[['kartu', 'Kartu'], ['tabel', 'Tabel']].map(([k, l]) => `<button data-av="${k}" class="${S.av === k ? 'on' : ''}" aria-pressed="${S.av === k}">${l}</button>`).join('')}</div></div>`;
 function tabelCerdas(xs, pakaiTgl) {
@@ -2004,7 +2016,7 @@ function tabelJadwal(js) {
     <thead><tr><th>#</th><th>Tugas tambahan</th><th>Batas</th><th>Status</th></tr></thead><tbody>${baris.map(({ j, x }, i) => {
       const st = x ? (x.done ? (x.telat ? ['Telat', 'c-late'] : ['Sudah', 'c-ok']) : x.status === 'Dikembalikan' ? ['Perbaiki', 'c-late'] : ['Belum', 'c-no']) : [j.status, chipJ(j.status)];
       const sub = [D.me.role === 'ka' ? j.peran : '', x && x.nama !== j.judul ? j.judul.replace(/^[A-Z]\.\s*/, '') : '', j.catatan].filter(Boolean).join(' · ');
-      return `<tr ${x ? `data-k="${esc(x.key)}" data-b="${x.done ? (x.status === 'Menunggu' ? 'tunggu' : 'ok') : x.status === 'Dikembalikan' ? 'balik' : 'belum'}"` : ''} tabindex="0"><td class="n">${i + 1}</td><td><b>${esc(x ? x.nama : j.judul.replace(/^[A-Z]\.\s*/, ''))}</b><small>${esc(sub)}</small></td><td>${esc(j.batas)}</td><td>${S.edit && j.id ? `<button class="ib" data-hj="${esc(j.id)}" aria-label="Hapus jadwal ini" style="color:var(--late);width:32px;height:32px">${svg('trash', 16)}</button>` : `<span class="chip ${st[1]}">${esc(st[0])}</span>`}</td></tr>`; }).join('')}</tbody></table>`;
+      return `<tr ${x ? `data-k="${esc(x.key)}" data-b="${x.done ? (x.status === 'Menunggu' ? 'tunggu' : 'ok') : x.status === 'Dikembalikan' ? 'balik' : 'belum'}"` : ''} tabindex="0"><td class="n">${i + 1}</td><td><span class="mdt">Hanya tanggal ini</span><b>${esc(x ? x.nama : j.judul.replace(/^[A-Z]\.\s*/, ''))}</b><small>${esc(sub)}</small></td><td>${esc(j.batas)}</td><td>${S.edit && j.id ? `<button class="ib" data-hj="${esc(j.id)}" aria-label="Hapus jadwal ini" style="color:var(--late);width:32px;height:32px">${svg('trash', 16)}</button>` : `<span class="chip ${st[1]}">${esc(st[0])}</span>`}</td></tr>`; }).join('')}</tbody></table>`;
 }
 
 /* ---------- AGENDA: dokumen apa yang jatuh tempo kapan ---------- */
@@ -2217,13 +2229,21 @@ function agendaSatu(d) {
   const telat = it.filter(x => x.s[2] === 0).length;
   let o = ringkas(tot, sel, 'Dokumen harian · ' + relatif(d).toLowerCase(),
     tot ? `${sel} dari ${tot} dokumen sudah masuk${telat ? ` · <b style="color:var(--late)">${telat} telat/perbaiki</b>` : ''}` : libur ? 'Hari libur dapur' : 'Tidak ada dokumen yang jatuh tempo');
-  if (js.length || S.edit) o += `<div class="lbl gh">${judulFolder('Tambahan dari Ka SPPG', null, 'Tersimpan di folder kelompoknya')}</div>` + (!js.length ? '' : modeKartu() ? kartuTambahan(js) : tabelJadwal(js))
-    + (S.edit ? `<button class="addr" data-tj="${iso}">${svg('plus', 18)} Tambah tugas tambahan tanggal ini</button>` : '');
+  if (js.length || (S.edit && !S.edk)) o += `<div class="lbl gh">${judulFolder('Tugas mendadak dari Ka SPPG', null, 'Hanya untuk tanggal ini · tersimpan di folder kelompoknya')}</div>` + (!js.length ? '' : modeKartu() ? kartuTambahan(js) : tabelJadwal(js))
+    + (S.edit && !S.edk ? `<button class="addr" data-tj="${iso}">${svg('plus', 18)} Tambah tugas tambahan tanggal ini</button>` : '');
   o += kelompokkan(it).map(([g, xs], i) => `<div class="lbl gh">${judulFolder(g, xs.length, xs[0] && xs[0].t.naKelompok ? ` · <span class="nab">Diarsipkan${xs[0].t.naSampai ? ' s.d. ' + esc(xs[0].t.naSampai) : ''}</span>` : '')}${S.edit && xs[0] ? `<button class="gha gnm" data-rg="${esc(xs[0].t.role + '|' + xs[0].t.grup)}" aria-label="Ubah nama kelompok">${svg('pen', 15)}</button><button class="gha" style="margin-left:6px" data-ag="${esc(xs[0].t.role + '|' + xs[0].t.grup)}">${xs[0].t.naKelompok ? 'Aktifkan' : 'Arsipkan'}</button>` : ''}</div>${modeKartu() ? kartuTugas(xs, false) : tabelCerdas(xs, false)}`).join('');
   const lain = daftarTugas().filter(t => !skala(t) && (S.edit || !t.nonaktif));
   if (lain.length) o += `<div class="lbl">Bila ada kejadian</div>${modeKartu() ? `<div class="kgr">${lain.map(t => kartuDok(`data-k="${esc(t.key)}"`, t.nama, D.me.role === 'ka' && S.as === 'semua' ? PERAN_PENDEK[t.role] : '', statusTugas(t), t.nonaktif)).join('')}</div>` : `<div class="card lst">${lain.map(t => { const s = statusTugas(t); return `<button class="ti" data-k="${esc(t.key)}"><span class="sp"><b>${esc(t.nama)}</b><small>${esc(S.edit ? teksJatuh(t) : [D.me.role === 'ka' && S.as === 'semua' ? PERAN_PENDEK[t.role] : '', t.frek, t.tenggat].filter(Boolean).join(' · '))}</small></span>${S.edit ? `<span class="pen">${svg('pen', 18)}</span>` : `<span class="chip ${s[1]}">${s[0]}</span>`}</button>`; }).join('')}</div>`}`;
   if (!tot && !S.edit && D.me.admin) o += `<p class="mut" style="text-align:center;margin-top:18px">Mau menambah dokumen? <button id="mt" style="border:0;background:none;color:#1C4E9C;font-weight:700;padding:6px">Nyalakan mode edit</button></p>`;
   return o;
+}
+/** Satu pintu untuk menambah tugas: pilih mendadak (hanya tanggal ini) atau tetap (berulang). */
+function pilihTambah(iso, baru) {
+  const sh = bukaSheet(`<h2 style="margin:4px 0 4px;font-size:20px">Tambah tugas</h2><p class="mut" style="font-size:12.5px;margin:0 2px 12px">Pilih berapa lama tugas ini berlaku.</p>
+    <div class="card akg tpk"><button class="akr" type="button" data-pt="j"><i class="mdd"></i><span class="sp"><b>Mendadak, hanya tanggal ini</b><small>Muncul sekali di ${esc(labelTgl(iso))}, dengan jam batas dan catatan. Contoh: foto stok gudang hari ini. Di Agenda ditandai merah.</small></span>${svg('chev', 16)}</button>
+    <button class="akr" type="button" data-pt="t"><i class="mdd tt"></i><span class="sp"><b>Tetap, berulang</b><small>Dokumen baru di kelompoknya, muncul terus sesuai frekuensi, misalnya setiap hari atau tiap Sabtu.</small></span>${svg('chev', 16)}</button></div>`, 'Tambah tugas');
+  sh.querySelector('[data-pt="j"]').onclick = () => sheetJadwal(iso);
+  sh.querySelector('[data-pt="t"]').onclick = () => baru();
 }
 async function hapusJadwal(btn) {
   if (!btn.dataset.yakin) { btn.dataset.yakin = 1; toast('Ketuk ikon hapus sekali lagi untuk menghapus jadwal ini.'); setTimeout(() => delete btn.dataset.yakin, 4000); return; }
@@ -2895,7 +2915,7 @@ function vApproval(h, b) {
 
 /* ---------- v141: Editor › Tugas › Semua: seluruh folder & dokumen tanpa melihat tanggal, bisa dipilih banyak ---------- */
 const TITIK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
-const PILT = new Set(); S.tm = 'semua'; S.smt = { q: '', f: 'semua', buka: {} };
+const PILT = new Set(); S.tm = 'semua'; S.smt = { q: '', f: 'semua', buka: {}, v: 'kartu' };
 const tombolTm = () => `<div class="temx tmx" role="group" aria-label="Cara menampilkan tugas">${[['semua', 'Semua dokumen'], ['tgl', 'Per tanggal']].map(([k, l]) => `<button type="button" data-tmx="${k}" class="${S.tm === k ? 'on' : ''}" aria-pressed="${S.tm === k}">${l}</button>`).join('')}</div>`;
 const bindTm = b => b.querySelectorAll('[data-tmx]').forEach(x => x.onclick = () => { S.tm = x.dataset.tmx; PILT.clear(); render(); });
 const peranMati = r => (D.peranArsip || []).includes(r);
@@ -3231,8 +3251,9 @@ function vAdmin(h, b) {
       sh.querySelectorAll('[data-tr]').forEach(x => x.onclick = () => { S.tr = x.dataset.tr; tandai(x); render(); }); };
     const baruRole = S.tr !== 'semua' ? S.tr : (D.tugas[0] || {}).role || 'al';
     if (true) {
-      const ed = S.edit, as = S.as; S.edit = true; S.as = S.tr;
-      try { vAgenda(h, b); } finally { S.edit = ed; S.as = as; }
+      const ed = S.edit, as = S.as; S.edit = true; S.as = S.tr; S.edk = true;
+      try { vAgenda(h, b); } finally { S.edit = ed; S.as = as; S.edk = false; }
+      b.querySelectorAll('[data-av]').forEach(x => { const on = x.dataset.av === (S.tv === 'tabel' ? 'tabel' : 'kartu'); x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); x.onclick = () => { S.tv = x.dataset.av; render(); }; });
       const sg = h.querySelector('[data-md]').parentElement, nv = h.querySelector('.dnav');
       header(h, 'Editor', `${D.setelan && D.setelan.sheetUrl ? `<a class="ib" href="${esc(D.setelan.sheetUrl)}" target="_blank" rel="noopener" aria-label="Buka spreadsheet data" title="Buka spreadsheet" style="margin-right:6px"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2.5" fill="#1E8E3E"/><rect x="7" y="8" width="10" height="10" rx="1" fill="#fff"/><path d="M7 11.3h10M7 14.6h10M11 8v10" stroke="#1E8E3E" stroke-width="1.3"/></svg></a>` : ''}<button class="ib" id="rl" aria-label="Muat ulang">${svg('reload')}</button>`, `<div class="seg edt">${[['tugas', 'Tugas'], ['template', 'Template'], ['pengguna', 'Pengguna'], ['periksa', 'Pemeriksaan'], ['umum', 'Hari kerja'], ['telegram', 'Telegram'], ['log', 'Riwayat'], ['tahun', 'Tahun & Drive']].map(([k, l]) => `<button data-a="${k}" class="${S.atab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`, true);
       h.querySelector('header').append(sg, nv);
@@ -3253,7 +3274,9 @@ function vAdmin(h, b) {
         x.disabled = true; try { const r = await call('adminHapusTugas', k, true); D.tugas = r.tugas; D.pilihan = r.pilihan; if (r.folderKosong) D.folderKosong = r.folderKosong; ATR.clear(); render(); toast('Dihapus dari daftar. Riwayat unggahannya tetap ada.'); } catch (er) { toast(er.message); x.disabled = false; } });
       ag.querySelectorAll('table').forEach(tb => { if (tb.tFoot || /Tugas tambahan/.test(tb.tHead ? tb.tHead.textContent : '')) return; const r1 = tb.querySelector('tr[data-k]'), t0 = r1 && D.tugas.find(y => y.key === r1.dataset.k); if (!t0) return;
         tb.insertAdjacentHTML('beforeend', `<tfoot><tr class="ib-r"><td colspan="${tb.tHead ? tb.tHead.rows[0].cells.length : 4}"><form class="ib-f" data-role="${esc(t0.role)}" data-grup="${esc(t0.grup)}"><button type="button" class="ib-p" aria-label="Tambah baris">${svg('plus', 16)}</button><input name="n" placeholder="Nama dokumen baru" autocomplete="off" enterkeyhint="done" hidden><button class="ib-ok" hidden>Tambah</button></form></td></tr></tfoot>`); });
-        ag.insertAdjacentHTML('beforeend', `<button class="addr" id="ibk+" type="button">${svg('plus', 18)} Kelompok baru (folder)</button><form class="ib-k card" id="ibk" hidden><b style="font-size:14px">${svg('folder', 16)} Kelompok baru</b><div class="mut" style="font-size:12.5px;margin:2px 0 8px">Folder Drive-nya langsung dibuat otomatis.</div><select name="r">${KODE_PERAN().filter(k => !(D.peranArsip || []).includes(k)).map(k => `<option value="${k}" ${k === baruRole ? 'selected' : ''}>${esc(PERAN_PENDEK[k])}</option>`).join('')}</select><input name="g" placeholder="Nama kelompok, mis. Kebersihan" autocomplete="off"><input name="n" placeholder="Dokumen pertama, mis. Ceklis Sanitasi" autocomplete="off"><button class="btn" style="width:100%">Buat kelompok + folder</button></form>`);
+      ag.querySelectorAll('.kgr').forEach(g => { const pv = g.previousElementSibling; if (!pv || !pv.matches('.gh') || g.querySelector('[data-b],.kdw')) return; const r1 = g.querySelector('[data-k]'), t0 = r1 && D.tugas.find(y => y.key === r1.dataset.k); if (!t0) return;
+        g.insertAdjacentHTML('beforeend', `<form class="ib-f kgf" data-role="${esc(t0.role)}" data-grup="${esc(t0.grup)}"><button type="button" class="ib-p" aria-label="Tambah dokumen">${svg('plus', 16)}</button><input name="n" placeholder="Nama dokumen baru" autocomplete="off" enterkeyhint="done" hidden><button class="ib-ok" hidden>Tambah</button></form>`); });
+        ag.insertAdjacentHTML('afterbegin', `<div class="adt"><button class="addr" id="ibk+" type="button">${svg('plus', 18)} Kelompok baru (folder)</button></div><form class="ib-k card" id="ibk" hidden><b style="font-size:14px">${svg('folder', 16)} Kelompok baru</b><div class="mut" style="font-size:12.5px;margin:2px 0 8px">Folder Drive-nya langsung dibuat otomatis.</div><select name="r">${KODE_PERAN().filter(k => !(D.peranArsip || []).includes(k)).map(k => `<option value="${k}" ${k === baruRole ? 'selected' : ''}>${esc(PERAN_PENDEK[k])}</option>`).join('')}</select><input name="g" placeholder="Nama kelompok, mis. Kebersihan" autocomplete="off"><input name="n" placeholder="Dokumen pertama, mis. Ceklis Sanitasi" autocomplete="off"><button class="btn" style="width:100%">Buat kelompok + folder</button></form>`);
         ag.querySelectorAll('.ib-p').forEach(x => x.onclick = () => { const i = x.nextElementSibling; const ok = i.nextElementSibling; x.hidden = true; i.hidden = false; ok.hidden = false; i.focus(); i.onblur = () => setTimeout(() => { if (!i.value.trim() && document.activeElement !== ok) { i.hidden = true; ok.hidden = true; x.hidden = false; } }, 150); });
         ag.querySelector('#ibk\\+').onclick = e => { e.currentTarget.hidden = true; const k = ag.querySelector('#ibk'); k.hidden = false; k.g.focus(); };
         ag.querySelectorAll('.ib-f').forEach(f => f.onsubmit = async e => { e.preventDefault(); const i = f.n, nama = i.value.trim(); if (!nama) return; i.disabled = true;
@@ -3268,7 +3291,9 @@ function vAdmin(h, b) {
       ag.insertAdjacentHTML('beforeend', `<button class="addr" id="tb+">${svg('plus', 18)} Tambah tugas${S.tr !== 'semua' ? ' ' + esc(PERAN_PENDEK[S.tr]) : ''}</button><p class="mut" style="margin:10px 2px 0">Ketuk tugas untuk mengubah nama, jadwal, jam batas, petugas, pemeriksa, atau menghapusnya.</p>`);
       b.querySelectorAll('[data-tv]').forEach(x => x.onclick = () => { S.tv = x.dataset.tv; render(); });
       b.querySelectorAll('[data-tr]').forEach(x => x.onclick = () => { S.tr = x.dataset.tr; render(); });
+      { const ad = ag.querySelector('.adt'), t1 = ag.querySelector('[id="tb+"]'); if (ad && t1) ad.prepend(t1); }
       $('#tb\\+').onclick = () => { const g = (D.tugas.find(t => t.role === baruRole) || {}).grup || 'A. Umum'; sheetEdit(null, { role: baruRole, peran: PERAN[baruRole], grup: g }); };
+      { const tb = b.querySelector('[id="tb+"]'), lama = tb && tb.onclick; if (tb) tb.onclick = () => pilihTambah(tglIso(jangkar()), lama); }
       return;
     }
     const isi = S.tv === 'tabel'
