@@ -2,8 +2,8 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="ka-versi" content="177">
-<meta name="ka-tanggal" content="2026-12-21T18:26">
+<meta name="ka-versi" content="178">
+<meta name="ka-tanggal" content="2026-12-21T19:10">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Kartu Approval (pratinjau)</title>
 <meta name="claude:search" content="Aplikasi HP Kartu Approval untuk mengunggah dokumen kerja dapur ke folder Google Drive, menyetujuinya, dan merekap per peran. Masuk dengan akun Google, lalu geser kartu folder atau pakai tabel pintar.">
@@ -3287,7 +3287,7 @@ function vAdmin(h, b) {
       ag.querySelectorAll('.kgr').forEach(g => { const pv = g.previousElementSibling; if (!pv || !pv.matches('.gh') || g.querySelector('[data-b],.kdw')) return; const r1 = g.querySelector('[data-k]'), t0 = r1 && D.tugas.find(y => y.key === r1.dataset.k); if (!t0) return;
         g.insertAdjacentHTML('beforeend', `<form class="ib-f kgf" data-role="${esc(t0.role)}" data-grup="${esc(t0.grup)}"><button type="button" class="ib-p" aria-label="Tambah dokumen">${svg('plus', 16)}</button><input name="n" placeholder="Nama dokumen baru" autocomplete="off" enterkeyhint="done" hidden><button class="ib-ok" hidden>Tambah</button></form>`); });
         ag.insertAdjacentHTML('afterbegin', `<div class="adt"><button class="addr" id="ibk+" type="button">${svg('plus', 18)} Kelompok baru (folder)</button></div><form class="ib-k card" id="ibk" hidden><b style="font-size:14px">${svg('folder', 16)} Kelompok baru</b><div class="mut" style="font-size:12.5px;margin:2px 0 8px">Folder Drive-nya langsung dibuat otomatis.</div><select name="r">${KODE_PERAN().filter(k => !(D.peranArsip || []).includes(k)).map(k => `<option value="${k}" ${k === baruRole ? 'selected' : ''}>${esc(PERAN_PENDEK[k])}</option>`).join('')}</select><input name="g" placeholder="Nama kelompok, mis. Kebersihan" autocomplete="off"><input name="n" placeholder="Dokumen pertama, mis. Ceklis Sanitasi" autocomplete="off"><button class="btn" style="width:100%">Buat kelompok + folder</button></form>`);
-        ag.querySelectorAll('.ib-p').forEach(x => x.onclick = () => { const i = x.nextElementSibling; const ok = i.nextElementSibling; x.hidden = true; i.hidden = false; ok.hidden = false; i.focus(); i.onblur = () => setTimeout(() => { if (!i.value.trim() && document.activeElement !== ok) { i.hidden = true; ok.hidden = true; x.hidden = false; } }, 150); });
+        ag.querySelectorAll('.ib-p').forEach(x => x.onclick = () => { const f = x.closest('.ib-f'); if (f && f.dataset.role) return sheetEdit(null, { role: f.dataset.role, peran: PERAN[f.dataset.role], grup: f.dataset.grup }); const i = x.nextElementSibling; const ok = i.nextElementSibling; x.hidden = true; i.hidden = false; ok.hidden = false; i.focus(); i.onblur = () => setTimeout(() => { if (!i.value.trim() && document.activeElement !== ok) { i.hidden = true; ok.hidden = true; x.hidden = false; } }, 150); });
         ag.querySelector('#ibk\\+').onclick = e => { e.currentTarget.hidden = true; const k = ag.querySelector('#ibk'); k.hidden = false; k.g.focus(); };
         ag.querySelectorAll('.ib-f').forEach(f => f.onsubmit = async e => { e.preventDefault(); const i = f.n, nama = i.value.trim(); if (!nama) return; i.disabled = true;
           try { const r = await call('adminTambahTugas', { role: f.dataset.role, grup: f.dataset.grup, nama, ...isiAwal(f.dataset.role) }); D.tugas = r.tugas; D.pilihan = r.pilihan; if (r.folderKosong) D.folderKosong = r.folderKosong; ATR.clear(); render(); const kb = f.dataset.role + '|' + nama; if (D.tugas.some(t => t.key === kb)) sheetEdit(kb); toast('Baris ' + nama + ' dibuat, jadwalnya Harian. Ganti di sini kalau perlu.'); }
