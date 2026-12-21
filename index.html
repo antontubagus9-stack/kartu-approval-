@@ -2,8 +2,8 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="ka-versi" content="179">
-<meta name="ka-tanggal" content="2026-12-21T19:21">
+<meta name="ka-versi" content="180">
+<meta name="ka-tanggal" content="2026-12-21T19:29">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Kartu Approval (pratinjau)</title>
 <meta name="claude:search" content="Aplikasi HP Kartu Approval untuk mengunggah dokumen kerja dapur ke folder Google Drive, menyetujuinya, dan merekap per peran. Masuk dengan akun Google, lalu geser kartu folder atau pakai tabel pintar.">
@@ -124,6 +124,11 @@ tfoot .ib-r td{padding:0!important;border-top:1px dashed var(--line)}.ib-f{displ
 .seg button{white-space:nowrap}header .seg button[data-a]{font-size:12.5px;padding-left:4px;padding-right:4px}
 /* Approval: pilihan Harian/Mingguan/Bulanan di tengah header */
 #hdr>header.hd>div>div:has(>h1.sr){flex:1!important;display:flex!important;justify-content:center!important;align-items:center}#hdr>header.hd>div>div:has(>h1.sr)>.seg{flex:none!important;margin-left:auto!important;margin-right:auto!important}
+/* Editor: deretan menu tidak boleh masuk ke bawah tombol kanan (spreadsheet, muat ulang) */
+#hdr>header.hd>div>div:has(>h1.sr):has(>.seg.edt){min-width:0!important;overflow:hidden}#hdr>header.hd>div>div:has(>h1.sr)>.seg.edt{flex:1 1 auto!important;min-width:0!important;max-width:100%!important;margin-left:0!important;margin-right:0!important}#hdr>header.hd.adm>.row>.ib,#hdr>header.hd.adm>.row>a.ib{flex:none;position:relative;z-index:1}
+/* Editor: menu berhenti sebelum tombol kanan, tepinya memudar sebelum menyentuh batas */
+#hdr>header.hd.adm>.row{flex-wrap:nowrap!important}#hdr>header.hd>div>div:has(>h1.sr):has(>.seg.edt){flex:1 1 0!important;width:auto!important;overflow:hidden!important;position:relative}
+#hdr>header.hd>div>div:has(>h1.sr)>.seg.edt{padding:0 22px!important;scroll-padding:0 22px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%)}
 .tf input[type=time],.tf input[type=date]{-webkit-appearance:none;appearance:none;text-align:left;display:block;min-height:40px;background:none}.tf input::-webkit-date-and-time-value{text-align:left;margin:0}
 .ux .igb{margin:0 -18px 8px;padding:4px 18px 10px}.ux-bar{padding-top:8px!important}.ux-pj{font-size:14px}
 html,body{overscroll-behavior:none;overflow:hidden;position:fixed;inset:0;width:100%;touch-action:pan-x pan-y}#app,.body{overflow-x:hidden;overscroll-behavior:contain}.body{touch-action:pan-y}
@@ -286,7 +291,7 @@ html:not(.lw) .ov:not(.mid) .sh{max-height:78%}
 .strip::-webkit-scrollbar{display:none}
 .strip button{flex:0 0 calc((100% - 30px) / 7);scroll-snap-align:center}
 /* Strip tanggal: melayang seperti jendela pop up, tetap di atas saat daftar digulir */
-#bd .strip{position:sticky;top:8px;z-index:4;background:var(--card)!important;border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:0 12px 28px rgba(7,30,73,.22)!important;padding:6px!important;margin-top:8px!important;margin-bottom:14px!important}
+#bd .strip{position:sticky;top:0;z-index:4;background:var(--card)!important;border:1px solid var(--line)!important;border-top:0!important;border-radius:0 0 16px 16px!important;box-shadow:0 6px 14px rgba(7,30,73,.12)!important;padding:6px!important;margin-top:0!important;margin-bottom:14px!important}#bd .ag>.strip:first-child{margin-top:-12px!important}
 html.malam #bd .strip{background:#D6DAE2!important}
 
 /* angka ringkasan Rekap sejajar */
@@ -328,7 +333,7 @@ table.tbc tbody td:nth-child(3){font-size:12.5px;line-height:1.3;overflow-wrap:n
 /* ceklis approval */
 .tbc td.ck{touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none;text-align:center}.tbc td.ck small{display:block;font-size:11px!important;color:var(--mut);margin-top:2px}.ckb{display:inline-block;width:20px;height:20px;border:2px solid #94A3B8;border-radius:5px;background:#fff;vertical-align:middle}
 tr.ck-on>td{background:#EAF2FF}tr.ck-on .ckb{background:var(--navy);border-color:var(--navy);box-shadow:inset 0 0 0 3px #fff}.ck-h input{width:18px;height:18px}
-.apbar{position:absolute;left:12px;right:12px;bottom:calc(var(--sb) + 76px);z-index:30;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:#fff;border:1px solid var(--line);box-shadow:0 10px 26px rgba(7,30,73,.25)}.apbar span{flex:1;font-size:14px}.apbar .btn{width:auto;height:40px;padding:0 12px;margin:0;font-size:14px;white-space:nowrap;flex:none}.apbar #apb-x{width:40px;padding:0}.apbar span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-width:359px){.apbar{gap:6px}.apbar .btn{padding:0 9px;font-size:14px}.apbar #apb-x{width:34px}}
+.apbar{position:absolute;left:12px;right:12px;bottom:calc(var(--sb) + 76px);z-index:30;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:#fff;border:1px solid var(--line);box-shadow:0 10px 26px rgba(7,30,73,.25)}.apbar span{flex:1;font-size:14px}.apbar .btn{width:auto;height:40px;padding:0 12px;margin:0;font-size:14px;white-space:nowrap;flex:none}.apbar #apb-x{width:40px;padding:0}.apbar #apb-tr.yk{background:#ED4956;color:#fff;border-color:#ED4956}.apbar span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-width:359px){.apbar{gap:6px}.apbar .btn{padding:0 9px;font-size:14px}.apbar #apb-x{width:34px}}
 
 /* ceklis approval: rapi & presisi */
 .tbap th.ck-h,.tbap td.n{padding:0!important;text-align:center!important;vertical-align:middle!important;width:40px}
@@ -1959,16 +1964,20 @@ async function kirim(t, file, catatan, tg, link, lanjut, untuk) {
 
 /* ===== Ceklis + seret untuk ACC banyak sekaligus (Approval, mode tabel) ===== */
 const PILAP = new Set();
+const bisaTarikU = x => x.status === 'Disetujui' && D.me.role === 'ka' && x.waktuPutus && Date.now() - new Date(x.waktuPutus) < 864e5;
+const jnsAp = id => (D.unggahan.find(u => String(u.id) === String(id)) || {}).status;
 function pasangCeklisAp(b, qr) {
-  const ada = new Set(qr.filter(x => x.status === 'Menunggu').map(x => x.id)); [...PILAP].forEach(id => ada.has(id) || PILAP.delete(id));
-  const segar = () => { b.querySelectorAll('tr[data-ap],.kd[data-ap]').forEach(tr => tr.classList.toggle('ck-on', PILAP.has(tr.dataset.ap))); const a = b.querySelector('#ck-all'); if (a) a.checked = ada.size && [...ada].every(id => PILAP.has(id)); barAp(); };
-  const all = b.querySelector('#ck-all'); if (all) all.onchange = () => { [...ada].forEach(id => all.checked ? PILAP.add(id) : PILAP.delete(id)); segar(); };
+  const ada = new Set(qr.filter(x => x.status === 'Menunggu' || bisaTarikU(x)).map(x => x.id)); [...PILAP].forEach(id => ada.has(id) || PILAP.delete(id));
+  const adaS = new Set([...ada].map(String)), grp = (qr.some(x => x.status === 'Menunggu') ? qr.filter(x => x.status === 'Menunggu') : qr.filter(bisaTarikU)).map(x => x.id);
+  const pas = id => { const j = jnsAp(id); [...PILAP].forEach(p => jnsAp(p) === j || PILAP.delete(p)); };
+  const segar = () => { b.querySelectorAll('[data-pk]').forEach(tr => tr.classList.toggle('ck-on', PILAP.has(tr.dataset.pk) || [...PILAP].some(p => String(p) === tr.dataset.pk))); const a = b.querySelector('#ck-all'); if (a) a.checked = grp.length && grp.every(id => PILAP.has(id)); barAp(); };
+  const all = b.querySelector('#ck-all'); if (all) all.onchange = () => { if (all.checked && grp.length) pas(grp[0]); grp.forEach(id => all.checked ? PILAP.add(id) : PILAP.delete(id)); segar(); };
   let seret = null;
   b.querySelectorAll('.ck[data-ck]').forEach(td => {
-    td.onpointerdown = e => { e.preventDefault(); const id = td.dataset.ck, nyala = !PILAP.has(id); seret = { nyala }; nyala ? PILAP.add(id) : PILAP.delete(id); segar(); try { td.releasePointerCapture(e.pointerId); } catch (er) {} };
+    td.onpointerdown = e => { e.preventDefault(); const id = td.dataset.ck, nyala = !PILAP.has(id); seret = { nyala, j: jnsAp(id) }; if (nyala) pas(id); nyala ? PILAP.add(id) : PILAP.delete(id); segar(); try { td.releasePointerCapture(e.pointerId); } catch (er) {} };
     td.onclick = e => { e.stopPropagation(); };
   });
-  b.onpointermove = e => { if (!seret) return; const el = document.elementFromPoint(e.clientX, e.clientY), tr = el && el.closest('tr[data-ap],.kd[data-ap]'); if (!tr) return; const id = tr.dataset.ap; if (seret.nyala ? !PILAP.has(id) : PILAP.has(id)) { seret.nyala ? PILAP.add(id) : PILAP.delete(id); segar(); } };
+  b.onpointermove = e => { if (!seret) return; const el = document.elementFromPoint(e.clientX, e.clientY), tr = el && el.closest('[data-pk]'); if (!tr || !adaS.has(tr.dataset.pk) || jnsAp(tr.dataset.pk) !== seret.j) return; const id = tr.dataset.pk; if (seret.nyala ? !PILAP.has(id) : PILAP.has(id)) { seret.nyala ? PILAP.add(id) : PILAP.delete(id); segar(); } };
   const lepas = () => { seret = null; }; window.addEventListener('pointerup', lepas); window.addEventListener('pointercancel', lepas);
   barAp();
 }
@@ -1976,6 +1985,22 @@ function barAp() {
   let bar = document.getElementById('apbar'); const n = PILAP.size;
   if (!n || S.tab !== 'approval') { if (bar) bar.remove(); return; }
   if (!bar) { bar = document.createElement('div'); bar.id = 'apbar'; bar.className = 'apbar'; app.appendChild(bar); }
+  const ids0 = [...PILAP];
+  if (ids0.every(id => jnsAp(id) === 'Disetujui')) {
+    bar.innerHTML = `<button class="btn ghost" id="apb-x" type="button" aria-label="Batalkan pilihan">${svg('x', 18)}</button><span><b>${n}</b> dipilih</span><button class="btn red" id="apb-tr" type="button">↩︎ Tarik ACC ${n}</button>`;
+    bar.querySelector('#apb-x').onclick = () => { PILAP.clear(); render(); };
+    const tb = bar.querySelector('#apb-tr');
+    tb.onclick = async () => {
+      if (!tb.classList.contains('yk')) { tb.classList.add('yk'); tb.textContent = 'Ketuk lagi untuk menarik ' + n; setTimeout(() => { if (tb.isConnected && !tb.disabled) { tb.classList.remove('yk'); tb.textContent = '↩︎ Tarik ACC ' + n; } }, 4000); return; }
+      tb.disabled = true; tb.textContent = 'Menarik…'; let ok = 0, err = '';
+      for (const id of ids0) { const u = D.unggahan.find(y => String(y.id) === String(id)); if (!u) { PILAP.delete(id); continue; }
+        if (PUTUS.has(String(u.id)) && !PUTUS.get(String(u.id)).beres) { err = 'Keputusannya masih disimpan, coba beberapa detik lagi.'; continue; }
+        try { await call('tarikAcc', u.id); PUTUS.delete(String(u.id)); u.status = 'Menunggu'; u.waktuPutus = ''; u.catatanPutus = ''; PILAP.delete(id); ok++; } catch (e) { err = e.message; } }
+      const sisa = PILAP.size; if (!sisa && S.apf) S.apf.st = 'Menunggu'; if (bar.isConnected) bar.remove(); render();
+      toast(ok ? 'ACC ditarik dari ' + ok + ' dokumen' + (sisa ? '. ' + sisa + ' belum: ' + err : '. Semuanya kembali menunggu diperiksa.') : (err || 'Belum ada yang ditarik.'));
+    };
+    return;
+  }
   bar.innerHTML = `<button class="btn ghost" id="apb-x" type="button" aria-label="Batalkan pilihan">${svg('x', 18)}</button><span><b>${n}</b> dipilih</span><button class="btn red" id="apb-no" type="button">Kembalikan ${n}</button><button class="btn" id="apb-ok" type="button">Setujui ${n}</button>`;
   bar.querySelector('#apb-no').onclick = kembalikanBanyak;
   bar.querySelector('#apb-x').onclick = () => { PILAP.clear(); render(); };
@@ -2165,7 +2190,7 @@ function vAgenda(h, b) {
   else if (m === 'minggu') { const a = senin(d), z = geserHari(a, 6); lbl = fmtP(a) + ' – ' + fmtP(z) + ' ' + z.getFullYear(); }
   else lbl = d.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
   header(h, 'Agenda', kananAdmin(), `<div class="seg" role="group" aria-label="Tampilan waktu">${MODE.map(([k, l]) => `<button data-md="${k}" class="${m === k ? 'on' : ''}" aria-pressed="${m === k}">${l}</button>`).join('')}</div>
-    <div class="dnav"><button class="ar" id="dp" aria-label="Sebelumnya">${svg('kiri')}</button><div class="sp dl"><small class="dlr">${esc(rel)}</small><b>${esc(lbl)}</b>${kini ? '' : `<button class="dtb" id="dt" aria-label="Kembali ke ${m === 'hari' ? 'hari' : m === 'minggu' ? 'minggu' : 'bulan'} ini">Kembali ke ${m === 'hari' ? 'hari' : m === 'minggu' ? 'minggu' : 'bulan'} ini</button>`}</div><button class="ar" id="dn" aria-label="Berikutnya">${svg('kanan')}</button></div>`, S.edit);
+    <div class="dnav"><button class="ar" id="dp" aria-label="Sebelumnya">${svg('kiri')}</button><div class="sp dl"><small class="dlr">${esc(rel)}</small><b>${esc(lbl)}</b>${kini ? `<button class="dtb dtk" type="button" tabindex="-1" aria-hidden="true" disabled style="visibility:hidden">Kembali ke ${m === 'hari' ? 'hari' : m === 'minggu' ? 'minggu' : 'bulan'} ini</button>` : `<button class="dtb" id="dt" aria-label="Kembali ke ${m === 'hari' ? 'hari' : m === 'minggu' ? 'minggu' : 'bulan'} ini">Kembali ke ${m === 'hari' ? 'hari' : m === 'minggu' ? 'minggu' : 'bulan'} ini</button>`}</div><button class="ar" id="dn" aria-label="Berikutnya">${svg('kanan')}</button></div>`, S.edit);
   bindAdmin(h);
   h.querySelectorAll('[data-md]').forEach(x => x.onclick = () => { S.mode = x.dataset.md; render(); });
   $('#dp').onclick = () => geserJangkar(-1); $('#dn').onclick = () => geserJangkar(1);
@@ -2741,7 +2766,7 @@ function vRiwayat(h, b) {
   const akhir = m === 'hari' ? geserHari(mulai, 1) : m === 'minggu' ? geserHari(mulai, 7) : new Date(mulai.getFullYear(), mulai.getMonth() + 1, 1);
   const kini = +mulai <= +now() && now() < akhir, rel = relatif(d, m);
   const lbl = m === 'hari' ? d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : m === 'minggu' ? fmtP(mulai) + ' – ' + fmtP(geserHari(mulai, 6)) + ' ' + geserHari(mulai, 6).getFullYear() : d.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
-  const navR = `<div class="dnav"><button class="ar" id="rp" aria-label="Sebelumnya">${svg('kiri')}</button><div class="sp dl"><small class="dlr">${esc(rel)}</small><b>${esc(lbl)}</b>${kini ? '' : `<button class="dtb" id="rt">Kembali ke ${m} ini</button>`}</div><button class="ar" id="rn" aria-label="Berikutnya">${svg('kanan')}</button></div>`;
+  const navR = `<div class="dnav"><button class="ar" id="rp" aria-label="Sebelumnya">${svg('kiri')}</button><div class="sp dl"><small class="dlr">${esc(rel)}</small><b>${esc(lbl)}</b>${kini ? `<button class="dtb dtk" type="button" tabindex="-1" aria-hidden="true" disabled style="visibility:hidden">Kembali ke ${m} ini</button>` : `<button class="dtb" id="rt">Kembali ke ${m} ini</button>`}</div><button class="ar" id="rn" aria-label="Berikutnya">${svg('kanan')}</button></div>`;
   const geserR = n => { const x = new Date(d); if (m === 'hari') x.setDate(x.getDate() + n); else if (m === 'minggu') x.setDate(x.getDate() + 7 * n); else { x.setDate(1); x.setMonth(x.getMonth() + n); } R.tgl = tglIso(x); render(); };
   header(h, 'Riwayat unggahan', `<button class="ib" id="rl" aria-label="Muat ulang">${svg('reload')}</button>`, `<div class="seg" role="group" aria-label="Rentang waktu">${MODE.map(([k, l]) => `<button data-rm="${k}" class="${R.m === k ? 'on' : ''}" aria-pressed="${R.m === k}">${l}</button>`).join('')}</div>${navR}`); $('#rl').onclick = muat;
   h.querySelectorAll('[data-rm]').forEach(x => x.onclick = () => { R.m = x.dataset.rm; render(); });
@@ -2886,10 +2911,11 @@ function vApproval(h, b) {
     const cs = s => s === 'Disetujui' ? 'c-ok' : s === 'Dikembalikan' ? 'c-late' : 'c-wait';
     const bisaTarik = x => x.status === 'Disetujui' && D.me.role === 'ka' && x.waktuPutus && Date.now() - new Date(x.waktuPutus) < 864e5;
     const btT = x => bisaTarik(x) ? `<button class="tarik" data-tarik="${esc(x.id)}">↩︎ Tarik ACC</button>` : '';
+    const pkL = qr.some(x => x.status === 'Menunggu') ? qr.filter(x => x.status === 'Menunggu') : qr.filter(bisaTarik);
     const ff = `<div class="opt rf" role="group" aria-label="Saring status" style="margin:0 0 6px">${[['Menunggu', 'Menunggu'], ['Disetujui', 'Disetujui'], ['Dikembalikan', 'Dikembalikan'], ['semua', 'Semua']].map(([k, l]) => `<button data-apf="${k}" class="${F.st === k ? 'on' : ''}" aria-pressed="${F.st === k}">${l}</button>`).join('')}</div><div class="opt rf" role="group" aria-label="Saring peran" style="margin:0 0 10px">${['semua', ...KODE_PERAN()].map(k => `<button data-apr="${k}" class="${F.r === k ? 'on' : ''}" aria-pressed="${F.r === k}">${PERAN_PENDEK[k]}</button>`).join('')}</div>`;
     const fb = `<div class="row" style="margin:0 0 10px"><button class="chip c-free" id="apfb" aria-haspopup="dialog" style="border:0;display:flex;align-items:center;gap:5px;min-height:30px">${svg('filter', 14)}${F.st === 'semua' ? 'Semua status' : esc(F.st)} · ${esc(PERAN_PENDEK[F.r])}${svg('chev', 14)}</button><span class="sp"></span>${qr.length ? tombolModel('ap-v') : ''}</div>`;
     const nmS = F.st === 'semua' ? '' : ' ' + F.st.toLowerCase();
-    b.innerHTML = `<div style="padding:12px 16px">${stripA}${fb}<div class="card" style="margin-bottom:12px;padding:8px 12px;width:fit-content;max-width:100%"><b style="font-size:14px">${qr.length} dokumen${nmS} · ${esc(wrel.toLowerCase())}</b>${base.length - qr.length ? `<span class="mut" style="font-size:12.5px"> · ${base.length - qr.length} lain di waktu lain</span>` : ''}</div>${pilihTampil()}${S.av === 'tabel' ? (qr.length ? `<div class="card" style="padding:0;overflow:hidden"><table class="tbc tbap"><colgroup><col style="width:40px"><col><col style="width:22%"><col style="width:26%"></colgroup><thead><tr><th class="ck-h">${qr.some(x => x.status === 'Menunggu') ? `<label class="ckl"><input type="checkbox" id="ck-all" aria-label="Pilih semua yang menunggu" ${qr.filter(x => x.status === 'Menunggu').every(x => PILAP.has(x.id)) ? 'checked' : ''}><span class="ckb" aria-hidden="true"></span></label>` : '#'}</th><th>Dokumen</th><th>Waktu</th><th>Status</th></tr></thead><tbody>${qr.map((x, i) => `<tr ${x.status === 'Menunggu' ? `data-ap="${esc(x.id)}"` : `data-url="${esc(x.url)}"`} tabindex="0" class="${PILAP.has(x.id) ? 'ck-on' : ''}">${x.status === 'Menunggu' ? `<td class="n ck" data-ck="${esc(x.id)}" aria-label="Pilih dokumen ${i + 1}"><span class="ckb" aria-hidden="true"></span></td>` : `<td class="n">${i + 1}</td>`}<td><b>${esc(x.pekerjaan)}</b><small>${esc(x.nama)}${x.catatanPutus ? ' · ' + esc(x.catatanPutus) : ''}</small></td><td><small style="color:var(--ink)">${esc(kapan(x.waktu) + (x.untuk && wm !== 'hari' ? ' · untuk ' + labelUntuk(x) : ''))}</small></td><td><span class="chip ${cs(x.status)}">${esc(x.status)}</span>${btT(x)}</td></tr>`).join('')}</tbody></table></div>` : '') : (qr.length ? `${qr.some(x => x.status === 'Menunggu') ? `<label class="ckl kpl"><input type="checkbox" id="ck-all" aria-label="Pilih semua yang menunggu" ${qr.filter(x => x.status === 'Menunggu').every(x => PILAP.has(x.id)) ? 'checked' : ''}><span class="ckb" aria-hidden="true"></span>Pilih semua</label>` : ''}<div class="kgr kap">${qr.map((x, i) => { const tg = x.status === 'Menunggu'; return `<div class="kd${PILAP.has(x.id) ? ' ck-on' : ''}" role="button" tabindex="0" ${tg ? `data-ap="${esc(x.id)}"` : `data-url="${esc(x.url)}"`}>${tg ? `<span class="ck" data-ck="${esc(x.id)}" aria-label="Pilih dokumen ${i + 1}"><span class="ckb" aria-hidden="true"></span></span>` : ''}<b>${esc(x.pekerjaan)}</b><small>${esc(x.nama)}<br>${esc(kapan(x.waktu) + (x.untuk && wm !== 'hari' ? ' · untuk ' + labelUntuk(x) : ''))}${x.catatanPutus ? '<br>' + esc(x.catatanPutus) : ''}</small><span class="chip ${cs(x.status)}">${esc(x.status)}</span>${btT(x)}</div>`; }).join('')}</div>` : '')}</div>`;
+    b.innerHTML = `<div style="padding:12px 16px">${stripA}${fb}<div class="card" style="margin-bottom:12px;padding:8px 12px;width:fit-content;max-width:100%"><b style="font-size:14px">${qr.length} dokumen${nmS} · ${esc(wrel.toLowerCase())}</b>${base.length - qr.length ? `<span class="mut" style="font-size:12.5px"> · ${base.length - qr.length} lain di waktu lain</span>` : ''}</div>${pilihTampil()}${S.av === 'tabel' ? (qr.length ? `<div class="card" style="padding:0;overflow:hidden"><table class="tbc tbap"><colgroup><col style="width:40px"><col><col style="width:22%"><col style="width:26%"></colgroup><thead><tr><th class="ck-h">${pkL.length ? `<label class="ckl"><input type="checkbox" id="ck-all" aria-label="Pilih semua" ${pkL.every(x => PILAP.has(x.id)) ? 'checked' : ''}><span class="ckb" aria-hidden="true"></span></label>` : '#'}</th><th>Dokumen</th><th>Waktu</th><th>Status</th></tr></thead><tbody>${qr.map((x, i) => `<tr data-pk="${esc(x.id)}" ${x.status === 'Menunggu' ? `data-ap="${esc(x.id)}"` : `data-url="${esc(x.url)}"`} tabindex="0" class="${PILAP.has(x.id) ? 'ck-on' : ''}">${x.status === 'Menunggu' || bisaTarik(x) ? `<td class="n ck" data-ck="${esc(x.id)}" aria-label="Pilih dokumen ${i + 1}"><span class="ckb" aria-hidden="true"></span></td>` : `<td class="n">${i + 1}</td>`}<td><b>${esc(x.pekerjaan)}</b><small>${esc(x.nama)}${x.catatanPutus ? ' · ' + esc(x.catatanPutus) : ''}</small></td><td><small style="color:var(--ink)">${esc(kapan(x.waktu) + (x.untuk && wm !== 'hari' ? ' · untuk ' + labelUntuk(x) : ''))}</small></td><td><span class="chip ${cs(x.status)}">${esc(x.status)}</span>${btT(x)}</td></tr>`).join('')}</tbody></table></div>` : '') : (qr.length ? `${pkL.length ? `<label class="ckl kpl"><input type="checkbox" id="ck-all" aria-label="Pilih semua" ${pkL.every(x => PILAP.has(x.id)) ? 'checked' : ''}><span class="ckb" aria-hidden="true"></span>Pilih semua</label>` : ''}<div class="kgr kap">${qr.map((x, i) => { const tg = x.status === 'Menunggu'; return `<div class="kd${PILAP.has(x.id) ? ' ck-on' : ''}" role="button" tabindex="0" data-pk="${esc(x.id)}" ${tg ? `data-ap="${esc(x.id)}"` : `data-url="${esc(x.url)}"`}>${tg || bisaTarik(x) ? `<span class="ck" data-ck="${esc(x.id)}" aria-label="Pilih dokumen ${i + 1}"><span class="ckb" aria-hidden="true"></span></span>` : ''}<b>${esc(x.pekerjaan)}</b><small>${esc(x.nama)}<br>${esc(kapan(x.waktu) + (x.untuk && wm !== 'hari' ? ' · untuk ' + labelUntuk(x) : ''))}${x.catatanPutus ? '<br>' + esc(x.catatanPutus) : ''}</small><span class="chip ${cs(x.status)}">${esc(x.status)}</span>${btT(x)}</div>`; }).join('')}</div>` : '')}</div>`;
     b.querySelectorAll('[data-apf]').forEach(x => x.onclick = () => { F.st = x.dataset.apf; render(); });
     b.querySelectorAll('[data-apr]').forEach(x => x.onclick = () => { F.r = x.dataset.apr; render(); });
     b.querySelectorAll('[data-ap]').forEach(x => x.onclick = e => { if (e.target.closest('.ck')) return; S.ap = x.dataset.ap; render(); });
