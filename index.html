@@ -2,8 +2,8 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="ka-versi" content="185">
-<meta name="ka-tanggal" content="2026-12-21T23:21">
+<meta name="ka-versi" content="186">
+<meta name="ka-tanggal" content="2026-12-21T23:37">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Kartu Approval (pratinjau)</title>
 <meta name="claude:search" content="Aplikasi HP Kartu Approval untuk mengunggah dokumen kerja dapur ke folder Google Drive, menyetujuinya, dan merekap per peran. Masuk dengan akun Google, lalu geser kartu folder atau pakai tabel pintar.">
@@ -440,6 +440,7 @@ html.lw .kap .kd{aspect-ratio:auto;min-height:118px}
 /* v171: desktop: kartu otomatis 5-6 per baris (min ±210 px, paling banyak 6) */
 html.ld .kgr,html.ld .smk3,html.ld .pgk{grid-template-columns:repeat(auto-fill,minmax(max(210px,calc((100% - 60px) / 6)),1fr))!important;gap:12px}
 .grs{grid-template-columns:1fr!important}html.lw:not(.lm) .grs,html.lp .grs{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html body #app .tab.tab{bottom:calc(var(--sb) + 8px + var(--angkat,0px))!important}html body #app .apbar{bottom:calc(var(--sb) + 82px + var(--angkat,0px))!important}
 html #bd .strip,html.malam #bd .strip{background:rgba(242,244,248,.35)!important;-webkit-backdrop-filter:blur(14px) saturate(160%)!important;backdrop-filter:blur(14px) saturate(160%)!important;border:0!important;border-radius:0!important;box-shadow:none!important}html #bd>div>.strip:first-child{margin-top:-12px!important}
 html .ov:not(.mid):has(>.sh){align-items:center!important;justify-content:center!important;padding:calc(var(--st,0px) + 16px) calc(16px + var(--sr,0px)) calc(var(--sb) + 16px) calc(16px + env(safe-area-inset-left,0px))!important}html:not(.ld) .ov:not(.mid)>.sh:not(.edk){width:100%!important;max-width:520px!important;height:auto!important;max-height:100%!important;border-radius:20px!important;padding:14px 18px 18px!important;box-shadow:0 20px 50px rgba(0,0,0,.3);animation:popc .22s cubic-bezier(.2,.8,.2,1)!important}html .ov:not(.mid)>.sh>.grab{display:none!important}html .ov:not(.mid)>.sh .ux-bar{position:static!important;margin:16px 0 0!important;padding:14px 16px!important;border-radius:16px!important}html .ov .sh .ux-bar .ux-pj{margin:0!important;align-items:center!important;gap:12px!important}html .ov .sh .ux-pj input{width:22px!important;height:22px!important}html.lw .ov .sh.edk.edk{width:min(420px,100%)!important;height:auto!important;max-height:80%!important;border-radius:20px!important;padding:8px 16px 16px!important;box-shadow:0 20px 50px rgba(0,0,0,.3);animation:popc .2s!important}@keyframes popc{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
 :root{--sb:max(env(safe-area-inset-bottom,0px),22px)}html #app .tab.tab{bottom:calc(var(--sb) + 8px)!important}html #app .apbar{bottom:calc(var(--sb) + 82px)!important}
@@ -458,7 +459,52 @@ html .ov:not(.mid):has(>.sh){align-items:center!important;justify-content:center
 .ov.apo .apz{min-height:0;display:block}.ov.apo .igb{margin:0 -18px 4px;padding:4px 18px 10px}.ov.apo .igb .mut{font-size:12.5px}.ov.apo .deck{margin:10px 0 0}.ov.apo .apz .deck #ac{min-height:0}.ov.apo .ios-act{padding:12px 0 0}@media (hover:hover){html.lw .smk3c:hover{border-color:var(--navy)}}
 </style>
 <script>(function(){var sel='.kgr>.kd,.smk3>.smk3b,.pgk>*';function cek(){document.querySelectorAll(sel).forEach(function(k){k.classList.remove('klb');var b=k.querySelector('b');if(!b||!k.offsetParent)return;if(b.scrollWidth>b.clientWidth+1)k.classList.add('klb')})}var t;function jadwal(){clearTimeout(t);t=setTimeout(cek,60)}new MutationObserver(jadwal).observe(document.documentElement,{childList:true,subtree:true});addEventListener('resize',jadwal);document.fonts&&document.fonts.ready.then(jadwal);jadwal()})()</script>
-<style>.klb{grid-column:span 2!important}</style></head>
+<style>.klb{grid-column:span 2!important}</style><script>/* v186a: menu bawah selalu terlihat. Kadang (iPhone setelah papan ketik, kamera, atau kembali dari aplikasi lain) layar digeser
+ * atau tingginya salah hitung, sehingga menu turun ke balik bezel. Diperiksa ulang tiap ada perubahan dan tiap 1,5 detik: kalau dasar aplikasi
+ * lebih rendah dari bagian layar yang terlihat, menu diangkat sebanyak selisihnya. */
+(function () {
+  const ketik = () => /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
+  function jaga() {
+    try {
+      const el = document.documentElement, app = document.getElementById('app'); if (!app || ketik()) return;
+      if (window.scrollY || window.scrollX) window.scrollTo(0, 0);
+      const vv = window.visualViewport, z = +((document.getElementById('hp') || document.body).style.zoom) || 1;
+      const terlihat = vv ? vv.offsetTop + vv.height : innerHeight, dasar = app.getBoundingClientRect().bottom;
+      let d = Math.round(dasar - terlihat); if (!(d > 2 && d < 240)) d = 0;
+      const lama = el.style.getPropertyValue('--angkat'); if (lama !== d / z + 'px') el.style.setProperty('--angkat', (d / z) + 'px');
+    } catch (e) {}
+  }
+  window.kaJagaNav = jaga;
+  const nanti = () => { jaga(); setTimeout(jaga, 150); setTimeout(jaga, 500); setTimeout(jaga, 1200); };
+  addEventListener('resize', nanti); addEventListener('orientationchange', nanti); addEventListener('pageshow', nanti); addEventListener('focus', nanti);
+  document.addEventListener('focusout', nanti); document.addEventListener('change', nanti, true);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) nanti(); });
+  if (window.visualViewport) { visualViewport.addEventListener('resize', nanti); visualViewport.addEventListener('scroll', jaga); }
+  setInterval(() => { if (!document.hidden) jaga(); }, 1500);
+})();
+/* v186b: kirim di latar. Saat aplikasi ditutup/ditinggal dengan file yang masih antre, HP (Android) mengirimkannya sendiri begitu ada sinyal. */
+(function () {
+  if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
+  let reg = null;
+  function simpanSesi() {
+    try {
+      const K = window.__kaLatar; if (!K) return; const s = K.sesi(), api = (window.KA_CONFIG || {}).API_URL, me = K.me();
+      if (!s || !api || !me.ok) return;
+      const r = indexedDB.open('ka-latar', 1); r.onupgradeneeded = () => r.result.createObjectStore('k');
+      r.onsuccess = () => { try { r.result.transaction('k', 'readwrite').objectStore('k').put({ sesi: s, api: api, email: me.email, w: Date.now() }, 'sesi'); } catch (e) {} };
+    } catch (e) {}
+  }
+  function minta() { simpanSesi(); try { if (reg && reg.sync && window.__kaLatar && __kaLatar.antre()) reg.sync.register('ka-kirim').catch(() => {}); } catch (e) {} }
+  window.kaLatar = minta;
+  addEventListener('load', () => { navigator.serviceWorker.register('sw.js').then(r => { reg = r; }).catch(() => {}); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) minta(); });
+  addEventListener('pagehide', minta);
+  setInterval(() => { if (document.hidden) minta(); }, 15000); // aplikasi ditinggal lama di belakang: pastikan tugas kirim tetap terdaftar
+  let perlu = false; const segarkan = () => { perlu = false; try { window.__kaLatar && __kaLatar.muat(); } catch (x) {} };
+  navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.ka === 'terkirim') { if (document.hidden) perlu = true; else segarkan(); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && perlu) setTimeout(segarkan, 400); });
+})();
+</script></head>
 <body>
 <div id="app"><div class="hd"><small>SPPG Dapur Kesambi</small><h1>Kartu Approval</h1></div><div class="body"><div class="empty"><div class="spin" style="margin:0 auto 12px"></div>Memuat data dari Google Drive…</div></div></div>
 <div id="sheet"></div>
@@ -1853,7 +1899,7 @@ function tampilkanTitipan(x) { // supaya Agenda langsung menunjukkan "Diperiksa"
   D.unggahan.push({ id: x.qid, waktu: x.waktu, email: D.me.email, nama: D.me.nama, role: x.role, key: x.p.key, pekerjaan: x.nama, grup: x.grup, url: '#', namaFile: x.namaFile, catatan: x.p.catatan, status: D.me.role === 'ka' ? 'Disetujui' : 'Menunggu', kode: x.p.kode, untuk: x.p.untuk || '', titipan: true });
 }
 /* Ditolak karena isinya (bukan sinyal): diulang pun tetap ditolak, jadi petugas diberi tahu alasannya. */
-const TOLAK = /tidak ditemukan|terdaftar|nonaktif|kedaluwarsa|bukan tugas|ditugaskan ke orang lain|Link harus|belum punya Link Folder|tidak valid/i;
+const TOLAK = /tidak ditemukan|terdaftar|nonaktif|kedaluwarsa|bukan tugas|ditugaskan ke orang lain|Link harus|belum punya Link Folder|tidak valid|tidak diizinkan|lebih dari 25 MB/i; // v186: + penolakan jenis/ukuran file (server V44)
 async function jalankanAntre() {
   if (antreJalan || !(D && D.me && D.me.ok)) { pilAntre(); if (bangunkan) bangunkan(); return; } antreJalan = true; let nyala = false;
   const bar = v => { if (v === nyala) return; nyala = v; v ? PB.awal('Mengunggah file') : PB.akhir(); };
@@ -1887,6 +1933,7 @@ async function jalankanAntre() {
   } finally { antreJalan = false; bar(false); if (RB.total > 1 && RB.sudah) toast('✓ ' + RB.sudah + (RB.sudah < RB.total ? ' dari ' + RB.total : '') + ' file terkirim' + (D && D.me && D.me.role !== 'ka' ? ' · menunggu ACC' : '') + (RB.sudah < RB.total ? '. Sisanya belum, ketuk tombol di bawah.' : '')); RB.sudah = RB.total = 0; pilAntre(); }
 }
 function cobaSemua() { ANTRE.forEach(x => { x.nanti = 0; }); if (ANTRE.length) jalankanAntre(); }
+window.__kaLatar = { antre: () => ANTRE.length, sesi: () => sesiSimpan(), me: () => (D && D.me) || {}, muat: () => muat() }; // v186: untuk pengirim latar
 window.addEventListener('online', cobaSemua); window.addEventListener('pageshow', cobaSemua);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') cobaSemua(); });
 async function pulihkanAntre() { const xs = await IDB.semua(); (xs || []).forEach(x => { if (!ANTRE.some(a => a.qid === x.qid)) { x.coba = 0; x.nanti = 0; ANTRE.push(x); tampilkanTitipan(x); } }); if (ANTRE.length) jalankanAntre(); const lain = ANTRE.filter(x => D && D.me && D.me.ok && !milikku(x)).length; if (lain) toast(lain + ' file dari akun lain masih tersimpan di HP ini. Masuk dengan akun itu untuk mengirimnya.'); }
