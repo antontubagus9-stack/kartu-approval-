@@ -2,8 +2,8 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="ka-versi" content="190">
-<meta name="ka-tanggal" content="2026-12-23T16:36">
+<meta name="ka-versi" content="191">
+<meta name="ka-tanggal" content="2026-12-23T16:52">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Kartu Approval (pratinjau)</title>
 <meta name="claude:search" content="Aplikasi HP Kartu Approval untuk mengunggah dokumen kerja dapur ke folder Google Drive, menyetujuinya, dan merekap per peran. Masuk dengan akun Google, lalu geser kartu folder atau pakai tabel pintar.">
@@ -458,6 +458,16 @@ html.et-buka #app .tab{display:none!important}
 html.malam .et{color:#E3E9F3}html.malam .et-n,html.malam .et-ket{color:#9AA8C0}html.malam .et .et-bar .igx{color:#8DB3FF}html.malam .et .et-bar .igs{background:#2463EB!important}html.malam .et-alat select,html.malam .et-alat input[type=search]{background:#121A2B!important;color:#E3E9F3!important;border-color:#26324A!important}html.malam .et-alat select{background:#121A2B;border-color:#26324A}html.malam .et-b{color:#C9D7F5}
 html.malam .et{background:#0B1220}html.malam .et-w,html.malam .et-b,html.malam .et-alat input[type=search],html.malam .et-in{background:#121A2B;color:#E3E9F3;border-color:#26324A}html.malam .et-g td{color:#E3E9F3;border-color:#1E2A40}html.malam .et-g .et-no,html.malam .et-g td.ro{background:#0F1726}html.malam .et-g td.ub{background:#3A3115}html.malam .et-g tr.et-baru td{background:#12301F}
 html.lw:not(.lm) .grs,html.lp .grs{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html.lw body #app .tab.tab{top:0!important;bottom:0!important;height:auto!important}
+html .strip{container-type:inline-size;scroll-snap-type:x mandatory!important;scroll-padding-inline:6px}
+html .strip>*{scroll-snap-align:start!important;flex:0 0 calc((100cqw - 48px)/7)!important;min-width:0!important}
+html.lw .strip.strip>*{flex:0 0 calc((100cqw - 84px)/7)!important;width:auto!important}
+@container (min-width:600px){html.lw .strip.strip>*{flex-basis:calc((100cqw - 112px)/9)!important}}
+@container (min-width:760px){html.lw .strip.strip>*{flex-basis:calc((100cqw - 140px)/11)!important}}
+@container (min-width:920px){html.lw .strip.strip>*{flex-basis:calc((100cqw - 168px)/13)!important}}
+@container (min-width:1100px){html.lw .strip.strip>*{flex-basis:calc((100cqw - 196px)/15)!important}}
+html .hd .dlr{margin-top:5px}
+html.lw #bd [data-k].kd{min-height:96px!important}
 html body #app .tab.tab{bottom:calc(var(--sb) + 8px + var(--angkat,0px))!important}html body #app .apbar{bottom:calc(var(--sb) + 82px + var(--angkat,0px))!important}
 html #bd .strip,html.malam #bd .strip{background:rgba(242,244,248,.35)!important;-webkit-backdrop-filter:blur(14px) saturate(160%)!important;backdrop-filter:blur(14px) saturate(160%)!important;border:0!important;border-radius:0!important;box-shadow:none!important}html #bd>div>.strip:first-child{margin-top:-12px!important}
 html .ov:not(.mid):has(>.sh){align-items:center!important;justify-content:center!important;padding:calc(var(--st,0px) + 16px) calc(16px + var(--sr,0px)) calc(var(--sb) + 16px) calc(16px + env(safe-area-inset-left,0px))!important}html:not(.ld) .ov:not(.mid)>.sh:not(.edk){width:100%!important;max-width:520px!important;height:auto!important;max-height:100%!important;border-radius:20px!important;padding:14px 18px 18px!important;box-shadow:0 20px 50px rgba(0,0,0,.3);animation:popc .22s cubic-bezier(.2,.8,.2,1)!important}html .ov:not(.mid)>.sh>.grab{display:none!important}html .ov:not(.mid)>.sh .ux-bar{position:static!important;margin:16px 0 0!important;padding:14px 16px!important;border-radius:16px!important}html .ov .sh .ux-bar .ux-pj{margin:0!important;align-items:center!important;gap:12px!important}html .ov .sh .ux-pj input{width:22px!important;height:22px!important}html.lw .ov .sh.edk.edk{width:min(420px,100%)!important;height:auto!important;max-height:80%!important;border-radius:20px!important;padding:8px 16px 16px!important;box-shadow:0 20px 50px rgba(0,0,0,.3);animation:popc .2s!important}@keyframes popc{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
