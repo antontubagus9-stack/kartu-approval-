@@ -2,8 +2,8 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="ka-versi" content="191">
-<meta name="ka-tanggal" content="2026-12-23T16:52">
+<meta name="ka-versi" content="192">
+<meta name="ka-tanggal" content="2026-12-23T17:09">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Kartu Approval (pratinjau)</title>
 <meta name="claude:search" content="Aplikasi HP Kartu Approval untuk mengunggah dokumen kerja dapur ke folder Google Drive, menyetujuinya, dan merekap per peran. Masuk dengan akun Google, lalu geser kartu folder atau pakai tabel pintar.">
@@ -1266,7 +1266,8 @@ const call0GAS = async (aksi, ...args) => {
  * Muat data: hanya yang berubah sejak terakhir (cursor "sejak"), digabung dengan salinan di HP.
  * Unggah: file dikirim mentah ke /unggah (tanpa base64 di server), sidik SHA-256 dihitung di HP dan diperiksa R2.
  * Status jadwal (Terkumpul/Terlambat) dihitung di HP supaya server tetap ringan. */
-const CF_UJI = (() => { try { const q = new URLSearchParams(location.search).get('server'); if (q === 'cf' && CFG.API_URL_CF) sessionStorage.setItem('ka-uji-cf', '1'); if (q === 'lama') sessionStorage.removeItem('ka-uji-cf'); return sessionStorage.getItem('ka-uji-cf') === '1' ? String(CFG.API_URL_CF || '') : ''; } catch (e) { return ''; } })();
+const CF_URL_UJI = String(CFG.API_URL_CF || 'https://kartu-approval.kepaladapurkesambi.workers.dev');
+const CF_UJI = (() => { try { const q = new URLSearchParams(location.search).get('server'); if (q === 'cf') localStorage.setItem('ka-uji-cf', '1'); if (q === 'lama') localStorage.removeItem('ka-uji-cf'); return localStorage.getItem('ka-uji-cf') === '1' ? CF_URL_UJI : ''; } catch (e) { return ''; } })();
 const CF_MODE = !!CF_UJI || (!!CFG.API_URL && (CFG.SERVER === 'cloudflare' || /\.workers\.dev(\/|$)/.test(CFG.API_URL)));
 const CF_URL = String(CF_UJI || CFG.API_URL || '').replace(/\/+$/, '');
 const CF_DASAR = 'ka-cf-dasar';
@@ -1524,6 +1525,12 @@ function sheetPengaturan() {
   sh.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { S.tab = b.dataset.t; tutup(); render(); });
 
   sh.querySelector('#cpk').onclick = () => { tutup(); setTimeout(sheetPanduan, 250); };
+  if (D.me.admin && !/workers\.dev/.test(String(CFG.API_URL || ''))) { // v192: saklar uji server Cloudflare (tersimpan di HP ini saja)
+    const on = !!CF_UJI, el = document.createElement('div'); el.className = 'card akg'; el.style.marginTop = '12px';
+    el.innerHTML = `<button class="row akr" id="ucf" type="button" style="width:100%;text-align:left"><span class="sp"><b style="display:block">Server uji Cloudflare: ${on ? 'AKTIF' : 'mati'}</b><small class="mut">${on ? 'HP ini memakai server baru (uji). Ketuk untuk kembali ke server lama.' : 'Ketuk untuk mencoba server baru di HP ini saja. Tim tetap di server lama.'}</small></span></button>`;
+    const akhir = sh.querySelector('.card.akg'); (akhir ? akhir.parentNode : sh).insertBefore(el, akhir ? akhir.nextSibling : null);
+    el.querySelector('#ucf').onclick = () => { try { if (on) localStorage.removeItem('ka-uji-cf'); else localStorage.setItem('ka-uji-cf', '1'); localStorage.removeItem('ka-sesi'); } catch (e) {} toast(on ? 'Kembali ke server lama…' : 'Pindah ke server uji Cloudflare…'); setTimeout(() => location.replace(location.pathname), 600); };
+  }
   const ks = sh.querySelector('#ksm'); if (ks) ks.onclick = async () => { if (!ks.dataset.y) { ks.dataset.y = 1; ks.textContent = 'Ketuk lagi: semua HP harus masuk ulang'; return; } ks.disabled = true; try { await call('adminKeluarSemua'); toast('Semua HP sudah dikeluarkan.'); tutup(); keluar(); } catch (e) { toast(e.message); ks.disabled = false; } };
 }
 let GESER_ED = 0;
