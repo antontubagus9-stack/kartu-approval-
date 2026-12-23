@@ -1,4 +1,4 @@
-/* Kartu Approval · pengirim latar (v186)
+/* Kartu Approval · pengirim latar (v186, server Cloudflare v187)
  * Mengirim file yang masih antre di HP walaupun aplikasi sudah ditutup (Android: Chrome, Edge, Samsung Internet).
  * iPhone/iPad belum mendukung pengiriman latar: di sana file tetap aman di HP dan terkirim saat aplikasi dibuka lagi.
  * File ini TIDAK menyimpan cache apa pun, jadi pembaruan aplikasi tetap langsung masuk. */
@@ -18,7 +18,16 @@ async function kirim() {
   for (const x of xs) {
     if ((await jendela()).some(c => c.visibilityState === 'visible')) break; // aplikasi dibuka lagi di tengah jalan
     let r;
-    try { const res = await fetch(s.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ aksi: 'unggah', args: [x.p], sesi: s.sesi }) }); r = JSON.parse(await res.text()); }
+    try {
+      let res;
+      if (/script\.google(usercontent)?\.com/.test(s.api) || !x.p.data) res = await fetch(s.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ aksi: x.p.data ? 'unggah' : 'unggahLink', args: [x.p], sesi: s.sesi }) });
+      else { // server Cloudflare (v187): file mentah ke /unggah
+        const b = atob(x.p.data), u8 = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u8[i] = b.charCodeAt(i);
+        const sidik = [...new Uint8Array(await crypto.subtle.digest('SHA-256', u8))].map(v => v.toString(16).padStart(2, '0')).join(''), meta = Object.assign({}, x.p, { sidik }); delete meta.data;
+        res = await fetch(s.api.replace(/\/+$/, '') + '/unggah', { method: 'PUT', headers: { Authorization: 'Bearer ' + s.sesi, 'X-KA-Meta': btoa(unescape(encodeURIComponent(JSON.stringify(meta)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), 'Content-Type': 'application/octet-stream' }, body: u8 });
+      }
+      r = JSON.parse(await res.text());
+    }
     catch (e) { ulang = true; break; } // belum ada sinyal / server penuh: dicoba lagi nanti oleh HP
     if (r.sesi) { s.sesi = r.sesi; await taruh(L, 'k', s, 'sesi'); }
     if (r.ok) { await buang(A, 'a', x.qid); n++; continue; }

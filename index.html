@@ -2,8 +2,8 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="ka-versi" content="186">
-<meta name="ka-tanggal" content="2026-12-21T23:37">
+<meta name="ka-versi" content="190">
+<meta name="ka-tanggal" content="2026-12-23T16:36">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Kartu Approval (pratinjau)</title>
 <meta name="claude:search" content="Aplikasi HP Kartu Approval untuk mengunggah dokumen kerja dapur ke folder Google Drive, menyetujuinya, dan merekap per peran. Masuk dengan akun Google, lalu geser kartu folder atau pakai tabel pintar.">
@@ -439,7 +439,25 @@ html.lw .kap .kd{aspect-ratio:auto;min-height:118px}
 .kap .kd .ck{left:28px;right:auto;width:44px;height:40px;justify-content:flex-start;padding:10px 0 0 4px}.kap .kd:has(.ck) b{padding-top:0}
 /* v171: desktop: kartu otomatis 5-6 per baris (min ±210 px, paling banyak 6) */
 html.ld .kgr,html.ld .smk3,html.ld .pgk{grid-template-columns:repeat(auto-fill,minmax(max(210px,calc((100% - 60px) / 6)),1fr))!important;gap:12px}
-.grs{grid-template-columns:1fr!important}html.lw:not(.lm) .grs,html.lp .grs{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.grs{grid-template-columns:1fr!important}.td-cek label{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:14px}.td-cek input{width:18px;height:18px;margin:0;accent-color:var(--navy)}
+.et{position:fixed;inset:0;z-index:90;background:var(--bg,#F3F6FB);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 6px) 8px calc(env(safe-area-inset-bottom) + 6px)}
+html.et-buka #app .tab{display:none!important}
+.et-bar{display:flex;align-items:center;gap:10px;padding:4px 4px 8px}.et-j{flex:1;font-size:16px}.et-n{font-size:12.5px;color:var(--mut,#5B6678)}
+.et-alat{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:0 2px 8px}.et-alat .tf-s{width:auto;min-width:130px}.et-alat input[type=search]{flex:1;min-width:120px;padding:7px 10px;border-radius:9px;border:1px solid var(--line,#D5DCE8);font:inherit;font-size:14px;background:#fff}
+.et-b{padding:7px 11px;border-radius:9px;border:1px solid var(--line,#D5DCE8);background:#fff;font:inherit;font-size:13px;font-weight:600;color:var(--navy,#071E49);cursor:pointer}.et-b:disabled{opacity:.4}
+.et-w{flex:1;overflow:auto;border:1px solid var(--line,#D5DCE8);border-radius:10px;background:#fff;outline:none;-webkit-overflow-scrolling:touch}
+.et-g{border-collapse:separate;border-spacing:0;font-size:13px;table-layout:fixed}.et-g th{position:sticky;top:0;z-index:2;background:#071E49;color:#fff;font-weight:600;text-align:left;padding:7px 8px;border-right:1px solid rgba(255,255,255,.15);white-space:nowrap}
+.et-g td{padding:5px 8px;border-right:1px solid #E8ECF3;border-bottom:1px solid #E8ECF3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:0;height:30px;color:#0F172A;cursor:cell;user-select:none;-webkit-user-select:none;position:relative}
+.et-g .et-no{position:sticky;left:0;z-index:1;background:#F3F6FB;color:#5B6678;text-align:right;width:44px;min-width:44px;font-variant-numeric:tabular-nums}.et-g th.et-no{z-index:3;background:#071E49;color:#fff}
+.et-g td.ro{color:#5B6678;background:#FAFBFD}.et-g td.ub{background:#FFF7D6}.et-g td.er{background:#FDE6E3;box-shadow:inset 0 0 0 1px #D93B26}.et-g tr.et-baru td{background:#EAF6EE}.et-g tr.et-baru td.er{background:#FDE6E3}
+.et-g td.sl{background-image:linear-gradient(rgba(36,99,235,.14),rgba(36,99,235,.14))}.et-g td.ak{box-shadow:inset 0 0 0 2px #2463EB}.et-kos{text-align:center;color:#5B6678;padding:30px!important}
+.et-in{position:absolute;inset:0;width:100%;height:100%;border:0;outline:2px solid #2463EB;padding:5px 8px;font:inherit;font-size:13px;background:#fff;box-sizing:border-box;resize:none}textarea.et-in{height:120px;z-index:5;box-shadow:0 6px 20px rgba(7,30,73,.25)}
+.et-ket{font-size:11.5px;color:#5B6678;padding:6px 4px 0}.et{color:#0F172A}
+.et .et-bar .igx,.et .et-bar .igs{all:unset;cursor:pointer;font-size:15px;font-weight:600;color:#2463EB;padding:6px 8px;border-radius:8px}.et .et-bar .igs{background:#071E49!important;color:#fff!important;padding:7px 16px}.et .et-bar .igs:disabled{opacity:.35;cursor:default}
+.et-alat select{padding:7px 10px;border-radius:9px;border:1px solid #D5DCE8;font:inherit;font-size:14px;background:#fff;color:inherit;height:36px}.et-alat input[type=search]{height:36px;box-sizing:border-box;color:inherit}.et-b{height:36px}
+html.malam .et{color:#E3E9F3}html.malam .et-n,html.malam .et-ket{color:#9AA8C0}html.malam .et .et-bar .igx{color:#8DB3FF}html.malam .et .et-bar .igs{background:#2463EB!important}html.malam .et-alat select,html.malam .et-alat input[type=search]{background:#121A2B!important;color:#E3E9F3!important;border-color:#26324A!important}html.malam .et-alat select{background:#121A2B;border-color:#26324A}html.malam .et-b{color:#C9D7F5}
+html.malam .et{background:#0B1220}html.malam .et-w,html.malam .et-b,html.malam .et-alat input[type=search],html.malam .et-in{background:#121A2B;color:#E3E9F3;border-color:#26324A}html.malam .et-g td{color:#E3E9F3;border-color:#1E2A40}html.malam .et-g .et-no,html.malam .et-g td.ro{background:#0F1726}html.malam .et-g td.ub{background:#3A3115}html.malam .et-g tr.et-baru td{background:#12301F}
+html.lw:not(.lm) .grs,html.lp .grs{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 html body #app .tab.tab{bottom:calc(var(--sb) + 8px + var(--angkat,0px))!important}html body #app .apbar{bottom:calc(var(--sb) + 82px + var(--angkat,0px))!important}
 html #bd .strip,html.malam #bd .strip{background:rgba(242,244,248,.35)!important;-webkit-backdrop-filter:blur(14px) saturate(160%)!important;backdrop-filter:blur(14px) saturate(160%)!important;border:0!important;border-radius:0!important;box-shadow:none!important}html #bd>div>.strip:first-child{margin-top:-12px!important}
 html .ov:not(.mid):has(>.sh){align-items:center!important;justify-content:center!important;padding:calc(var(--st,0px) + 16px) calc(16px + var(--sr,0px)) calc(var(--sb) + 16px) calc(16px + env(safe-area-inset-left,0px))!important}html:not(.ld) .ov:not(.mid)>.sh:not(.edk){width:100%!important;max-width:520px!important;height:auto!important;max-height:100%!important;border-radius:20px!important;padding:14px 18px 18px!important;box-shadow:0 20px 50px rgba(0,0,0,.3);animation:popc .22s cubic-bezier(.2,.8,.2,1)!important}html .ov:not(.mid)>.sh>.grab{display:none!important}html .ov:not(.mid)>.sh .ux-bar{position:static!important;margin:16px 0 0!important;padding:14px 16px!important;border-radius:16px!important}html .ov .sh .ux-bar .ux-pj{margin:0!important;align-items:center!important;gap:12px!important}html .ov .sh .ux-pj input{width:22px!important;height:22px!important}html.lw .ov .sh.edk.edk{width:min(420px,100%)!important;height:auto!important;max-height:80%!important;border-radius:20px!important;padding:8px 16px 16px!important;box-shadow:0 20px 50px rgba(0,0,0,.3);animation:popc .2s!important}@keyframes popc{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
@@ -1219,7 +1237,7 @@ async function animasiBaris(ids, ok) {
   rs.forEach((r, i) => setTimeout(() => { r.classList.add(ok ? 'brs-y' : 'brs-n'); const c = r.querySelector('.ck,.chip'); if (c) c.innerHTML = CAP(ok, 22); }, i * jarak));
   await jeda(rs.length * jarak + 260); rs.forEach(r => r.classList.add(ok ? 'brs-ka' : 'brs-ki')); await jeda(190);
 }
-const call0 = async (aksi, ...args) => {
+const call0GAS = async (aksi, ...args) => {
   const sesi = sesiSimpan(), idToken = tokenSimpan();
   if (!sesi && !idToken) { vMasuk(); throw Object.assign(new Error('Silakan masuk dengan akun Google.'), { jenis: 'masuk' }); }
   let r;
@@ -1234,6 +1252,111 @@ const call0 = async (aksi, ...args) => {
   if (!r.ok) { if (r.auth) { tokenHapus(); vMasuk(); } throw gagal(r.error.replace(/^AUTH:\s*/, ''), r.auth ? 'masuk' : 'server'); }
   return r.data;
 };
+/* ---------- v187: server Cloudflare (Workers + D1 + R2) ----------
+ * Muat data: hanya yang berubah sejak terakhir (cursor "sejak"), digabung dengan salinan di HP.
+ * Unggah: file dikirim mentah ke /unggah (tanpa base64 di server), sidik SHA-256 dihitung di HP dan diperiksa R2.
+ * Status jadwal (Terkumpul/Terlambat) dihitung di HP supaya server tetap ringan. */
+const CF_UJI = (() => { try { const q = new URLSearchParams(location.search).get('server'); if (q === 'cf' && CFG.API_URL_CF) sessionStorage.setItem('ka-uji-cf', '1'); if (q === 'lama') sessionStorage.removeItem('ka-uji-cf'); return sessionStorage.getItem('ka-uji-cf') === '1' ? String(CFG.API_URL_CF || '') : ''; } catch (e) { return ''; } })();
+const CF_MODE = !!CF_UJI || (!!CFG.API_URL && (CFG.SERVER === 'cloudflare' || /\.workers\.dev(\/|$)/.test(CFG.API_URL)));
+const CF_URL = String(CF_UJI || CFG.API_URL || '').replace(/\/+$/, '');
+const CF_DASAR = 'ka-cf-dasar';
+const cfB64u = t => btoa(unescape(encodeURIComponent(t))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const cfHex = buf => [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, '0')).join('');
+const cfBufB64 = buf => { const u = new Uint8Array(buf); let t = ''; for (let i = 0; i < u.length; i += 0x8000) t += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(t); };
+const cfGagal = (m, jenis) => Object.assign(new Error(m), { jenis });
+async function cfKirim(jalur, opsi, batas) {
+  const henti = new AbortController(), jam = setTimeout(() => henti.abort(), batas || 60000); let teks, r;
+  try { teks = await (await fetch(CF_URL + jalur, Object.assign({ signal: henti.signal }, opsi))).text(); }
+  catch (e) { throw cfGagal('Tidak tersambung ke server. Periksa internet, lalu coba lagi.', 'putus'); }
+  finally { clearTimeout(jam); }
+  try { r = JSON.parse(teks); } catch (e) { throw cfGagal('Server sedang sibuk. Coba lagi sebentar.', 'putus'); }
+  if (r.sesi) tulis(SK, { v: r.sesi });
+  if (!r.ok) { if (r.auth) { tokenHapus(); vMasuk(); } throw cfGagal(String(r.error || 'Galat').replace(/^AUTH:\s*/, ''), r.auth ? 'masuk' : 'server'); }
+  return r.data;
+}
+function cfPost(aksi, args) {
+  const sesi = sesiSimpan(), idToken = tokenSimpan();
+  if (!sesi && !idToken) { vMasuk(); throw cfGagal('Silakan masuk dengan akun Google.', 'masuk'); }
+  const isi = JSON.stringify({ aksi, args, idToken: sesi ? undefined : idToken, sesi: sesi || undefined });
+  return cfKirim('/api', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: isi }, aksi === 'muatData' ? 60000 : 100000);
+}
+async function cfPut(jalur, meta, bytes) {
+  if (!sesiSimpan()) await cfPost('muatData', [{ sejak: Date.now() }]); // tukar token Google dengan sesi dulu
+  const sesi = sesiSimpan(); if (!sesi) { vMasuk(); throw cfGagal('Silakan masuk dengan akun Google.', 'masuk'); }
+  return cfKirim(jalur, { method: 'PUT', headers: { Authorization: 'Bearer ' + sesi, 'X-KA-Meta': cfB64u(JSON.stringify(meta)), 'Content-Type': 'application/octet-stream' }, body: bytes }, Math.min(600000, 100000 + bytes.length / 12));
+}
+const cfAbs = u => { if (u && /^\/f\//.test(String(u.url || ''))) u.url = CF_URL + u.url; return u; };
+const cfTgl = t => { const d = new Date(t + 'T00:00:00'); return d; };
+/** Status jadwal tugas khusus, sama dengan hitungan server lama (bacaJadwal_). */
+function cfJadwal(list, data) {
+  const tg = (data && data.tugas) || [], up = (data && data.unggahan) || [], kini = new Date(), ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  return (list || []).map((j, i) => {
+    const tgl = cfTgl(j.tanggal), batas = j.batasIso ? new Date(j.batasIso) : new Date(tgl.getTime() + 86399e3), mulai = new Date(tgl.getTime() - 864e5);
+    const items = tg.filter(t => t.role === j.role && (j.dok ? t.nama === j.dok : (j.grup && t.grup === j.grup))).map(t => {
+      const xs = up.filter(x => x.key === t.key && x.status !== 'Dibatalkan' && (x.untuk === j.tanggal || new Date(x.waktu) >= mulai)).sort((a, b) => a.waktu < b.waktu ? -1 : 1);
+      const u = xs.find(x => x.status !== 'Dikembalikan');
+      return { key: t.key, nama: t.nama, done: !!u, telat: !!u && new Date(u.waktu) > batas, status: u ? u.status : xs.length ? 'Dikembalikan' : '' };
+    });
+    const sel = items.filter(x => x.done).length, tot = items.length;
+    let status;
+    if (!tot) status = 'Dokumen tidak ditemukan';
+    else if (sel === tot) status = items.some(x => x.telat) ? 'Terkumpul (telat)' : 'Terkumpul';
+    else if (kini > batas) status = 'Terlambat ' + sel + '/' + tot;
+    else if (ymd(kini) === j.tanggal || kini > mulai) status = 'Belum ' + sel + '/' + tot;
+    else status = 'Terjadwal';
+    return Object.assign({ baris: i + 2 }, j, { judul: j.judul || j.dok || j.grup, items, selesai: sel, total: tot, status });
+  }).filter(j => { const t = cfTgl(j.tanggal); return t >= new Date(Date.now() - 8 * 864e5) && t <= new Date(Date.now() + 76 * 864e5); }).sort((a, b) => a.batasIso < b.batasIso ? -1 : 1);
+}
+function cfGabung(b, d) {
+  const peta = (arr, k) => new Map((arr || []).map(x => [x[k], x]));
+  const t = peta(b.tugas, 'key'); (d.tugas || []).forEach(x => x._hapus ? t.delete(x.key) : t.set(x.key, x));
+  const u = peta(b.unggahan, 'id'); (d.unggahan || []).forEach(x => u.set(x.id, x));
+  const j = peta(b.jadwal, 'id'); (d.jadwal || []).forEach(x => x._hapus ? j.delete(x.id) : j.set(x.id, x));
+  let us = [...u.values()].sort((x, y) => x.waktu < y.waktu ? -1 : 1);
+  if (us.length > 1500) us = us.slice(0, -1500).filter(x => x.status === 'Menunggu').concat(us.slice(-1500));
+  const awal = new Date(Date.now() - 31 * 864e5).toISOString().slice(0, 10);
+  const out = Object.assign({}, b, d, { tugas: [...t.values()].sort((x, y) => (x._u || 0) - (y._u || 0)), unggahan: us, jadwal: [...j.values()].filter(x => x.tanggal >= awal).sort((x, y) => x.tanggal < y.tanggal ? -1 : 1) });
+  if (b.pengguna || d.pengguna) { const p = peta(b.pengguna, 'email'); (d.pengguna || []).forEach(x => x._hapus ? p.delete(x.email) : p.set(x.email, x)); out.pengguna = [...p.values()]; }
+  if (b.log || d.log) { const lihat = new Set(); out.log = (d.log || []).concat(b.log || []).filter(x => { const k = x.waktu + '|' + x.ket; if (lihat.has(k)) return false; lihat.add(k); return true; }).slice(0, 400); }
+  return out;
+}
+const cfSiapkan = g => Object.assign({}, g, { unggahan: g.unggahan.map(u => cfAbs(Object.assign({}, u))), jadwal: cfJadwal(g.jadwal, g) });
+const call0CF = async (aksi, ...args) => {
+  if (aksi === 'muatData') {
+    let b = null; try { b = JSON.parse(localStorage.getItem(CF_DASAR) || 'null'); } catch (e) {}
+    const em = ((baca(AK) || {}).email || '').toLowerCase();
+    if (b && (!b.d || !b.sejak || (em && b.email !== em) || Date.now() - b.sejak > 30 * 864e5)) b = null;
+    const d = await cfPost('muatData', [b ? { sejak: b.sejak } : {}]);
+    if (!d.me || !d.me.ok) { try { localStorage.removeItem(CF_DASAR); } catch (e) {} return d; }
+    const g = d.delta && b ? cfGabung(b.d, d) : d;
+    try { localStorage.setItem(CF_DASAR, JSON.stringify({ email: g.me.email, sejak: d.sejak, d: g })); } catch (e) { try { localStorage.removeItem(CF_DASAR); } catch (er) {} }
+    return cfSiapkan(g);
+  }
+  if (aksi === 'unggah' && args[0] && args[0].link && !args[0].data) return cfPost('unggahLink', args);
+  if (aksi === 'unggah' && args[0] && args[0].data) {
+    const p = args[0], bytes = b64Bita(p.data), sidik = cfHex(await crypto.subtle.digest('SHA-256', bytes));
+    const meta = Object.assign({}, p, { sidik }); delete meta.data;
+    return cfAbs(await cfPut('/unggah', meta, bytes));
+  }
+  if (aksi === 'adminTambahContoh') { const p = args[1] || {}; return cfPut('/contoh', { key: args[0], nama: p.nama, mime: p.mime }, b64Bita(p.data)); }
+  const r = await cfPost(aksi, args);
+  if (aksi === 'lihatFile' && r && r.url) {
+    let res; try { res = await fetch(CF_URL + r.url); } catch (e) { throw cfGagal('Tidak tersambung ke server. Periksa internet, lalu coba lagi.', 'putus'); }
+    if (!res.ok) throw cfGagal('File tidak bisa dibuka (' + res.status + ').', 'server');
+    return { nama: r.nama, mime: r.mime, b64: cfBufB64(await res.arrayBuffer()) };
+  }
+  if (aksi === 'riwayatUnggahan' && Array.isArray(r)) r.forEach(cfAbs);
+  if ((aksi === 'adminTambahJadwal' || aksi === 'adminHapusJadwal') && Array.isArray(r)) return cfJadwal(r, D);
+  if (aksi === 'adminSalinJadwal' && r && Array.isArray(r.jadwal)) r.jadwal = cfJadwal(r.jadwal, D);
+  return r;
+};
+const call0 = CF_MODE ? call0CF : call0GAS;
+/* file di server Cloudflare dibuka di dalam aplikasi (bukan tab baru) */
+const cfIdFile = u => { const m = CF_MODE && String(u || '').indexOf(CF_URL + '/f/') === 0 && String(u).slice(CF_URL.length + 3).match(/^(ct[0-9a-f]{6}|[0-9a-f]{8})/); return m ? m[1] : ''; };
+if (CF_MODE) {
+  document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href]'); const id = a && cfIdFile(a.href); if (!id) return; e.preventDefault(); e.stopImmediatePropagation(); window.__kaBuka && window.__kaBuka(id); }, true);
+  const buka0 = window.open.bind(window); window.open = (u, ...x) => { const id = cfIdFile(u); if (id && window.__kaBuka) { window.__kaBuka(id); return null; } return buka0(u, ...x); };
+}
 const sapa = () => { const j = now().getHours(); return j < 11 ? 'Selamat pagi' : j < 15 ? 'Selamat siang' : j < 18 ? 'Selamat sore' : 'Selamat malam'; };
 function vMasuk(pesan) {
   const ak = baca(AK), merek = baca(BK) || 'SPPG Dapur Kesambi', siap = CFG.API_URL && CFG.CLIENT_ID;
@@ -1286,7 +1409,7 @@ function tangkapRedirect() {
 const DK = 'ka-data';
 function simpanData() { try { if (D && D.me && D.me.ok) localStorage.setItem(DK, JSON.stringify({ email: D.me.email, waktu: Date.now(), d: Object.assign({}, D, { unggahan: D.unggahan.filter(u => !u.titipan) }) })); } catch (e) { try { localStorage.removeItem(DK); } catch (er) {} } }
 function dataTersimpan() { const c = baca(DK); const s = baca(SK); return c && c.d && c.d.me && (Date.now() - c.waktu) < 7 * 864e5 ? c.d : null; }
-function keluar(lupakan) { tulis(DK, null); tokenHapus(); if (lupakan) tulis(AK, null); try { google.accounts.id.disableAutoSelect(); } catch (e) {} D = null; vMasuk(); }
+function keluar(lupakan) { try { localStorage.removeItem('ka-cf-dasar'); } catch (e) {} tulis(DK, null); tokenHapus(); if (lupakan) tulis(AK, null); try { google.accounts.id.disableAutoSelect(); } catch (e) {} D = null; vMasuk(); }
 
 let D = null; // data dari server
 const S = { tab: 'agenda', view: 'kartu', mode: 'hari', tgl: '', as: 'semua', edit: false, t: { q: '', cari: false, f: 'semua', s: 'status', d: 1, g: true }, atab: 'tugas', tv: 'kartu', tr: 'semua' };
@@ -2373,6 +2496,137 @@ function muatPdfLib() {
   _pdfLib.catch(() => { _pdfLib = null; });
   return _pdfLib;
 }
+/* ---------- v188: ZIP & Excel tanpa pustaka luar (ZIP "store": file tidak dikompres ulang, cepat di HP) ---------- */
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = b => { let c = ~0; for (let i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 255] ^ (c >>> 8); return ~c >>> 0; };
+function Zip() {
+  const parts = [], dir = [], enc = new TextEncoder(); let off = 0;
+  const dos = d => [((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xffff, (((Math.max(1980, d.getFullYear()) - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xffff];
+  return {
+    get ukuran() { return off; }, get jumlah() { return dir.length; },
+    tambah(nama, bytes, blob, w) {
+      const n = enc.encode(nama), c = crc32(bytes), sz = bytes.length, [t, dt] = dos(w instanceof Date && !isNaN(w) ? w : new Date());
+      const h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(10, t, true); h.setUint16(12, dt, true);
+      h.setUint32(14, c, true); h.setUint32(18, sz, true); h.setUint32(22, sz, true); h.setUint16(26, n.length, true);
+      parts.push(h.buffer, n, blob || bytes); dir.push({ n, c, sz, t, dt, off }); off += 30 + n.length + sz;
+    },
+    blob(type) {
+      const cd = []; let cl = 0;
+      dir.forEach(e => { const h = new DataView(new ArrayBuffer(46));
+        h.setUint32(0, 0x02014b50, true); h.setUint16(4, 20, true); h.setUint16(6, 20, true); h.setUint16(8, 0x0800, true); h.setUint16(12, e.t, true); h.setUint16(14, e.dt, true);
+        h.setUint32(16, e.c, true); h.setUint32(20, e.sz, true); h.setUint32(24, e.sz, true); h.setUint16(28, e.n.length, true); h.setUint32(42, e.off, true);
+        cd.push(h.buffer, e.n); cl += 46 + e.n.length; });
+      const z = new DataView(new ArrayBuffer(22)); z.setUint32(0, 0x06054b50, true); z.setUint16(8, dir.length, true); z.setUint16(10, dir.length, true); z.setUint32(12, cl, true); z.setUint32(16, off, true);
+      return new Blob(parts.concat(cd, [z.buffer]), { type: type || 'application/zip' });
+    }
+  };
+}
+/** Excel (.xlsx) sederhana: tiap lembar = {nama, kolom:[[judul, lebar]], baris:[[...]]}. Baris judul tebal, dibekukan, dan bisa disaring. */
+function buatXlsx(lembar) {
+  const x = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '');
+  const kol = i => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = (i - 1 - m) / 26; } return s; };
+  const sel = (v, r, c, st) => typeof v === 'number' && isFinite(v) ? `<c r="${kol(c)}${r}"${st ? ` s="${st}"` : ''}><v>${v}</v></c>` : `<c r="${kol(c)}${r}" t="inlineStr"${st ? ` s="${st}"` : ''}><is><t xml:space="preserve">${x(v)}</t></is></c>`;
+  const z = Zip(), e = new TextEncoder(), tambah = (n, t) => z.tambah(n, e.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' + t));
+  const R = 'http://schemas.openxmlformats.org/', CT = 'application/vnd.openxmlformats-officedocument.spreadsheetml.';
+  tambah('[Content_Types].xml', `<Types xmlns="${R}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${CT}sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${CT}styles+xml"/>${lembar.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="${CT}worksheet+xml"/>`).join('')}</Types>`);
+  tambah('_rels/.rels', `<Relationships xmlns="${R}package/2006/relationships"><Relationship Id="rId1" Type="${R}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`);
+  tambah('xl/workbook.xml', `<workbook xmlns="${R}spreadsheetml/2006/main" xmlns:r="${R}officeDocument/2006/relationships"><sheets>${lembar.map((s, i) => `<sheet name="${x(String(s.nama).replace(/[\\\/?*\[\]:]/g, ' ').slice(0, 31))}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`);
+  tambah('xl/_rels/workbook.xml.rels', `<Relationships xmlns="${R}package/2006/relationships">${lembar.map((s, i) => `<Relationship Id="rId${i + 1}" Type="${R}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${lembar.length + 1}" Type="${R}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`);
+  tambah('xl/styles.xml', `<styleSheet xmlns="${R}spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF071E49"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`);
+  lembar.forEach((s, i) => {
+    const n = s.baris.length + 1, w = s.kolom.length, bungkus = new Set(s.bungkus || []);
+    const isi = [`<row r="1" ht="30" customHeight="1">${s.kolom.map((k, c) => sel(k[0], 1, c, 1)).join('')}</row>`]
+      .concat(s.baris.map((b, r) => `<row r="${r + 2}">${b.map((v, c) => v === '' || v == null ? '' : sel(v, r + 2, c, bungkus.has(c) ? 2 : 0)).join('')}</row>`));
+    tambah(`xl/worksheets/sheet${i + 1}.xml`, `<worksheet xmlns="${R}spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${s.kolom.map((k, c) => `<col min="${c + 1}" max="${c + 1}" width="${k[1] || 14}" customWidth="1"/>`).join('')}</cols><sheetData>${isi.join('')}</sheetData>${n > 1 ? `<autoFilter ref="A1:${kol(w - 1)}${n}"/>` : ''}</worksheet>`);
+  });
+  return z.blob('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
+function unduhBlob(blob, nama) {
+  const a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = nama; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 120000);
+}
+const namaAman = (s, n) => String(s == null ? '' : s).replace(/[\\\/:*?"<>|\x00-\x1f]+/g, '_').replace(/\s+/g, ' ').trim().slice(0, n || 80).replace(/[. ]+$/, '') || '_';
+/** Semua kiriman di satu bulan (dihitung dari tanggal "untuk" bila ada, kalau tidak dari waktu kirim). */
+async function kirimanBulan(bl, r) {
+  const [y, m] = bl.split('-').map(Number), a = new Date(y, m - 1, 1), z = new Date(y, m, 1), peta = new Map();
+  let lama = [];
+  try { lama = (await call('riwayatUnggahan', a.toISOString(), z.toISOString())) || []; } catch (e) { if (D.unggahanDari && a < new Date(D.unggahanDari)) throw e; }
+  lama.concat(semuaUnggahan()).forEach(u => { if (u && u.id && !u.titipan) peta.set(String(u.id), Object.assign({}, peta.get(String(u.id)), u)); });
+  const bln = u => (/^\d{4}-\d{2}-\d{2}$/.test(u.untuk || '') ? u.untuk : tglIso(new Date(u.waktu))).slice(0, 7);
+  return [...peta.values()].filter(u => bln(u) === bl && (r === 'semua' || u.role === r)).sort((p, q) => new Date(p.waktu) - new Date(q.waktu));
+}
+async function ambilFileMentah(u) {
+  if (CF_MODE) {
+    const x = await cfPost('lihatFile', [u.id]); let res;
+    try { res = await fetch(CF_URL + x.url); } catch (e) { throw new Error('tidak tersambung'); }
+    if (!res.ok) throw new Error('server ' + res.status);
+    return res.blob();
+  }
+  const x = await call('lihatFile', u.id); return new Blob([b64Bita(x.b64)], { type: x.mime });
+}
+function sheetTarikData() {
+  const h = hari0(), bl = tglIso(h).slice(0, 7), P = D.me.role === 'ka' ? ['semua', ...KODE_PERAN()] : [D.me.role];
+  const sh = bukaSheet(`<div class="igb"><button class="igx" id="td-x" type="button">Tutup</button><h2>Tarik data</h2><button class="igs" id="td-ok" type="button">Buat</button></div>
+    <p class="mut" style="font-size:12.5px;margin:10px 2px 10px">Kiriman satu bulan dalam satu unduhan: daftar di Excel, laporan PDF, dan file-filenya (ZIP, tersusun per peran › kelompok › dokumen).</p>
+    <table class="tf"><tbody>
+      <tr><th><label for="td-b">Bulan</label></th><td><input type="month" id="td-b" value="${bl}" max="${bl}"></td></tr>
+      ${P.length > 1 ? `<tr><th><label for="td-r">Peran</label></th><td><select id="td-r" class="tf-s">${P.map(k => `<option value="${k}">${esc(k === 'semua' ? 'Semua peran' : PERAN[k])}</option>`).join('')}</select></td></tr>` : ''}
+      <tr><th>Isi</th><td class="td-cek"><label><input type="checkbox" id="td-e" checked> Excel · daftar kiriman</label><label><input type="checkbox" id="td-p" checked> PDF · laporan bulan</label><label><input type="checkbox" id="td-z" checked> File kiriman (ZIP)</label></td></tr>
+      <tr><th><label for="td-s">File</label></th><td><select id="td-s" class="tf-s"><option value="ok">Yang disetujui saja</option><option value="semua">Semua (termasuk menunggu &amp; dikembalikan)</option></select></td></tr>
+    </tbody></table>
+    <div class="pvw" id="td-pv" style="margin-top:10px">Pilih bulan, lalu tekan Buat.</div>`, 'Tarik data');
+  const baca = () => ({ bl: $('#td-b').value, r: $('#td-r') ? $('#td-r').value : P[0], e: $('#td-e').checked, p: $('#td-p').checked, z: $('#td-z').checked, s: $('#td-s').value });
+  $('#td-x').onclick = tutup;
+  $('#td-ok').onclick = async () => {
+    const o = baca(); if (!/^\d{4}-\d{2}$/.test(o.bl)) return toast('Pilih bulannya dulu.'); if (!o.e && !o.p && !o.z) return toast('Centang minimal satu: Excel, PDF, atau ZIP.');
+    const b = $('#td-ok'); b.disabled = true; b.textContent = '…'; PB.mulai('Mengambil data ' + o.bl);
+    try { await tarikData(o, (n, t) => { PB.set(n, t); const pv = $('#td-pv'); if (pv) pv.textContent = t; }); }
+    catch (er) { toast(er.message || String(er)); }
+    finally { PB.selesai(); b.disabled = false; b.textContent = 'Buat'; }
+  };
+}
+async function tarikData(o, lapor) {
+  const [y, m] = o.bl.split('-').map(Number), a = new Date(y, m - 1, 1), z = new Date(y, m, 0), BLN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  const judul = 'Kartu Approval ' + o.bl + (o.r !== 'semua' ? ' ' + namaAman(PERAN[o.r], 30) : ''), hasil = [];
+  const U = await kirimanBulan(o.bl, o.r);
+  lapor(10, U.length + ' kiriman di ' + BLN[m - 1] + ' ' + y);
+  const p2 = n => String(n).padStart(2, '0'), jam = d => { d = new Date(d); return isNaN(d) ? '' : tglIso(d) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()); };
+  const nmOrang = e => ((D.pengguna || []).find(u => String(u.email).toLowerCase() === String(e || '').toLowerCase()) || {}).nama || e || '';
+  const urutPeran = KODE_PERAN(), folderPeran = r => p2(urutPeran.indexOf(r) + 1) + '_' + namaAman(String(PERAN[r] || r).toUpperCase(), 40);
+  if (o.e) {
+    const baris = U.map((u, i) => [i + 1, jam(u.waktu), u.untuk || '', PERAN[u.role] || u.role, String(u.grup || '').replace(/^[A-Z]\.\s*/, ''), u.pekerjaan, u.nama, u.email, u.namaFile, Math.round((+u.ukuran || 0) / 1024) || '', u.status, nmOrang(u.oleh), jam(u.waktuPutus), u.catatan || '', u.catatanPutus || '', u.kode || '', u.sidik || '']);
+    const rk = new Map(); U.forEach(u => { const k = u.role + '|' + u.grup + '|' + u.pekerjaan; const x = rk.get(k) || [PERAN[u.role] || u.role, String(u.grup || '').replace(/^[A-Z]\.\s*/, ''), u.pekerjaan, 0, 0, 0, 0, '']; x[3]++; x[u.status === 'Disetujui' ? 4 : u.status === 'Menunggu' ? 5 : 6]++; if (!x[7] || u.waktu > x[7]) x[7] = u.waktu; rk.set(k, x); });
+    const ring = [...rk.values()].sort((p, q) => (p[0] + p[1] + p[2]).localeCompare(q[0] + q[1] + q[2], 'id')).map(x => (x[7] = jam(x[7]), x));
+    hasil.push(['Kiriman ' + o.bl + '.xlsx', buatXlsx([
+      { nama: 'Kiriman', kolom: [['No', 6], ['Waktu kirim', 17], ['Untuk tanggal', 13], ['Peran', 16], ['Kelompok', 32], ['Dokumen', 34], ['Petugas', 22], ['Email', 26], ['Nama file', 36], ['Ukuran (KB)', 11], ['Status', 13], ['Diputus oleh', 20], ['Waktu putus', 17], ['Catatan petugas', 30], ['Catatan ACC', 30], ['Kode verifikasi', 20], ['Sidik SHA-256', 30]], baris, bungkus: [4, 5, 13, 14] },
+      { nama: 'Ringkasan per dokumen', kolom: [['Peran', 16], ['Kelompok', 34], ['Dokumen', 36], ['Jumlah kiriman', 12], ['Disetujui', 11], ['Menunggu', 11], ['Dikembalikan / lainnya', 14], ['Kiriman terakhir', 17]], baris: ring, bungkus: [1, 2] }
+    ])]);
+    lapor(18, 'Excel siap');
+  }
+  if (o.p) {
+    lapor(20, 'Menyusun laporan PDF');
+    if (perluRiwayat(a)) await muatRiwayat(a);
+    const L = dataLaporan(a, z, o.r);
+    if (L.length) { await muatPdfLib(); const x = await buatPdfLaporan(L, { a, z, r: o.r, s: 'semua', p: '', blobSaja: true }); if (x && x.blob) hasil.push(['Laporan ' + o.bl + '.pdf', x.blob]); }
+    lapor(28, 'PDF siap');
+  }
+  if (o.z) {
+    const zp = Zip(), dipakai = new Set(), gagal = [], F = U.filter(u => u.status !== 'Dibatalkan' && (o.s === 'semua' || u.status === 'Disetujui'));
+    const tambah = async (nama, blob, w) => { const bytes = new Uint8Array(await blob.arrayBuffer()); zp.tambah(nama, bytes, blob, w); };
+    for (const [n, bl] of hasil) await tambah(judul + '/' + n, bl);
+    let i = 0, selesai = 0; const jalur = u => { let p = judul + '/' + folderPeran(u.role) + '/' + namaAman(u.grup, 60) + '/' + namaAman(u.pekerjaan, 60) + '/' + (o.s === 'semua' && u.status !== 'Disetujui' ? '_' + namaAman(u.status, 20) + '/' : '') + namaAman(u.namaFile || u.id, 90), q = p, k = 2; while (dipakai.has(q.toLowerCase())) q = p.replace(/(\.[^./]+)?$/, ' (' + k++ + ')$1'); dipakai.add(q.toLowerCase()); return q; };
+    const kerja = async () => { while (i < F.length) { const u = F[i++]; try { const bl = await ambilFileMentah(u); await tambah(jalur(u), bl, new Date(u.waktu)); } catch (e) { gagal.push(u.pekerjaan + ' · ' + jam(u.waktu) + ' · ' + (u.namaFile || u.id) + ' — ' + (e.message || e)); } selesai++; lapor(30 + Math.round(65 * selesai / Math.max(1, F.length)), 'Mengambil file ' + selesai + ' / ' + F.length); if (zp.ukuran > 3.8e9) throw new Error('ZIP melebihi 3,8 GB. Pilih satu peran saja.'); } };
+    await Promise.all([kerja(), kerja(), kerja(), kerja()]);
+    if (gagal.length) await tambah(judul + '/_FILE GAGAL DIAMBIL.txt', new Blob(['File berikut tidak bisa diambil (mis. kiriman berupa link tanpa file, atau file sudah dihapus):\r\n\r\n' + gagal.join('\r\n')]));
+    lapor(98, 'Menyusun ZIP');
+    unduhBlob(zp.blob(), judul + '.zip');
+    toast('ZIP diunduh: ' + (zp.jumlah - hasil.length - (gagal.length ? 1 : 0)) + ' file' + (gagal.length ? ', ' + gagal.length + ' gagal (lihat daftar di ZIP)' : ''));
+  } else {
+    hasil.forEach(([n, bl], k) => setTimeout(() => unduhBlob(bl, judul + ' - ' + n), k * 700));
+    toast(hasil.length ? 'Diunduh: ' + hasil.map(x => x[0]).join(', ') : 'Tidak ada data di bulan ini.');
+  }
+  lapor(100, 'Selesai');
+}
 function sheetLaporan() {
   const h = hari0(), y = h.getFullYear(), m = h.getMonth();
   const CEPAT = [['Hari ini', h, h], ['Minggu ini', senin(h), h], ['Bulan ini', new Date(y, m, 1), h], ['Bulan lalu', new Date(y, m - 1, 1), new Date(y, m, 0)], ['3 bulan terakhir', new Date(y, m - 3, 1), new Date(y, m, 0)], ['Tahun ini', new Date(y, 0, 1), h]];
@@ -2477,6 +2731,7 @@ async function buatPdfLaporan(L, o) {
   doc.text('Kolom LINK membuka file / folder di Google Drive dan memerlukan akses. Dokumen yang diarsipkan tidak dihitung.', M, yk + 3.5);
   doc.text('Laporan ini hasil rekaman sistem Kartu Approval dan tidak memerlukan tanda tangan.', M, yk + 7);
   const nama = 'Rekap_Dokumen_' + (o.p ? String(((D.pengguna || []).find(u => String(u.email).toLowerCase() === o.p) || {}).nama || o.p).replace(/[^\w]+/g, '_').replace(/^_|_$/g, '') + '_' : '') + tglIso(o.a).replace(/-/g, '') + '-' + tglIso(o.z).replace(/-/g, '') + '.pdf';
+  if (o.blobSaja) return { blob: doc.output('blob'), nama };
   const blob = doc.output('blob');
   try { const f = new File([blob], nama, { type: 'application/pdf' }); if (navigator.canShare && navigator.canShare({ files: [f] }) && /iphone|ipad|android/i.test(navigator.userAgent)) { await navigator.share({ files: [f], title: nama }); toast('PDF siap.'); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
   doc.save(nama); toast('PDF diunduh: ' + nama);
@@ -2853,7 +3108,7 @@ function vRekap(h, b) {
   const zz = z > h0 ? h0 : z;
   const seg = `<div class="seg" role="group" aria-label="Periode rekap">${[['bulan', 'Per bulan'], ['tiga', '3 bulan']].map(([k, l]) => `<button data-rkm="${k}" class="${R.m === k ? 'on' : ''}" aria-pressed="${R.m === k}">${l}</button>`).join('')}</div>`;
   const nav = `<div class="dnav">${R.m === 'bulan' ? `<button class="ar" id="kp" aria-label="Bulan sebelumnya" ${R.off >= 3 ? 'disabled' : ''}>${svg('kiri')}</button>` : ''}<div class="sp dl"><small class="dlr">${esc(rel)}</small><b>${esc(lbl)}</b></div>${R.m === 'bulan' ? `<button class="ar" id="kn" aria-label="Bulan berikutnya" ${R.off <= 0 ? 'disabled' : ''}>${svg('kanan')}</button>` : ''}</div>`;
-  header(h, 'Rekap', `<button class="ib lpb" id="lpdf" aria-label="Tarik PDF"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 3v5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 11v6m-3-3 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>PDF</span></button><button class="ib" id="rl" aria-label="Muat ulang">${svg('reload')}</button>`, seg + nav); $('#rl').onclick = muat; $('#lpdf').onclick = sheetLaporan;
+  header(h, 'Rekap', `<button class="ib lpb" id="lpdf" aria-label="Tarik PDF"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 3v5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 11v6m-3-3 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>PDF</span></button><button class="ib lpb" id="ltd" aria-label="Tarik data bulanan"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h6l2 2h8v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 11v6m-3-3 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Data</span></button><button class="ib" id="rl" aria-label="Muat ulang">${svg('reload')}</button>`, seg + nav); $('#rl').onclick = muat; $('#lpdf').onclick = sheetLaporan; $('#ltd').onclick = sheetTarikData;
   h.querySelectorAll('[data-rkm]').forEach(x => x.onclick = () => { R.m = x.dataset.rkm; render(); });
   const kp = $('#kp'), kn = $('#kn'); if (kp) kp.onclick = () => { R.off = Math.min(3, R.off + 1); render(); }; if (kn) kn.onclick = () => { R.off = Math.max(0, R.off - 1); render(); };
   if (perluRiwayat(a)) { if (!LAMA.jalan) muatRiwayat(a).then(() => { if (S.tab === 'rekap') render(); }).catch(e => toast('Riwayat lama belum bisa diambil: ' + e.message)); b.innerHTML = `<div class="empty"><b style="color:var(--ink)">Mengambil riwayat lengkap…</b><p>Periode ini lebih lama dari data di HP, jadi diambil dari server.</p></div>`; return; }
@@ -3325,10 +3580,194 @@ function pasangSaring(b) {
   gambar();
   if (F.r !== 'tgl') { const a = geserHari(hari0(), 1 - F.r); if (perluRiwayat(a) && !LAMA.jalan) muatRiwayat(a).then(() => { if (S.tab === 'agenda' && S.sa.r !== 'tgl' && !$('#sheet').innerHTML) render(); }).catch(e => toast('Riwayat lama belum bisa diambil: ' + e.message)); }
 }
+/* ---------- v189: EDITOR TABEL ---------- */
+const ET_KOL = [['role', 'Peran', 120], ['grup', 'Kelompok', 230], ['nama', 'Dokumen', 250], ['petugas', 'Petugas', 150], ['bentuk', 'Bentuk', 110], ['frek', 'Frekuensi', 130], ['jatuh', 'Jatuh tempo', 130], ['tenggat', 'Tenggat', 130], ['pemeriksa', 'Pemeriksa', 140], ['tujuan', 'Tujuan', 150], ['bentukKirim', 'Bentuk kirim', 110], ['linkTujuan', 'Link tujuan', 160], ['dasar', 'Dasar aturan', 300]];
+function bacaTsv(t) { // teks salinan Excel/Sheets → baris & kolom (mendukung isi bertanda kutip dan baris baru di dalam sel)
+  const out = []; let r = [], v = '', q = false; t = String(t).replace(/\r\n?/g, '\n');
+  for (let i = 0; i < t.length; i++) { const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { v += '"'; i++; } else q = false; } else v += c; }
+    else if (c === '"' && v === '') q = true; else if (c === '\t') { r.push(v); v = ''; } else if (c === '\n') { r.push(v); out.push(r); r = []; v = ''; } else v += c; }
+  if (v !== '' || r.length) { r.push(v); out.push(r); }
+  return out;
+}
+const tulisTsv = rows => rows.map(r => r.map(v => /[\t\n"]/.test(v) ? '"' + String(v).replace(/"/g, '""') + '"' : v).join('\t')).join('\n');
+function editorTabel() {
+  if (document.querySelector('.et')) return;
+  const P = KODE_PERAN(), namaP = k => PERAN[k] || k, kodeDari = v => { v = String(v || '').trim().toLowerCase(); return P.find(k => k === v || String(PERAN[k] || '').toLowerCase() === v || String(PERAN_PENDEK[k] || '').toLowerCase() === v) || ''; };
+  const asal = D.tugas.filter(t => !t.khusus).slice().sort((x, y) => (x._u || 0) - (y._u || 0) || (x.role + x.grup).localeCompare(y.role + y.grup));
+  const baris = asal.map(t => { const o = { _k: t.key, _a: {} }; ET_KOL.forEach(([f]) => { o[f] = String(t[f] == null ? '' : t[f]); o._a[f] = o[f]; }); return o; });
+  const F = { r: 'semua', q: '' }, U = [], R = [], el = document.createElement('div'); let lihat = [], sel = { r0: 0, c0: 1, r1: 0, c1: 1 }, ed = null, seret = false, salahPeta = new Map();
+  el.className = 'et'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Editor Tabel');
+  el.innerHTML = `<div class="et-bar"><button class="igx" id="et-x" type="button">Tutup</button><b class="et-j">Editor Tabel</b><span class="et-n" id="et-n"></span><button class="igs" id="et-ok" type="button">Simpan</button></div>
+    <div class="et-alat"><select id="et-r" class="tf-s" aria-label="Peran"><option value="semua">Semua peran</option>${P.map(k => `<option value="${k}">${esc(namaP(k))}</option>`).join('')}</select>
+      <input id="et-q" type="search" placeholder="Cari…" aria-label="Cari dokumen">
+      <button type="button" class="et-b" id="et-u" title="Urungkan (Ctrl+Z)">↶</button><button type="button" class="et-b" id="et-y" title="Ulangi (Ctrl+Y)">↷</button>
+      <button type="button" class="et-b" id="et-d" title="Isi ke bawah (Ctrl+D)">Isi ↓</button><button type="button" class="et-b" id="et-t">+ Baris</button>
+      <button type="button" class="et-b" id="et-hb" title="Buang baris baru yang dipilih">Buang baris baru</button>
+      <button type="button" class="et-b" id="et-im">Impor</button><button type="button" class="et-b" id="et-ek">Ekspor Excel</button><input type="file" id="et-f" accept=".csv,.tsv,.txt,.xlsx" hidden></div>
+    <div class="et-w" id="et-w" tabindex="0"><table class="et-g"><thead><tr><th class="et-no">#</th>${ET_KOL.map(([, l, w]) => `<th style="min-width:${w}px;width:${w}px">${esc(l)}</th>`).join('')}</tr></thead><tbody id="et-b"></tbody></table></div>
+    <div class="et-ket" id="et-ket">Klik sel lalu ketik. Tempel dari Excel (Ctrl+V), salin (Ctrl+C), isi ke bawah (Ctrl+D), urungkan (Ctrl+Z). Ketuk dua kali untuk mengubah di HP.</div>`;
+  document.body.appendChild(el); document.documentElement.classList.add('et-buka');
+  const W = el.querySelector('#et-w'), TB = el.querySelector('#et-b');
+  const daftar = f => { const s = new Set(); baris.forEach(b => b[f] && s.add(b[f])); return [...s].sort((a, b) => a.localeCompare(b, 'id')).slice(0, 300); };
+  const berubah = b => !b._k || ET_KOL.some(([f]) => b[f] !== b._a[f]);
+  function periksa() {
+    salahPeta = new Map(); const pakai = new Map();
+    const kosong = b => !b._k && ET_KOL.every(([f]) => f === 'role' || !String(b[f]).trim());
+    baris.forEach(b => { if (kosong(b)) return; const e = {}; if (!b._k && !P.includes(b.role)) e.role = 'Pilih peran yang ada.';
+      if (!b.nama.trim()) e.nama = 'Nama dokumen wajib diisi.'; else if (b.nama.includes('|')) e.nama = 'Tanda | tidak boleh dipakai.';
+      if (!b.grup.trim()) e.grup = 'Kelompok wajib diisi.';
+      const k = b.role + '|' + b.nama.trim(); if (b.nama.trim()) { if (!pakai.has(k)) pakai.set(k, []); pakai.get(k).push(b); }
+      if (Object.keys(e).length) salahPeta.set(b, e); });
+    pakai.forEach(xs => { if (xs.length > 1 && xs.some(b => !b._k || b.nama !== b._a.nama)) xs.forEach(b => { const e = salahPeta.get(b) || {}; e.nama = 'Nama ini dipakai dua kali di peran yang sama.'; salahPeta.set(b, e); }); });
+  }
+  function hitung() { const n = baris.filter(berubah).length; el.querySelector('#et-n').textContent = (n ? n + ' baris berubah' : 'Belum ada perubahan') + (salahPeta.size ? ' · ' + salahPeta.size + ' perlu diperbaiki' : ''); el.querySelector('#et-ok').disabled = !n; el.querySelector('#et-u').disabled = !U.length; el.querySelector('#et-y').disabled = !R.length; }
+  const teksSel = (b, f) => f === 'role' ? namaP(b.role) || b.role : b[f];
+  function gambar() {
+    const q = F.q.toLowerCase();
+    lihat = baris.filter(b => (F.r === 'semua' || b.role === F.r || !b._k && !b.role) && (!q || ET_KOL.some(([f]) => String(teksSel(b, f)).toLowerCase().includes(q))));
+    periksa();
+    TB.innerHTML = lihat.map((b, i) => { const e = salahPeta.get(b) || {};
+      return `<tr class="${b._k ? '' : 'et-baru'}"><td class="et-no">${b._k ? i + 1 : '＋'}</td>${ET_KOL.map(([f], c) => { const ub = b._k ? b[f] !== b._a[f] : !!b[f];
+        return `<td data-r="${i}" data-c="${c + 1}" class="${ub ? 'ub ' : ''}${e[f] ? 'er ' : ''}${f === 'role' && b._k ? 'ro' : ''}"${e[f] ? ` title="${esc(e[f])}"` : ''}>${esc(teksSel(b, f))}</td>`; }).join('')}</tr>`; }).join('') || `<tr><td colspan="${ET_KOL.length + 1}" class="et-kos">Tidak ada dokumen.</td></tr>`;
+    tandai(); hitung();
+  }
+  const sel4 = () => ({ ra: Math.min(sel.r0, sel.r1), rz: Math.max(sel.r0, sel.r1), ca: Math.min(sel.c0, sel.c1), cz: Math.max(sel.c0, sel.c1) });
+  function tandai(gulir) {
+    const { ra, rz, ca, cz } = sel4();
+    TB.querySelectorAll('td.sl,td.ak').forEach(x => x.classList.remove('sl', 'ak'));
+    for (let r = ra; r <= rz; r++) { const tr = TB.rows[r]; if (!tr) continue; for (let c = ca; c <= cz; c++) { const td = tr.cells[c]; if (td) td.classList.add('sl'); } }
+    const ak = TB.rows[sel.r1] && TB.rows[sel.r1].cells[sel.c1]; if (ak) { ak.classList.add('ak'); if (gulir) ak.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+  }
+  // perubahan selalu lewat sini, supaya bisa diurungkan
+  function terapkan(ops, catat = true) { // ops: [[barisObj, kolom, nilaiBaru]]
+    const jejak = [];
+    ops.forEach(([b, f, v]) => { v = String(v == null ? '' : v).replace(/\r/g, ''); if (f === 'role') { if (b._k) return; v = kodeDari(v) || v; } if (f !== 'dasar') v = v.replace(/\n+/g, ' '); if (b[f] === v) return; jejak.push([b, f, b[f], v]); b[f] = v; });
+    if (jejak.length && catat) { U.push({ ops: jejak }); R.length = 0; }
+    return jejak.length;
+  }
+  function urung(dari, ke) { const x = dari.pop(); if (!x) return; const buang = xs => xs.forEach(b => { const i = baris.indexOf(b); if (i >= 0) baris.splice(i, 1); });
+    if (x.tambah) { if (dari === U) buang(x.tambah); else baris.push(...x.tambah); }
+    if (x.hapus) { if (dari === U) baris.push(...x.hapus); else buang(x.hapus); }
+    (x.ops || []).slice().reverse().forEach(([b, f, a, z]) => { b[f] = dari === U ? a : z; }); ke.push(x); gambar(); }
+  function barisBaru(n, role) { const xs = []; for (let i = 0; i < n; i++) { const o = { _k: '', _a: {} }; ET_KOL.forEach(([f]) => { o[f] = ''; o._a[f] = ''; }); o.role = role || (F.r !== 'semua' ? F.r : ''); xs.push(o); } baris.push(...xs); return xs; }
+  function mulaiEdit(awal) {
+    const b = lihat[sel.r1], f = (ET_KOL[sel.c1 - 1] || [])[0]; if (!b || !f || (f === 'role' && b._k)) return;
+    const td = TB.rows[sel.r1].cells[sel.c1], dl = 'et-dl'; let opsi = f === 'role' ? P.map(namaP) : f === 'grup' ? [...new Set(baris.filter(x => x.role === b.role).map(x => x.grup))] : ['nama', 'dasar', 'linkTujuan'].includes(f) ? [] : daftar(f);
+    const inp = document.createElement(f === 'dasar' ? 'textarea' : 'input'); inp.className = 'et-in'; inp.value = awal != null ? awal : teksSel(b, f);
+    if (opsi.length) { let d = el.querySelector('#' + dl); if (!d) { d = document.createElement('datalist'); d.id = dl; el.appendChild(d); } d.innerHTML = opsi.map(o => `<option value="${esc(o)}">`).join(''); inp.setAttribute('list', dl); }
+    td.textContent = ''; td.appendChild(inp); inp.focus(); if (awal != null) inp.setSelectionRange(inp.value.length, inp.value.length); else inp.select();
+    ed = { inp, b, f, batal: false };
+    inp.onkeydown = e => { e.stopPropagation();
+      if (e.key === 'Escape') { ed.batal = true; selesaiEdit(); W.focus(); }
+      else if (e.key === 'Enter' && !(f === 'dasar' && e.altKey)) { e.preventDefault(); selesaiEdit(); gerak(e.shiftKey ? -1 : 1, 0); }
+      else if (e.key === 'Tab') { e.preventDefault(); selesaiEdit(); gerak(0, e.shiftKey ? -1 : 1); } };
+    inp.onblur = () => setTimeout(() => { if (ed && ed.inp === inp) selesaiEdit(); }, 0);
+  }
+  function selesaiEdit() { if (!ed) return; const x = ed; ed = null; if (!x.batal) terapkan([[x.b, x.f, x.inp.value]]); gambar(); W.focus({ preventScroll: true }); }
+  function gerak(dr, dc, luas) { const r = Math.max(0, Math.min(lihat.length - 1, sel.r1 + dr)), c = Math.max(1, Math.min(ET_KOL.length, sel.c1 + dc)); sel.r1 = r; sel.c1 = c; if (!luas) { sel.r0 = r; sel.c0 = c; } tandai(true); }
+  function isiBawah() { const { ra, rz, ca, cz } = sel4(); if (rz <= ra) return toast('Pilih beberapa baris dulu: sel paling atas yang disalin ke bawah.'); const ops = [];
+    for (let c = ca; c <= cz; c++) { const f = ET_KOL[c - 1][0], v = lihat[ra][f]; for (let r = ra + 1; r <= rz; r++) ops.push([lihat[r], f, f === 'role' ? namaP(v) : v]); }
+    if (terapkan(ops)) gambar(); }
+  function hapusIsi() { const { ra, rz, ca, cz } = sel4(), ops = []; for (let r = ra; r <= rz; r++) for (let c = ca; c <= cz; c++) { const f = ET_KOL[c - 1][0]; if (f !== 'role') ops.push([lihat[r], f, '']); } if (terapkan(ops)) gambar(); }
+  function tempel(t) {
+    const data = bacaTsv(t).filter((r, i, a) => !(i === a.length - 1 && r.length === 1 && r[0] === '')); if (!data.length) return;
+    const { ra, rz, ca, cz } = sel4(), satu = data.length === 1 && data[0].length === 1, ops = [], baru = [];
+    if (satu && (rz > ra || cz > ca)) { for (let r = ra; r <= rz; r++) for (let c = ca; c <= cz; c++) ops.push([lihat[r], ET_KOL[c - 1][0], data[0][0]]); }
+    else { const kurang = ra + data.length - lihat.length; if (kurang > 0) { baru.push(...barisBaru(kurang, (lihat[ra] || {}).role)); lihat.push(...baru); }
+      data.forEach((row, i) => row.forEach((v, j) => { const c = ca + j; if (c <= ET_KOL.length) ops.push([lihat[ra + i], ET_KOL[c - 1][0], v]); })); sel.r1 = ra + data.length - 1; sel.c1 = Math.min(ET_KOL.length, ca + data[0].length - 1); }
+    terapkan(ops, false); return baru;
+  }
+  function tempelDenganJejak(t) { // langkah urungkan = semua sel yang berubah + baris yang ditambahkan
+    const sblm = new Map(baris.map(b => [b, Object.assign({}, b)])), baru = tempel(t) || [], x = { tambah: baru, ops: [] };
+    baris.forEach(b => { const s0 = sblm.get(b); ET_KOL.forEach(([f]) => { if (s0 && s0[f] !== b[f]) x.ops.push([b, f, s0[f], b[f]]); if (!s0 && b[f]) x.ops.push([b, f, '', b[f]]); }); });
+    if (x.ops.length || x.tambah.length) { U.push(x); R.length = 0; }
+    gambar(); toast('Ditempel' + (baru.length ? ' (' + baru.length + ' baris baru)' : '') + '.');
+  }
+  function salin(e) { const { ra, rz, ca, cz } = sel4(), rows = []; for (let r = ra; r <= rz; r++) { const b = lihat[r]; if (!b) continue; const x = []; for (let c = ca; c <= cz; c++) x.push(teksSel(b, ET_KOL[c - 1][0])); rows.push(x); }
+    const t = tulisTsv(rows); if (e && e.clipboardData) { e.clipboardData.setData('text/plain', t); e.preventDefault(); } else if (navigator.clipboard) navigator.clipboard.writeText(t).catch(() => {}); toast(rows.length + ' baris disalin.'); }
+  // ---- tetikus & sentuh
+  TB.addEventListener('mousedown', e => { const td = e.target.closest('td[data-r]'); if (!td || e.target.closest('.et-in')) return; if (ed) selesaiEdit(); const r = +td.dataset.r, c = +td.dataset.c;
+    if (e.shiftKey) { sel.r1 = r; sel.c1 = c; } else sel = { r0: r, c0: c, r1: r, c1: c }; seret = true; tandai(); W.focus({ preventScroll: true }); e.preventDefault(); });
+  TB.addEventListener('mouseover', e => { if (!seret) return; const td = e.target.closest('td[data-r]'); if (!td) return; sel.r1 = +td.dataset.r; sel.c1 = +td.dataset.c; tandai(); });
+  document.addEventListener('mouseup', () => { seret = false; });
+  TB.addEventListener('dblclick', e => { if (e.target.closest('td[data-r]')) mulaiEdit(); });
+  let ketukAkhir = 0; TB.addEventListener('touchend', e => { const td = e.target.closest('td[data-r]'); if (!td || ed) return; const r = +td.dataset.r, c = +td.dataset.c, kini = Date.now();
+    if (kini - ketukAkhir < 350 && sel.r1 === r && sel.c1 === c) { e.preventDefault(); mulaiEdit(); } else { sel = { r0: r, c0: c, r1: r, c1: c }; tandai(); } ketukAkhir = kini; });
+  // ---- papan ketik
+  el.addEventListener('keydown', e => { if (ed || (e.target.matches && e.target.matches('.et-alat input, .et-alat select'))) return; const m = e.ctrlKey || e.metaKey, k = e.key;
+    if (m && (k === 'z' || k === 'Z') && !e.shiftKey) { e.preventDefault(); urung(U, R); }
+    else if (m && (k === 'y' || ((k === 'z' || k === 'Z') && e.shiftKey))) { e.preventDefault(); urung(R, U); }
+    else if (m && k === 'd') { e.preventDefault(); isiBawah(); }
+    else if (m && k === 'a') { e.preventDefault(); sel = { r0: 0, c0: 1, r1: lihat.length - 1, c1: ET_KOL.length }; tandai(); }
+    else if (k === 'ArrowDown' || k === 'ArrowUp' || k === 'ArrowLeft' || k === 'ArrowRight') { e.preventDefault(); const j = m ? 9999 : 1; gerak(k === 'ArrowDown' ? j : k === 'ArrowUp' ? -j : 0, k === 'ArrowRight' ? j : k === 'ArrowLeft' ? -j : 0, e.shiftKey); }
+    else if (k === 'Tab') { e.preventDefault(); gerak(0, e.shiftKey ? -1 : 1); }
+    else if (k === 'Enter' || k === 'F2') { e.preventDefault(); mulaiEdit(); }
+    else if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); hapusIsi(); }
+    else if (k.length === 1 && !m && !e.altKey) { e.preventDefault(); mulaiEdit(k); } });
+  el.addEventListener('copy', e => { if (!ed && !(e.target.matches && e.target.matches('input,textarea,select'))) salin(e); });
+  el.addEventListener('paste', e => { if (ed || (e.target.matches && e.target.matches('input,textarea,select'))) return; e.preventDefault(); tempelDenganJejak((e.clipboardData || window.clipboardData).getData('text')); });
+  // ---- tombol
+  const tutupET = () => { el.remove(); document.documentElement.classList.remove('et-buka'); document.removeEventListener('keydown', esk, true); };
+  const esk = e => { if (e.key === 'Escape' && !ed && document.querySelector('.et') === el && !document.querySelector('#sheet .ov')) { e.preventDefault(); el.querySelector('#et-x').click(); } };
+  document.addEventListener('keydown', esk, true);
+  el.querySelector('#et-x').onclick = () => { if (baris.some(berubah) && !confirm('Perubahan belum disimpan. Tutup dan buang perubahan?')) return; tutupET(); };
+  el.querySelector('#et-r').onchange = e => { F.r = e.target.value; sel = { r0: 0, c0: 1, r1: 0, c1: 1 }; gambar(); };
+  el.querySelector('#et-q').oninput = e => { F.q = e.target.value; sel = { r0: 0, c0: 1, r1: 0, c1: 1 }; gambar(); };
+  el.querySelector('#et-u').onclick = () => urung(U, R); el.querySelector('#et-y').onclick = () => urung(R, U); el.querySelector('#et-d').onclick = isiBawah;
+  el.querySelector('#et-t').onclick = () => { const xs = barisBaru(1, F.r !== 'semua' ? F.r : (lihat[sel.r1] || {}).role); U.push({ tambah: xs, ops: [] }); R.length = 0; F.q = ''; el.querySelector('#et-q').value = ''; gambar(); sel = { r0: lihat.length - 1, c0: 2, r1: lihat.length - 1, c1: 2 }; tandai(true); W.focus({ preventScroll: true }); };
+  el.querySelector('#et-hb').onclick = () => { const { ra, rz } = sel4(), xs = lihat.slice(ra, rz + 1).filter(b => !b._k); if (!xs.length) return toast('Pilih baris baru (bertanda ＋). Dokumen lama dihapus dari Editor › Tugas.');
+    xs.forEach(b => baris.splice(baris.indexOf(b), 1)); U.push({ hapus: xs }); R.length = 0; gambar(); };
+  el.querySelector('#et-ek').onclick = () => { const rows = lihat.map(b => ET_KOL.map(([f]) => teksSel(b, f)));
+    unduhBlob(buatXlsx([{ nama: 'Dokumen', kolom: ET_KOL.map(([, l, w]) => [l, Math.round(w / 7)]), baris: rows, bungkus: [1, 2, 12] }]), 'Daftar dokumen ' + tglIso(hari0()) + '.xlsx'); };
+  el.querySelector('#et-im').onclick = () => el.querySelector('#et-f').click();
+  el.querySelector('#et-f').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try { let rows; if (/\.xlsx$/i.test(f.name)) rows = await bacaXlsx(f); else { const t = await f.text(); rows = /\t/.test(t.split('\n')[0]) ? bacaTsv(t) : bacaTsv(t.replace(/;|,(?=(?:[^"]*"[^"]*")*[^"]*$)/g, '\t')); }
+      imporBaris(rows); } catch (er) { toast('Berkas tidak terbaca: ' + er.message); } };
+  function imporBaris(rows) { // cocokkan judul kolom; baris dengan Peran + Dokumen yang sudah ada = ubah, selebihnya = baris baru
+    if (!rows.length) return toast('Berkasnya kosong.'); const jd = rows[0].map(x => String(x).trim().toLowerCase()), idx = ET_KOL.map(([f, l]) => jd.indexOf(l.toLowerCase()));
+    if (idx[2] < 0) return toast('Kolom "Dokumen" tidak ditemukan di baris judul. Pakai berkas dari Ekspor Excel sebagai contoh.');
+    const sblm = new Map(baris.map(b => [b, Object.assign({}, b)])), tambah = [], ops = [];
+    rows.slice(1).filter(r => r.some(v => String(v).trim())).forEach(r => { const v = i => idx[i] < 0 ? undefined : String(r[idx[i]] == null ? '' : r[idx[i]]).trim(), role = kodeDari(v(0)) || (F.r !== 'semua' ? F.r : '');
+      let b = baris.find(x => x.role === role && (x._a.nama === v(2) || x.nama === v(2))); if (!b) { b = barisBaru(1, role)[0]; tambah.push(b); }
+      ET_KOL.forEach(([f], i) => { if (v(i) !== undefined && !(f === 'role' && b._k)) ops.push([b, f, v(i)]); }); });
+    terapkan(ops, false); const x = { tambah, ops: [] }; baris.forEach(b => { const s0 = sblm.get(b); ET_KOL.forEach(([f]) => { if (s0 && s0[f] !== b[f]) x.ops.push([b, f, s0[f], b[f]]); if (!s0 && b[f]) x.ops.push([b, f, '', b[f]]); }); });
+    U.push(x); R.length = 0; gambar(); toast('Impor: ' + (rows.length - 1 - tambah.length) + ' baris cocok, ' + tambah.length + ' baris baru. Periksa, lalu Simpan.'); }
+  el.querySelector('#et-ok').onclick = async () => {
+    periksa(); if (salahPeta.size) { gambar(); return toast('Ada ' + salahPeta.size + ' baris bertanda merah. Arahkan/ketuk selnya untuk melihat alasannya.'); }
+    const ubah = [], baru = [];
+    baris.forEach(b => { if (!b._k) { if (ET_KOL.some(([f]) => f !== 'role' && b[f])) baru.push(Object.fromEntries(ET_KOL.map(([f]) => [f, b[f]]))); return; }
+      const isi = {}; ET_KOL.forEach(([f]) => { if (f !== 'role' && b[f] !== b._a[f]) isi[f] = b[f]; }); if (Object.keys(isi).length) { if (isi.nama === undefined) isi.nama = b.nama; ubah.push({ key: b._k, isi }); } });
+    if (!ubah.length && !baru.length) return toast('Tidak ada perubahan.');
+    const t = el.querySelector('#et-ok'); t.disabled = true; t.textContent = '…';
+    try { const r = await call('adminSimpanTabel', { ubah, baru }); if (r && r.tugas) { D.tugas = r.tugas; if (r.pilihan) D.pilihan = r.pilihan; simpanData && simpanData(); }
+      toast('Tersimpan: ' + ubah.length + ' diubah, ' + baru.length + ' ditambah.'); tutupET(); render(); }
+    catch (er) { t.disabled = false; t.textContent = 'Simpan'; alert(er.message); }
+  };
+  gambar(); W.focus();
+}
+/** Baca .xlsx (lembar pertama) tanpa pustaka luar: buka ZIP (store/deflate) lalu ambil sel. */
+async function bacaXlsx(f) {
+  const buf = new Uint8Array(await f.arrayBuffer()), dv = new DataView(buf.buffer), dec = new TextDecoder(), file = {};
+  let e = buf.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) throw new Error('bukan berkas Excel');
+  let p = dv.getUint32(e + 16, true); const n = dv.getUint16(e + 10, true);
+  for (let i = 0; i < n; i++) { const m = dv.getUint16(p + 10, true), cs = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true), nama = dec.decode(buf.subarray(p + 46, p + 46 + nl));
+    const d0 = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true); file[nama] = { m, data: buf.subarray(d0, d0 + cs) }; p += 46 + nl + xl + cl; }
+  const baca = async nm => { const x = file[nm]; if (!x) return ''; if (x.m === 0) return dec.decode(x.data); const s = new Blob([x.data]).stream().pipeThrough(new DecompressionStream('deflate-raw')); return await new Response(s).text(); };
+  const ss = [], sst = await baca('xl/sharedStrings.xml'), X = t => new DOMParser().parseFromString(t, 'application/xml');
+  if (sst) X(sst).querySelectorAll('si').forEach(si => ss.push([...si.querySelectorAll('t')].map(t => t.textContent).join('')));
+  const wb = X(await baca('xl/workbook.xml')), rel = X(await baca('xl/_rels/workbook.xml.rels')), s1 = wb.querySelector('sheet'), rid = s1 && (s1.getAttribute('r:id') || s1.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id'));
+  let tgt = 'worksheets/sheet1.xml'; rel.querySelectorAll('Relationship').forEach(r => { if (r.getAttribute('Id') === rid) tgt = r.getAttribute('Target'); });
+  const sh = X(await baca('xl/' + tgt.replace(/^\/?xl\//, ''))), out = [], kolI = a => { let n = 0; for (const ch of a.replace(/\d+/g, '')) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
+  sh.querySelectorAll('sheetData > row').forEach(r => { const row = []; r.querySelectorAll('c').forEach(c => { const t = c.getAttribute('t'), v = c.querySelector('v'), i = kolI(c.getAttribute('r') || 'A');
+      row[i] = t === 's' ? ss[+v.textContent] : t === 'inlineStr' ? [...c.querySelectorAll('t')].map(x => x.textContent).join('') : v ? v.textContent : ''; });
+    out[(+r.getAttribute('r') || out.length + 1) - 1] = Array.from(row, x => x == null ? '' : x); });
+  return Array.from(out, x => x || []);
+}
 /* ---------- ADMIN ---------- */
 function vAdmin(h, b) {
-  header(h, 'Editor', `${D.setelan && D.setelan.sheetUrl ? `<a class="ib" href="${esc(D.setelan.sheetUrl)}" target="_blank" rel="noopener" aria-label="Buka spreadsheet data" title="Buka spreadsheet" style="margin-right:6px"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2.5" fill="#1E8E3E"/><rect x="7" y="8" width="10" height="10" rx="1" fill="#fff"/><path d="M7 11.3h10M7 14.6h10M11 8v10" stroke="#1E8E3E" stroke-width="1.3"/></svg></a>` : ''}<button class="ib" id="rl" aria-label="Muat ulang">${svg('reload')}</button>`, `<div class="seg edt">${[['tugas', 'Tugas'], ['template', 'Template'], ['pengguna', 'Pengguna'], ['periksa', 'Pemeriksaan'], ['umum', 'Hari kerja'], ['telegram', 'Telegram'], ['log', 'Riwayat'], ['tahun', 'Tahun & Drive']].map(([k, l]) => `<button data-a="${k}" class="${S.atab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`, true);
-  $('#rl').onclick = muat; h.querySelectorAll('[data-a]').forEach(x => x.onclick = () => { S.atab = x.dataset.a; render(); });
+  header(h, 'Editor', `${D.setelan && D.setelan.sheetUrl ? `<a class="ib" href="${esc(D.setelan.sheetUrl)}" target="_blank" rel="noopener" aria-label="Buka spreadsheet data" title="Buka spreadsheet" style="margin-right:6px"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2.5" fill="#1E8E3E"/><rect x="7" y="8" width="10" height="10" rx="1" fill="#fff"/><path d="M7 11.3h10M7 14.6h10M11 8v10" stroke="#1E8E3E" stroke-width="1.3"/></svg></a>` : ''}${CF_MODE ? `<button class="ib lpb" id="etb" aria-label="Editor Tabel" style="margin-right:6px">${svg('tabel', 20)}<span>Tabel</span></button>` : ''}<button class="ib" id="rl" aria-label="Muat ulang">${svg('reload')}</button>`, `<div class="seg edt">${[['tugas', 'Tugas'], ['template', 'Template'], ['pengguna', 'Pengguna'], ['periksa', 'Pemeriksaan'], ['umum', 'Hari kerja'], ['telegram', 'Telegram'], ['log', 'Riwayat'], ['tahun', 'Tahun & Drive']].map(([k, l]) => `<button data-a="${k}" class="${S.atab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`, true);
+  $('#rl').onclick = muat; if ($('#etb')) $('#etb').onclick = () => editorTabel(); h.querySelectorAll('[data-a]').forEach(x => x.onclick = () => { S.atab = x.dataset.a; render(); });
   const P = Object.fromEntries(KODE_PERAN().map(k => [k, PERAN[k]]));
   if (S.atab === 'tugas' && S.tm !== 'tgl') vSemuaTugas(b);
   else if (S.atab === 'tugas') {
@@ -3349,9 +3788,9 @@ function vAdmin(h, b) {
       try { vAgenda(h, b); } finally { S.edit = ed; S.as = as; S.edk = false; }
       b.querySelectorAll('[data-av]').forEach(x => { const on = x.dataset.av === (S.tv === 'tabel' ? 'tabel' : 'kartu'); x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); x.onclick = () => { S.tv = x.dataset.av; render(); }; });
       const sg = h.querySelector('[data-md]').parentElement, nv = h.querySelector('.dnav');
-      header(h, 'Editor', `${D.setelan && D.setelan.sheetUrl ? `<a class="ib" href="${esc(D.setelan.sheetUrl)}" target="_blank" rel="noopener" aria-label="Buka spreadsheet data" title="Buka spreadsheet" style="margin-right:6px"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2.5" fill="#1E8E3E"/><rect x="7" y="8" width="10" height="10" rx="1" fill="#fff"/><path d="M7 11.3h10M7 14.6h10M11 8v10" stroke="#1E8E3E" stroke-width="1.3"/></svg></a>` : ''}<button class="ib" id="rl" aria-label="Muat ulang">${svg('reload')}</button>`, `<div class="seg edt">${[['tugas', 'Tugas'], ['template', 'Template'], ['pengguna', 'Pengguna'], ['periksa', 'Pemeriksaan'], ['umum', 'Hari kerja'], ['telegram', 'Telegram'], ['log', 'Riwayat'], ['tahun', 'Tahun & Drive']].map(([k, l]) => `<button data-a="${k}" class="${S.atab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`, true);
+      header(h, 'Editor', `${D.setelan && D.setelan.sheetUrl ? `<a class="ib" href="${esc(D.setelan.sheetUrl)}" target="_blank" rel="noopener" aria-label="Buka spreadsheet data" title="Buka spreadsheet" style="margin-right:6px"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2.5" fill="#1E8E3E"/><rect x="7" y="8" width="10" height="10" rx="1" fill="#fff"/><path d="M7 11.3h10M7 14.6h10M11 8v10" stroke="#1E8E3E" stroke-width="1.3"/></svg></a>` : ''}${CF_MODE ? `<button class="ib lpb" id="etb" aria-label="Editor Tabel" style="margin-right:6px">${svg('tabel', 20)}<span>Tabel</span></button>` : ''}<button class="ib" id="rl" aria-label="Muat ulang">${svg('reload')}</button>`, `<div class="seg edt">${[['tugas', 'Tugas'], ['template', 'Template'], ['pengguna', 'Pengguna'], ['periksa', 'Pemeriksaan'], ['umum', 'Hari kerja'], ['telegram', 'Telegram'], ['log', 'Riwayat'], ['tahun', 'Tahun & Drive']].map(([k, l]) => `<button data-a="${k}" class="${S.atab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`, true);
       h.querySelector('header').append(sg, nv);
-      $('#rl').onclick = muat; h.querySelectorAll('[data-a]').forEach(x => x.onclick = () => { S.atab = x.dataset.a; render(); });
+      $('#rl').onclick = muat; if ($('#etb')) $('#etb').onclick = () => editorTabel(); h.querySelectorAll('[data-a]').forEach(x => x.onclick = () => { S.atab = x.dataset.a; render(); });
       b.querySelectorAll('[data-k]').forEach(x => x.onclick = () => sheetEdit(x.dataset.k));
       const ag = b.querySelector('.ag'); const eb = ag.querySelector('.edb'); if (eb) eb.remove();
       if (S.tv === 'tabel') { ag.querySelectorAll('.apg').forEach(g => { const rows = [...g.querySelectorAll('[data-k]')].map(x => { const t = D.tugas.find(y => y.key === x.dataset.k); return t ? `<tr class="rw" tabindex="0" data-k="${esc(t.key)}"><td>${esc(t.nama)}</td><td>${esc(PERAN_PENDEK[t.role] || t.role)}</td><td>${esc(t.frek || '-')}</td><td>${esc(teksJatuh(t, true))}</td><td>${esc(t.tenggat || '-')}</td><td>${esc(t.petugas || '-')}</td><td>${esc(t.bentuk || '-')}</td></tr>` : ''; }).join(''); const t0 = D.tugas.find(y => y.key === (g.querySelector('[data-k]') || {}).dataset?.k) || {}; g.outerHTML = `<div class="card" style="padding:0;overflow:auto"><table class="tb"><thead><tr><th>Tugas</th><th>Peran</th><th>Frekuensi</th><th>Jatuh tempo</th><th>Tenggat</th><th>Petugas</th><th>Bentuk</th></tr></thead><tbody>${rows}</tbody><tfoot><tr class="ib-r"><td colspan="7"><form class="ib-f" data-role="${esc(t0.role || '')}" data-grup="${esc(t0.grup || '')}"><button type="button" class="ib-p" aria-label="Tambah baris">${svg('plus', 16)}</button><input name="n" placeholder="Nama dokumen baru" autocomplete="off" enterkeyhint="done" hidden><button class="ib-ok" hidden>Tambah</button></form></td></tr></tfoot></table></div>`; });
@@ -3584,6 +4023,7 @@ async function muat() {
   }
   catch (e) { if (!adaSesi() || lama) { if (lama) toast('Offline: menampilkan data terakhir. ' + e.message); return; } const bd = app.querySelector('.body') || app; bd.innerHTML = `<div class="empty"><p style="color:var(--late)">${esc(e.message)}</p><button class="btn ghost" id="ul">Coba lagi</button></div>`; $('#ul').onclick = muat; }
 }
+window.__kaBuka = id => bukaFile(id); // v187
 window.__KA = { set: d => { D = d; render(); }, get: () => D, S, ah: (d, k) => agendaHari(d, k), pp: (t, d) => peranPada(t, d), st: k => sheetTugasan(k), lm: () => LAMA, ut: k => unggahanTugas(k) };
 /* ---------- Wajib instal di HP + pembaruan otomatis ---------- */
 const diPratinjau = location.protocol === 'file:' || window.top !== window;
